@@ -35,7 +35,7 @@ Lipești (sau iei din clipboard cu **📋 Lipește**) un permalink WME (www sau 
 - Locul de unde ai plecat e memorat pe durata sesiunii: **↩ Înapoi** te duce înapoi acolo.
 
 ### Drumuri închise
-Ții mouse-ul o clipă pe simbolul roșu al unei închideri (trecerea rapidă peste el nu deschide nimic) și vezi detaliile ei: starea (activă / programată / încheiată / încheiată mai devreme), descrierea, intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început și dacă e închis, detectarea traficului, cine a creat-o și ultima actualizare. Butoane: **✏️ Editează** (selectează segmentul și deschide direct formularul închiderii), **⧉ Duplicat** (începe de acum, cu aceeași oră de sfârșit), **↻ Ziua următoare** și **🗑 Șterge** (două click-uri; se aplică la Salvează).
+Ții mouse-ul o clipă pe simbolul roșu al unei închideri (trecerea rapidă peste el nu deschide nimic) și vezi detaliile ei: starea (activă / programată / încheiată / încheiată mai devreme), descrierea, intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început și dacă e închis, detectarea traficului, cine a creat-o și ultima actualizare. Butoane: **✏️ Editează** (selectează segmentul și deschide direct formularul închiderii), **⧉ Duplicat** (începe de acum, cu aceeași oră de sfârșit), **↻ Ziua următoare** și **🗑 Șterge** (ștergerea nativă WME: cere confirmare și se salvează imediat).
 
 Dacă aceeași închidere e pusă și pe alte segmente, fereastra o spune („🔗 Aceeași închidere e și pe alte segmente”), iar **Editează**, **Duplicat**, **Ziua următoare** și **Șterge** întreabă întâi unde se aplică: **doar segmentul acesta**, **pe toată strada**, **toate cu aceeași închidere** (aceeași descriere, același interval, același eveniment) sau **tot evenimentul**. Pentru mai multe segmente se folosește fișa comună a WME din tabul „Drumuri închise”; **Șterge** le șterge pe toate deodată, după confirmare (nesalvat, Ctrl+Z anulează). Se iau în calcul doar închiderile din zona încărcată pe hartă.
 
@@ -50,6 +50,9 @@ Ambele se pot opri din setări.
 
 ### Indicator segmente blocate la nivelul 1
 O pastilă portocalie mică (lacăt + 1) lângă fiecare segment vizibil blocat la nivelul 1. Ții mouse-ul o clipă pe ea (trecerea rapidă peste ea nu deschide nimic) și se deschide un card în care blochezi segmentul la un nivel mai mare dintr-un click (doar nivelurile până la al tău).
+
+### Iconița de voce la virajele cu benzi
+Când selectezi un segment sau un nod, lângă săgeata verde a unui viraj ale cărui benzi au la *Voce* altceva decât „Implicit Waze” apare un difuzor: tăiat pentru „Fără voce”, simplu pentru „Cu voce”. Fără nicio selecție, iconițele apar pentru toate virajele de felul acesta din zona vizibilă (de la zoom 16), pe segmentul de intrare, puțin înainte de intersecție. Folosește doar datele pe care WME le-a încărcat deja.
 
 ### Avertizare rute nepermise în Junction Box
 Când selectezi, creezi sau modifici un Junction Box, o avertizare arată rutele **nepermise** (dinspre ce segment, spre ce segment, de ce), cu ruta desenată pe hartă. După salvare, avertizarea rămâne dacă JB-ul salvat mai are astfel de rute.
@@ -68,11 +71,14 @@ Lângă lungimea segmentului selectat apare un rând de iconițe, pe care îl po
 - taxă (toll)
 - restricții
 
+Iconițele sunt cele pe care WME le folosește în propriul panou al segmentului.
+
 Tot aici sunt și uneltele de mai jos.
 
 - **Taie segmentul (✂️, scurtătura `X`).** Armează un mod de tăiere global, fără să fie nevoie de un segment selectat. Un punct și o linie punctată urmăresc mouse-ul și se prind de cel mai apropiat segment încărcat. Un click taie segmentul exact acolo. Tăierea e o modificare nesalvată obișnuită (merge Undo). `Esc` anulează.
 - **HN rapid (numere de imobil).** Adaugă numere de imobil secvențiale la fiecare click pe hartă: un prefix liber plus un sufix număr sau literă, crescător sau descrescător. Numărul ajunge pe cel mai apropiat segment al aceleiași străzi. Pornește singur stratul de numere și verifică dublurile pe toată strada înainte de fiecare adăugare.
-- **Mutare noduri.** Mută nodul A sau B spre interior sau exterior, de-a lungul geometriei existente, cu o distanță în metri.
+- **Mutare noduri.** Mută nodul A sau B spre interior sau exterior, de-a lungul geometriei existente, cu o distanță în metri. Merge și la intersecții și bifurcații: drumurile care continuă în linie preiau traseul eliberat, celelalte își păstrează unghiul de plecare, iar când nu e clar care drum continuă, panoul te lasă să alegi. Punctele de geometrie inutile de lângă nod se elimină automat (se poate opri).
+- **Meniul de pericole ⚠️PH.** O copie a meniului WME „+” > Pericol, mereu la îndemână: toate tipurile de pericole (cu grupele, iconițele și scurtăturile lor), iar un click începe plasarea pericolului. Pentru pericolele care n-au tastă în WME îți poți alege una (click pe „⌨” lângă ele); dacă tasta e deja folosită, vezi ce comandă o are și o poți înlocui.
 - **Automatizare parametri segment.** Când apeși „Neasfaltat” sau un buton de tip de drum, scriptul setează viteza, nivelul de blocare și farurile după regulile comunității.
 
 ### Stare publicare pe Livemap
@@ -108,7 +114,7 @@ Butoanele apar în fereastra nativă **Instrucțiuni viraje**. Nimic nu ajunge p
 ---
 
 ## Unelte pentru Solicitări de actualizare / Probleme de hartă
-- **Coordonate GPS clicabile.** Utilizatorii răspund des cu coordonate. Atât forma zecimală (`44.223232, 23.0909034`), cât și grade-minute-secunde (`45°03'19.8"N 26°25'37.8"E`) devin linkuri. Click-ul centrează harta pe punct și afișează un marcaj care pulsează, iar fereastra problemei rămâne deschisă. Pentru România se detectează și coordonatele scrise invers (longitudine întâi).
+- **Coordonate GPS clicabile.** Utilizatorii răspund des cu coordonate. Atât forma zecimală (`44.223232, 23.0909034`, și cu virgulă zecimală: `46,4098013, 22,4830233`), cât și grade-minute-secunde (`45°03'19.8"N 26°25'37.8"E`) devin linkuri. Click-ul centrează harta pe punct și afișează un marcaj care pulsează, iar fereastra problemei rămâne deschisă. Pentru România se detectează și coordonatele scrise invers (longitudine întâi).
 - **Mesaj lung.** Împarte un răspuns de peste 2.000 de caractere în mai multe bucăți, pe care le trimiți una după alta. Are previzualizare live. Apare doar în ferestrele Solicitărilor de actualizare / Problemelor de hartă, nu și în panoul unei note de hartă.
 - **Ciorna răspunsului.** Păstrează răspunsul netrimis pentru fiecare UR/MP, chiar dacă se reîncarcă fereastra sau pagina.
 - **Rânduri noi vizibile** (tot doar în ferestrele UR / MP). Aplicația Waze afișează comentariile fără rânduri noi. La trimitere, scriptul poate înlocui paragrafele și rândurile noi cu separatoare vizibile, cu o previzualizare a ce vede utilizatorul în aplicație. Previzualizarea are bifa „Nu mai arăta în această sesiune”.
@@ -137,6 +143,7 @@ WME permite doar acceptarea sau respingerea unei sugestii în întregime. Script
   - filtru pentru comenzile care au tastă;
   - confirmare înainte să iei o tastă folosită deja de altă comandă;
   - **🎹 Tastatură:** o tastatură desenată, cu numele comenzii scris pe fiecare tastă alocată (roșu = mai multe comenzi pe aceeași tastă); Ctrl / Shift / Alt rămân apăsate ca să vezi combinațiile lor, iar în dreapta e lista scurtăturilor combinației. Click pe una o găsește în listă, ca s-o schimbi.
+- **Grupul „WME RO Tools” în scurtături.** Comenzile scriptului - Taie segmentul și fiecare pericol care n-are tastă în WME - apar în fereastra Scurtături Tastatură, la „WME RO Tools” (cu „None” până le dai o tastă). Scriptul ține minte tastele alese.
 - **Tastele afișate.** Tastele alocate apar lângă elementele din *Straturi hartă* și din meniul **+**. Numele lungi de pericole din meniul + nu mai sunt tăiate. Un cerculeț albastru arată comenzile care au scurtătură în WME, dar fără tastă; click pe el o găsește în fereastra scurtăturilor.
 - **Butoane rapide pentru straturi.** Butoane rotunde în dreapta hărții pentru Locuri Google, imagini din satelit suplimentare, numere de imobil și pericole.
 - **Căutare locație îmbunătățită.** Click-ul în afara casetei nu mai sare la un rezultat; după ce alegi un rezultat, caseta se golește; rezultatele au sursa (Waze / Google) și distanța; primele sunt străzile și locurile deja încărcate pe hartă („🗺 pe hartă”); un număr caută un ID de segment, iar n.n.n un ID de loc; un link sau coordonate dau „🔗 Deschide linkul”; caseta goală arată ultimele 15 căutări.
@@ -175,5 +182,5 @@ Câmpul gol păstrează textul implicit. Cu **Copiază JSON / Importă JSON** po
 ## Note
 - Folosește `GM_xmlhttpRequest` (politica de securitate a WME blochează cererile directe) ca să verifice pe Greasy Fork dacă există o versiune nouă, ca să încarce pozele pentru previzualizarea din linkuri și ca să transforme linkurile scurte Google Maps (`maps.app.goo.gl`) în coordonate. Cealaltă cerere externă e către fișierul public de stare a build-urilor Waze (Google Cloud Storage), pentru starea pe Livemap.
 - Setările și ciornele stau în `localStorage` al browserului tău.
-- Toate modificările trec prin SDK-ul oficial WME și rămân **nesalvate** până apeși Salvează, la fel ca editările manuale. (Excepție: închiderile create sau modificate în formularul WME de închidere se salvează imediat de WME - scriptul doar deschide formularul.)
+- Toate modificările trec prin SDK-ul oficial WME și rămân **nesalvate** până apeși Salvează, la fel ca editările manuale. (Excepție: închiderile create, modificate sau șterse în formularul WME de închidere se salvează imediat de WME - scriptul doar deschide formularul.)
 - Licență: MIT.

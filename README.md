@@ -33,7 +33,7 @@ Paste (or take from the clipboard with **📋 Paste**) a WME permalink (www or b
 - The place you left from is remembered for the session: **↩ Go back** takes you back there.
 
 ### Road closures
-Rest the mouse for a moment on the red symbol of a closure (just passing over it opens nothing) to see its details: status (active / scheduled / finished / finished early), description, period and duration, direction (A → B, B → A or both), the start node and whether it is closed, traffic detection, who created and last updated it. Buttons: **✏️ Edit** (selects the segment and opens the closure's form directly), **⧉ Duplicate** (starts now, with the same end time), **↻ Next day** and **🗑 Delete** (two clicks; applied when you press Save).
+Rest the mouse for a moment on the red symbol of a closure (just passing over it opens nothing) to see its details: status (active / scheduled / finished / finished early), description, period and duration, direction (A → B, B → A or both), the start node and whether it is closed, traffic detection, who created and last updated it. Buttons: **✏️ Edit** (selects the segment and opens the closure's form directly), **⧉ Duplicate** (starts now, with the same end time), **↻ Next day** and **🗑 Delete** (WME's own delete: it asks you to confirm and saves right away).
 
 If the same closure is also set on other segments, the window says so ("🔗 The same closure is also on other segments"), and **Edit**, **Duplicate**, **Next day** and **Delete** first ask where to apply: **only this segment**, **the whole street**, **all with the same closure** (same description, period and event) or **the whole event**. For several segments WME's shared form from the "Road closures" tab is used; **Delete** removes them all at once after a confirmation (unsaved, Ctrl+Z undoes it). Only the closures in the area loaded on the map are taken into account.
 
@@ -48,6 +48,9 @@ Both can be turned off in the settings.
 
 ### Lock level 1 indicator
 A small orange pill (lock + 1) next to every visible segment locked at level 1. Rest the mouse on it for a moment (just passing over it opens nothing) and a card opens where you lock that segment at a higher level with one click (only levels up to yours).
+
+### Voice icon on lane turns
+When you select a segment or a node, a speaker icon appears next to the green arrow of a turn whose lanes have a *Voice* setting other than "Waze default": a crossed speaker for "No voice", a speaker for "With voice". With nothing selected, the icons are shown for every such turn in the visible area (from zoom 16), on the incoming segment, a little before the intersection. It only uses data WME has already loaded.
 
 ### Junction Box route warnings
 When you select, create or edit a Junction Box, a warning lists its routes that are **not allowed** (from which segment, to which segment, why), with the route drawn on the map. After saving, the warning stays if the saved JB still has such routes.
@@ -66,11 +69,14 @@ A row of icons sits next to the length label of the selected segment. You can dr
 - toll
 - restrictions
 
+The icons are the ones WME uses in its own segment panel.
+
 It also hosts the tools below.
 
 - **Cut segment (✂️, shortcut `X`).** Arms a global cut mode. You don't need to select a segment first. A dot and a dashed guide snap to the nearest loaded segment as you move the mouse, and one click splits that segment exactly there. The cut is an ordinary unsaved edit (Undo works). `Esc` cancels.
 - **Quick house numbers ("HN rapid").** Adds sequential house numbers with each map click: a free prefix plus an increasing or decreasing number or letter suffix. Each number goes on the nearest segment of the same street. It turns on the house-number layer and checks for duplicates along the whole street before each addition.
-- **Move nodes.** Moves node A or node B inwards or outwards along the existing geometry by a set distance in meters.
+- **Move nodes.** Moves node A or node B inwards or outwards along the existing geometry by a set distance in meters. It also works at junctions and forks: the roads that continue straight take over the freed path, the others keep their departure angle, and when it is not clear which road continues, the panel lets you pick it. Unneeded geometry points near the node are removed automatically (can be turned off).
+- **⚠️PH hazards menu.** A copy of WME's "+" > Hazard menu, always at hand: all the hazard types (with their groups, icons and shortcuts), a click starts placing the hazard. For the hazards that have no key in WME you can pick your own (click "⌨" next to them); if the key is already used, you see which command has it and can replace it.
 - **Segment parameter automation.** When you press "Unpaved" or a road-type button, the script sets speed limits, lock level and headlights according to the community's rules.
 
 ### Livemap publish status
@@ -106,7 +112,7 @@ These extra controls appear in the native **Turn instructions** dialog. Nothing 
 ---
 
 ## Update Request / Map Problem tools
-- **Clickable GPS coordinates.** Users often reply with coordinates. Both decimal (`44.223232, 23.0909034`) and degrees-minutes-seconds (`45°03'19.8"N 26°25'37.8"E`) become links. A click centers the map on the point and shows a pulsing marker, and the problem window stays open. Coordinates typed in the wrong order (longitude first) are detected for Romania.
+- **Clickable GPS coordinates.** Users often reply with coordinates. Decimal (`44.223232, 23.0909034`, also with a decimal comma: `46,4098013, 22,4830233`) and degrees-minutes-seconds (`45°03'19.8"N 26°25'37.8"E`) become links. A click centers the map on the point and shows a pulsing marker, and the problem window stays open. Coordinates typed in the wrong order (longitude first) are detected for Romania.
 - **Long message sender.** Splits a reply longer than 2,000 characters into several parts, which you then send one after another. It shows a live preview. It appears in the Update Request / Map Problem windows only, not in the map note panel.
 - **Draft saver.** Keeps your unsent reply for each UR/MP, even if the window or the page reloads.
 - **Visible line breaks** (also only in the Update Request / Map Problem windows). The Waze app shows comments without line breaks. When you send, the script can replace paragraph and line breaks with visible separators, with a preview of what the user will see in the app. The preview has a "Don't show again this session" checkbox.
@@ -135,6 +141,7 @@ WME only lets you accept or reject a suggestion as a whole. The script helps you
   - a filter to show only commands that have a key;
   - a confirmation before a key already used by another command is taken over;
   - **🎹 Keyboard:** a drawn keyboard with the command name written on each assigned key (red = several commands on the same key); Ctrl / Shift / Alt stay pressed so you can see their combinations, and on the right is the list of shortcuts for that combination. Clicking one finds it in the list so you can change it.
+- **Shortcuts group "WME RO Tools".** The script's commands - Cut segment and every hazard that has no key in WME - are listed in the Keyboard Shortcuts dialog, under "WME RO Tools" (with "None" until you give them a key). The script remembers the keys you pick.
 - **Key hints.** The assigned keys appear next to items in *Map layers* and in the **+** menu. Long hazard names in the + menu are no longer cut off. A small blue dot marks the commands that have a shortcut in WME but no key; clicking it finds the command in the shortcuts dialog.
 - **Layer quick buttons.** Round buttons on the right side of the map toggle Google Places, extra satellite imagery, house numbers and hazards.
 - **Better location search.** Clicking outside the box no longer jumps to a result; the box is emptied after you pick one; results show their source (Waze / Google) and distance; the first ones are streets and places already loaded on the map ("🗺 on the map"); a number looks up a segment ID and n.n.n a place ID; a link or coordinates give "🔗 Open the link"; an empty box shows your last 15 searches.
@@ -173,5 +180,5 @@ An empty field keeps the default text. **Copy JSON / Import JSON** lets you shar
 ## Notes
 - Uses `GM_xmlhttpRequest` (WME's security policy blocks direct requests) to check Greasy Fork for a newer version, to load pictures for the image link preview, and to resolve short Google Maps links (`maps.app.goo.gl`) to coordinates. The other external request is to Waze's public tile-build status file on Google Cloud Storage, used for the Livemap status.
 - Settings and drafts are stored in your browser's `localStorage`.
-- All edits go through the official WME SDK and stay **unsaved** until you press Save, just like manual edits. (Exception: WME saves closures created or edited in its own closure form right away - the script only opens that form.)
+- All edits go through the official WME SDK and stay **unsaved** until you press Save, just like manual edits. (Exception: WME saves closures created, edited or deleted in its own closure form right away - the script only opens that form.)
 - License: MIT.

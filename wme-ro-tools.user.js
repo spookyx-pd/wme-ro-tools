@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.63.1
+// @version      0.69.1
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.63.1';
+  const SCRIPT_VERSION = '0.69.1';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,24 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.69', items: [
+      L('Scurtături Tastatură: grupul „WME RO Tools” are acum toate pericolele fără tastă în WME (cu „None” până le dai o tastă) - le poți aloca direct din dialog sau din meniul „⚠️PH”. Scriptul ține minte tastele, inclusiv pentru „Taie segmentul”.', 'Keyboard Shortcuts: the "WME RO Tools" group now lists every hazard without a key in WME ("None" until you give it one) - assign them right in the dialog or from the "⚠️PH" menu. The script remembers the keys, also for "Cut segment".'),
+    ] },
+    { v: '0.68', items: [
+      L('Scurtături pentru pericolele care n-au tastă în WME (Curbe periculoase, Zonă școlară, Trecere cale ferată, camerele…): în meniul „⚠️PH”, click pe „⌨” de lângă pericol și apeși combinația dorită. Scriptul o ține minte și o arată și în Scurtături Tastatură.', 'Shortcuts for the hazards that have no key in WME (Sharp curve, School zone, Railroad crossing, the cameras…): in the "⚠️PH" menu, click "⌨" next to the hazard and press the combination you want. The script remembers it and also lists it in Keyboard Shortcuts.'),
+    ] },
+    { v: '0.67', items: [
+      L('„Mutare noduri” păstrează unghiul cu care pleacă din nod celelalte drumuri (primul punct de geometrie se mută odată cu nodul) și scoate automat punctele de geometrie inutile de lângă nod (bifă în panou).', '"Move nodes" keeps the angle the other roads leave the node with (their first geometry point moves with the node) and automatically removes unneeded geometry points near the node (checkbox in the panel).'),
+    ] },
+    { v: '0.66', items: [
+      L('„Mutare noduri” la intersecții și bifurcații (ex. ieșire de autostradă): „In” merge mereu - drumurile care continuă în linie preiau traseul (se pot suprapune); la „Out” drumul de continuare se alege după unghi, apoi după același nume / tip de drum, iar dacă tot nu e clar îl alegi tu din panou.', '"Move nodes" at intersections and forks (e.g. a motorway exit): "In" always works - the roads that continue straight on take the path (they may overlap); for "Out" the continuing road is picked by angle, then by the same name / road type, and if it is still unclear you pick it in the panel.'),
+    ] },
+    { v: '0.65', items: [
+      L('Butonul „⚠️PH” din bara rapidă deschide o copie a meniului WME „+” > Pericol: toate tipurile, cu aceleași grupe (Semafoare, Camere), iconițe și scurtături; cele dezactivate în WME apar estompate. Alegerea pornește plasarea direct, și pentru tipurile fără scurtătură (ex. Pod îngust, Zonă școlară).', 'The "⚠️PH" button of the quick bar opens a copy of WME\'s "+" > Hazard menu: every type, with the same groups (Traffic lights, Cameras), icons and shortcuts; types disabled in WME are dimmed. Picking one starts placing it directly, also for the types without a shortcut (e.g. Narrow bridge, School zone).'),
+    ] },
+    { v: '0.64', items: [
+      L('Voce la benzi: iconița difuzorului (tăiat = „Fără voce”, normal = „Cu voce”) arată pe hartă virajele ale căror benzi au la „Voce” altceva decât „Implicit Waze”: pe segmentul de intrare, înainte de intersecție, în toată zona vizibilă, și lângă săgeata verde când selectezi segmentul.', 'Lane voice: a speaker icon (crossed out = "Display only", normal = "Display and voice") marks on the map the turns whose lanes have a "Voice" setting other than "Waze default": on the approach segment before the intersection, everywhere in view, and next to the green arrow when you select the segment.'),
+    ] },
     { v: '0.63', items: [
       L('Hărți externe: deasupra siglei Google din dreapta jos, iconițe care deschid OpenStreetMap, Yandex, HERE WeGo și Mapillary la centrul hărții.', 'External maps: icons above the Google logo at the bottom right open OpenStreetMap, Yandex, HERE WeGo and Mapillary at the map centre.'),
     ] },
@@ -354,6 +372,9 @@
     kbLayerPoll: L('Scurtături / butoane straturi', 'Shortcuts / layer buttons'),
     kbViewPoll: L('Scurtături - vizualizare tastatură', 'Shortcuts - keyboard view'),
     tiPoll: L('Instrucțiuni viraj', 'Turn instructions'),
+    lvbPoll: L('Voce la benzi (săgeți viraj)', 'Lane voice (turn arrows)'),
+    lvaPoll: L('Voce la benzi (harta)', 'Lane voice (map)'),
+    scSyncPoll: L('Scurtături (salvarea tastelor)', 'Shortcuts (saving the keys)'),
     rcHover: L('Drumuri închise - hover', 'Road closures - hover'),
     mnRaf: L('Note hartă - titluri', 'Map notes - titles'),
     mnRescan: L('Note hartă - căutare', 'Map notes - scan'),
@@ -1232,6 +1253,9 @@
     // typed/seen road shields, warnings, TTS tools and full voice
     // simulation (see `initTurnInstructionsHelper`).
     turnInstructionsHelper: true,
+    // v0.64.0: speaker icon next to the turn arrows whose lanes have a voice
+    // setting other than "Waze default".
+    laneVoiceBadge: true,
   };
 
   // U-turn detection/warning is unreliable and withdrawn until reworked:
@@ -1658,11 +1682,7 @@
             }
             // Release the X shortcut too, if registered, so it's not left
             // reserved for a now-hidden button.
-            try {
-              sdk.Shortcuts.deleteShortcut({ shortcutId: `${SCRIPT_ID}-cut-segment` });
-            } catch (e) {
-              // ignore - probably wasn't registered
-            }
+            scDelete(`${SCRIPT_ID}-cut-segment`);
           }
           if (key === 'urCoordLinks' && !checkbox.checked) coordUnlinkAll();
           if (key === 'urBulkSender') {
@@ -1801,7 +1821,7 @@
       'urCoordLinks',
       L('Coordonate GPS clicabile în conversații', 'Clickable GPS coordinates in conversations'),
       L('Click pe coordonatele dintr-o problemă de hartă centrează harta pe ele.', 'Clicking coordinates in a map issue centers the map on them.'),
-      L('În conversația și detaliile unei Solicitări de actualizare / Probleme de hartă, coordonatele scrise de utilizatori devin linkuri (subliniate punctat): atât forma zecimală (44.223232, 23.0909034) cât și grade-minute-secunde (45°03\'19.8"N 26°25\'37.8"E). Click: harta se centrează pe punct (zoom minim 17) și un cerc pulsează câteva secunde acolo. Fereastra problemei rămâne deschisă.', 'In the conversation and details of an Update Request / Map Problem, coordinates written by users become links (dotted underline): both decimal (44.223232, 23.0909034) and degrees-minutes-seconds (45°03\'19.8"N 26°25\'37.8"E). Click: the map centers on the point (min. zoom 17) and a circle pulses there for a few seconds. The issue window stays open.')
+      L('În conversația și detaliile unei Solicitări de actualizare / Probleme de hartă, coordonatele scrise de utilizatori devin linkuri (subliniate punctat): atât forma zecimală (44.223232, 23.0909034, sau cu virgulă, ca în Google Maps pe telefonul în română: 44,223232, 23,0909034) cât și grade-minute-secunde (45°03\'19.8"N 26°25\'37.8"E). Click: harta se centrează pe punct (zoom minim 17) și un cerc pulsează câteva secunde acolo. Fereastra problemei rămâne deschisă.', 'In the conversation and details of an Update Request / Map Problem, coordinates written by users become links (dotted underline): both decimal (44.223232, 23.0909034, or with a decimal comma as Google Maps shows it on a phone in Romanian: 44,223232, 23,0909034) and degrees-minutes-seconds (45°03\'19.8"N 26°25\'37.8"E). Click: the map centers on the point (min. zoom 17) and a circle pulses there for a few seconds. The issue window stays open.')
     );
     addToggle(
       'urDraftSaver',
@@ -1828,6 +1848,12 @@
       L('Patru butoane rotunde sub Straturi / Reîncarcă / Permalink, în dreapta hărții, care comută straturile: Locuri Google, Imagini din satelit suplimentare, Numere de imobil și Pericole. Fiecare buton arată starea curentă (albastru = activ) și se actualizează și când stratul e schimbat din "Straturi hartă" sau din tastatură.', 'Four round buttons under Layers / Reload / Permalink, on the right of the map, toggling the layers: Google places, Additional satellite imagery, House numbers and Hazards. Each button shows the current state (blue = on) and also updates when the layer is changed from "Map layers" or the keyboard.')
     );
     addToggle(
+      'laneVoiceBadge',
+      L('Voce la benzi pe hartă', 'Lane voice on the map'),
+      L('Iconița difuzorului pe virajele ale căror benzi au „Fără voce” sau „Cu voce”: în toată zona vizibilă și lângă săgeata verde.', 'A speaker icon on the turns whose lanes have "Display only" or "Display and voice": everywhere in view and next to the green arrow.'),
+      L('Virajele ale căror benzi au la „Voce” (tabul „Benzi”, ghidarea pe benzi) altceva decât „Implicit Waze” sunt marcate cu iconița din editorul de benzi: difuzor tăiat pentru „Fără voce” (afișare doar), difuzor pentru „Cu voce” (afișare și voce). Fără nicio selecție, iconița stă pe segmentul de intrare, puțin înainte de intersecție (de la zoom 16 în sus, pentru tot ce a încărcat WME în zona vizibilă - nu cere date în plus). Când selectezi segmentul sau nodul, iconița trece în dreapta săgeții verzi a virajului. Așa vezi aceste viraje fără să deschizi tabul „Benzi”. Doar afișare - nu modifică nimic și nu ia click-urile.', 'Turns whose lanes have a "Voice" setting (the "Lanes" tab, lane guidance) other than "Waze default" are marked with the icon from the lanes editor: a crossed-out speaker for display only, a speaker for display and voice. With nothing selected, the icon sits on the approach segment, a little before the intersection (from zoom 16 up, for everything WME has loaded in view - no extra data is requested). When you select the segment or the node, the icon moves to the right of the turn\'s green arrow. So you see these turns without opening the "Lanes" tab. Display only - it changes nothing and takes no clicks.')
+    );
+    addToggle(
       'turnInstructionsHelper',
       L('Ajutor pentru „Instrucțiuni viraje”', 'Helper for "Turn instructions"'),
       L('Completare implicită, », ·, nume local, insigne fără segmente helper, avertizări, TTS și simulare vocală.', 'Default fill, », ·, local name, shields without helper segments, warnings, TTS and voice simulation.'),
@@ -1843,7 +1869,7 @@
       'moveNodesTool',
       L('Buton "Mutare noduri" în bara rapidă', '"Move nodes" button in the quick bar'),
       L('Mută un nod de-a lungul geometriei existente, o distanță configurabilă.', 'Moves a node along the existing geometry, by a configurable distance.'),
-      L(`La selectarea unui singur segment, buton care deschide un panou cu Nod A / Nod B - "în interior" scurtează capătul de-a lungul geometriei existente, "în exterior" îl lungește (preluând geometrie de la segmentul conectat, dacă există). Distanța (metri) e configurabilă din panou. Funcționează la noduri cu până la ${MOVE_NODES_MAX_CONNECTED_SEGMENTS} drumuri conectate în total - la 3 sau mai multe, drumul de continuitate e detectat automat (după unghi); dacă nu e clar care e continuarea, apare un avertisment în loc de o alegere la întâmplare.`, `When a single segment is selected, a button opens a panel with Node A / Node B - "inward" shortens that end along the existing geometry, "outward" extends it (taking geometry from the connected segment, if any). The distance (meters) is configurable in the panel. Works on nodes with up to ${MOVE_NODES_MAX_CONNECTED_SEGMENTS} connected roads in total - with 3 or more, the continuing road is detected automatically (by angle); if the continuation is unclear, a warning is shown instead of a random choice.`)
+      L('La selectarea unui singur segment, buton care deschide un panou cu Nod A / Nod B - „In” scurtează capătul de-a lungul segmentului, „Out” îl lungește (preluând geometrie de la drumul conectat, dacă există). Distanța (metri) e configurabilă din panou. La intersecții și bifurcații: la „In”, drumul de continuare (dacă e clar) preia traseul eliberat, iar celelalte drumuri își păstrează unghiul cu care pleacă din nod (primul punct de geometrie se mută odată cu nodul); la „Out” nodul se mută de-a lungul drumului de continuare, ales după unghi, apoi după același nume de stradă, același tip de drum sau singurul care nu e bretea - dacă tot nu e clar, panoul îți arată drumurile și alegi tu. Cu bifa din panou, după fiecare mutare se scot punctele de geometrie inutile de lângă nod (aproape în linie sau dublate). Toate drumurile conectate trebuie să fie încărcate.', 'When a single segment is selected, a button opens a panel with Node A / Node B - "In" shortens that end along the segment, "Out" extends it (taking geometry from the connected road, if any). The distance (meters) is configurable in the panel. At intersections and forks: for "In", the continuing road (when clear) takes the vacated path, and the other roads keep the angle they leave the node with (their first geometry point moves with the node); for "Out" the node moves along the continuing road, picked by angle, then by the same street name, the same road type or the only non-ramp - if it is still unclear, the panel lists the roads and you pick. With the panel checkbox, unneeded geometry points near the node (almost in line or duplicated) are removed after each move. All connected roads must be loaded.')
     );
     addToggle(
       'hnRapidTool',
@@ -1873,7 +1899,7 @@
       'closureQuickActions',
       L('Butoane rapide la drumurile închise', 'Quick buttons on road closures'),
       L('Cu mouse-ul pe simbolul unui drum închis vezi detaliile și ai Editează, Duplicat, Ziua următoare, Șterge.', 'Hovering a road closure symbol shows its details with Edit, Duplicate, Next day, Delete.'),
-      L('Când ții mouse-ul deasupra simbolului roșu al unui drum închis (pe hartă), apare deasupra lui o fereastră mică cu starea (activă / programată / încheiată), descrierea (sau „fără descriere”), intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început cu numele lui și dacă e închis, detectarea traficului (activă / dezactivată), cine a creat-o și când, ultima actualizare. Butoane: „✏️ Editează” selectează segmentul, deschide tabul „Drumuri închise” și formularul de editare al închiderii; „⧉ Duplicat” și „↻ Ziua următoare” rulează acțiunile WME din meniul închiderii; „🗑 Șterge” (click de 2 ori) șterge închiderea - ca la „Șterge” din WME, adică ambele sensuri dacă sunt pe aceeași fișă. Ștergerea se aplică la Salvează (până atunci se anulează cu Ctrl+Z); după salvare WME o păstrează ca „Încheiată mai devreme”. La închiderile deja încheiate apare doar „Editează”. Dacă aceeași închidere (aceeași descriere, același interval, același eveniment) e pusă și pe alte segmente încărcate pe hartă, butoanele întreabă întâi unde se aplică: doar segmentul acesta, toată strada (segmentele cu același nume), toate segmentele cu aceeași închidere sau tot evenimentul; pentru mai multe segmente scriptul le selectează și folosește fișa comună a WME (sau marchează fișele, dacă WME le împarte după sens / interval).', 'When you hover the red symbol of a road closure (on the map), a small window shows above it with the status (active / scheduled / finished), description (or "no description"), period and duration, direction (A → B, B → A or both), the start node with its name and whether it is closed, traffic detection (enabled / disabled), who created it and when, last update. Buttons: "✏️ Edit" selects the segment, opens the "Closures" tab and the closure\'s edit form; "⧉ Duplicate" and "↻ Next day" run the WME actions from the closure menu; "🗑 Delete" (click twice) deletes the closure - like "Delete" in WME, i.e. both directions if they are on the same card. The deletion is applied on Save (until then Ctrl+Z undoes it); after saving WME keeps it as "Finished early". Closures that already ended only get "Edit". If the same closure (same description, period and event) is also on other loaded segments, the buttons first ask where it applies: this segment only, the whole street (segments with the same name), every segment with the same closure or the whole event; for several segments the script selects them and uses WME\x27s shared card (or outlines the cards when WME splits them by direction / period).')
+      L('Când ții mouse-ul deasupra simbolului roșu al unui drum închis (pe hartă), apare deasupra lui o fereastră mică cu starea (activă / programată / încheiată), descrierea (sau „fără descriere”), intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început cu numele lui și dacă e închis, detectarea traficului (activă / dezactivată), cine a creat-o și când, ultima actualizare. Butoane: „✏️ Editează” selectează segmentul, deschide tabul „Drumuri închise” și formularul de editare al închiderii; „⧉ Duplicat” și „↻ Ziua următoare” rulează acțiunile WME din meniul închiderii; „🗑 Șterge” rulează „Șterge” din meniul închiderii (acțiunea WME): ambele sensuri dacă sunt pe aceeași fișă, cu confirmarea WME, și se salvează imediat, ca în WME (nu rămâne de salvat și nu se anulează cu Ctrl+Z); WME o păstrează apoi ca „Încheiată mai devreme”. La închiderile deja încheiate apare doar „Editează”. Dacă aceeași închidere (aceeași descriere, același interval, același eveniment) e pusă și pe alte segmente încărcate pe hartă, butoanele întreabă întâi unde se aplică: doar segmentul acesta, toată strada (segmentele cu același nume), toate segmentele cu aceeași închidere sau tot evenimentul; pentru mai multe segmente scriptul le selectează și folosește fișa comună a WME (sau marchează fișele, dacă WME le împarte după sens / interval).', 'When you hover the red symbol of a road closure (on the map), a small window shows above it with the status (active / scheduled / finished), description (or "no description"), period and duration, direction (A → B, B → A or both), the start node with its name and whether it is closed, traffic detection (enabled / disabled), who created it and when, last update. Buttons: "✏️ Edit" selects the segment, opens the "Closures" tab and the closure\'s edit form; "⧉ Duplicate" and "↻ Next day" run the WME actions from the closure menu; "🗑 Delete" runs "Delete" from the closure menu (the WME action): both directions if they are on the same card, with WME\'s confirmation, and it is saved right away, as in WME (nothing is left to save and Ctrl+Z does not undo it); WME then keeps it as "Finished early". Closures that already ended only get "Edit". If the same closure (same description, period and event) is also on other loaded segments, the buttons first ask where it applies: this segment only, the whole street (segments with the same name), every segment with the same closure or the whole event; for several segments the script selects them and uses WME\x27s shared card (or outlines the cards when WME splits them by direction / period).')
     );
     addToggle(
       'drawLengthBadge',
@@ -1921,7 +1947,7 @@
       'permalinkTool',
       L('Buton „Deschide un link” lângă căutare', '"Open a link" button next to search'),
       L('🔗 lângă bara de căutare: lipești un permalink (și beta), un link Google Maps / Waze sau coordonate și mergi acolo fără reîncărcarea paginii.', '🔗 next to the search bar: paste a permalink (beta too), a Google Maps / Waze link or coordinates and go there without reloading the page.'),
-      L('Fereastra arată ce conține linkul și cât de departe e de vizualizarea ta. Pentru un permalink WME (www sau beta) ai butoane separate: „Deschide tot” (ca și cum l-ai deschide în browser: locația, obiectele selectate, UR-ul / problema deschisă), „Doar locația”, „Selectează segmentele / nodurile / locul / JB-ul…” (cu zoom cât să se vadă toate) și „Deschide UR-ul / problema”. Obiectele selectate sunt și evidențiate cu mov, ca să le vezi și după ce UR-ul deschis le deselectează. Setările straturilor din permalink (s=…) și orice alt parametru sunt ignorate. Pentru Google Maps (inclusiv linkuri scurte maps.app.goo.gl), Waze sau coordonate GPS, harta se mută la coordonate. Punctul exact al coordonatelor din link e marcat pe hartă cu un cerc roșu (rămâne și când faci zoom, până apeși „Șterge marcajele”, „↩ Înapoi” sau deschizi alt link). Locația de unde ai plecat e memorată pe durata sesiunii, cu buton „↩ Înapoi”; se păstrează cât treci de la un link la altul și se înlocuiește doar dacă te-ai întors singur departe (peste 2 km) de ultimul link deschis.', 'The window shows what the link contains and how far it is from your view. For a WME permalink (www or beta) there are separate buttons: "Open everything" (as if you opened it in the browser: location, selected objects, open UR / issue), "Location only", "Select the segments / nodes / place / JB…" (zoomed to show them all) and "Open the UR / issue". Selected objects are also highlighted in purple, so you still see them after the opened UR deselects them. Layer settings in the permalink (s=…) and any other parameter are ignored. For Google Maps (incl. maps.app.goo.gl short links), Waze or GPS coordinates the map moves to the coordinates. The exact point of the coordinates in the link is marked on the map with a red circle (it stays when you zoom, until "Clear markers", "↩ Go back" or another link). The place you left from is remembered for the session, with a "↩ Go back" button; it is kept while you move from link to link and replaced only if you went back by yourself far (over 2 km) from the last opened link.')
+      L('Fereastra arată ce conține linkul și cât de departe e de vizualizarea ta. Pentru un permalink WME (www sau beta) ai butoane separate: „Deschide tot” (ca și cum l-ai deschide în browser: locația, obiectele selectate, UR-ul / problema deschisă), „Doar locația”, „Selectează segmentele / nodurile / locul / JB-ul…” (cu zoom cât să se vadă toate) și „Deschide UR-ul / problema”. Obiectele selectate sunt și evidențiate cu mov, ca să le vezi și după ce UR-ul deschis le deselectează. Setările straturilor din permalink (s=…) și orice alt parametru sunt ignorate. Pentru Google Maps (inclusiv linkuri scurte maps.app.goo.gl), Waze sau coordonate GPS (și cu virgulă zecimală: 46,4098013, 22,4830233), harta se mută la coordonate. Punctul exact al coordonatelor din link e marcat pe hartă cu un cerc roșu (rămâne și când faci zoom, până apeși „Șterge marcajele”, „↩ Înapoi” sau deschizi alt link). Locația de unde ai plecat e memorată pe durata sesiunii, cu buton „↩ Înapoi”; se păstrează cât treci de la un link la altul și se înlocuiește doar dacă te-ai întors singur departe (peste 2 km) de ultimul link deschis.', 'The window shows what the link contains and how far it is from your view. For a WME permalink (www or beta) there are separate buttons: "Open everything" (as if you opened it in the browser: location, selected objects, open UR / issue), "Location only", "Select the segments / nodes / place / JB…" (zoomed to show them all) and "Open the UR / issue". Selected objects are also highlighted in purple, so you still see them after the opened UR deselects them. Layer settings in the permalink (s=…) and any other parameter are ignored. For Google Maps (incl. maps.app.goo.gl short links), Waze or GPS coordinates (a decimal comma works too: 46,4098013, 22,4830233) the map moves to the coordinates. The exact point of the coordinates in the link is marked on the map with a red circle (it stays when you zoom, until "Clear markers", "↩ Go back" or another link). The place you left from is remembered for the session, with a "↩ Go back" button; it is kept while you move from link to link and replaced only if you went back by yourself far (over 2 km) from the last opened link.')
     );
     addToggle(
       'compactMapIcons',
@@ -7093,7 +7119,10 @@
       }
       if (p && (p.kind === 'wme' || p.kind === 'coords' || p.kind === 'short')) {
         const what = p.kind === 'wme' ? L('permalink WME', 'WME permalink') : p.kind === 'short' ? L('link scurt Google', 'short Google link') : p.source || '';
-        out.push(srAddItem({ kind: 'link', text: t, label: t.length > 60 ? `${t.slice(0, 57)}…` : t }, L('🔗 Deschide linkul', '🔗 Open the link'), `${what}${p.lat != null && center ? ` · ${plFmtDist(plDistM(center, p))}` : ''}`));
+        // v0.64.2: plain coordinates are shown converted ("46,40980, 22,48302" -> "46.40980, 22.48302").
+        const plain = p.kind === 'coords' && !/https?:|waze\.com/i.test(t);
+        const shownTxt = plain ? `${p.lat}, ${p.lon}` : t;
+        out.push(srAddItem({ kind: 'link', text: plain ? shownTxt : t, label: shownTxt.length > 60 ? `${shownTxt.slice(0, 57)}…` : shownTxt }, plain ? L(`📍 Mergi la ${shownTxt}`, `📍 Go to ${shownTxt}`) : L('🔗 Deschide linkul', '🔗 Open the link'), `${what}${p.lat != null && center ? ` · ${plFmtDist(plDistM(center, p))}` : ''}`));
       }
     }
     return out;
@@ -7449,6 +7478,285 @@
   }
 
   // ---------------------------------------------------------------------
+  // Lane voice badges (v0.64.0). Paul: an icon next to the green turn arrow
+  // when the turn's lanes have "Voce" other than "Implicit Waze" - otherwise
+  // it is only visible in the segment's "Lanes" tab.
+  // Checked live (WME v2.382): the arrows of the selected segment / node are
+  // markers of the OpenLayers layer `segment-turns-markers`; each marker
+  // element is `div.turn-arrow` (11x11, absolute) with a rotated child
+  // `div.arrow` whose `data-id` is "<fromSeg><f|r><toSeg><f|r>" (f = the
+  // segment's A→B direction, so the node is the "to" node of the first
+  // segment for "f", the "from" node for "r"). The voice setting is
+  // `getLaneData().guidanceMode` of the turn in WME's turn graph (not in the
+  // SDK): 0 Waze default, 1 display only ("Fără voce"), 2 display and voice
+  // ("Cu voce"). The icons are WME's own, as in the lanes editor:
+  // `i.w-icon.w-icon-sound-off` / `w-icon-sound-on`.
+  // The badge is a child of `div.turn-arrow` (not of the rotated arrow), so
+  // it follows the marker on pan / zoom by itself; it does not take clicks.
+  // ---------------------------------------------------------------------
+  const LVB_CLASS = 'wme-ro-tools-lvb';
+  const LVB_POLL_MS = 500;
+  const lvbState = { layer: null };
+
+  function lvbLayer() {
+    const st = lvbState;
+    if (st.layer && st.layer.map) return st.layer;
+    try {
+      st.layer = window.W.map.getOLMap().layers.find((l) => l.name === 'segment-turns-markers' && Array.isArray(l.markers)) || null;
+    } catch (e) {
+      st.layer = null;
+    }
+    return st.layer;
+  }
+
+  // guidanceMode of the turn behind an arrow's data-id (0 when unknown).
+  function lvbGuidanceMode(dataId) {
+    const m = /^(\d+)([fr])(\d+)([fr])$/.exec(dataId || '');
+    if (!m) return 0;
+    try {
+      const Wm = window.W.model;
+      const a = Wm.segments.getObjectById(Number(m[1]));
+      const b = Wm.segments.getObjectById(Number(m[3]));
+      if (!a || !b) return 0;
+      const nodeId = m[2] === 'f' ? a.attributes.toNodeID : a.attributes.fromNodeID;
+      const n = Wm.nodes.getObjectById(nodeId);
+      const turn = n ? Wm.getTurnGraph().getTurnThroughNode(n, a, b) : null;
+      const td = turn && turn.getTurnData();
+      if (!td || typeof td.hasLanes !== 'function' || !td.hasLanes()) return 0;
+      const ld = td.getLaneData();
+      const gm = ld ? Number(ld.guidanceMode) : 0;
+      return gm === 1 || gm === 2 ? gm : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function lvbClear() {
+    document.querySelectorAll(`.${LVB_CLASS}`).forEach((b) => b.remove());
+  }
+
+  function lvbPoll() {
+    if (!settings.laneVoiceBadge) {
+      lvbClear();
+      return;
+    }
+    const layer = lvbLayer();
+    if (!layer || !layer.markers.length) return;
+    layer.markers.forEach((mk) => {
+      const host = mk && mk.element;
+      if (!host || !host.isConnected) return;
+      const arrow = host.querySelector('.arrow[data-id]');
+      const gm = arrow ? lvbGuidanceMode(arrow.dataset.id) : 0;
+      let badge = host.querySelector(`:scope > .${LVB_CLASS}`);
+      if (!gm) {
+        if (badge) badge.remove();
+        return;
+      }
+      if (badge && Number(badge.dataset.gm) === gm) return;
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = LVB_CLASS;
+        badge.style.cssText = 'position:absolute; left:17px; top:-8px; width:18px; height:18px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; border-radius:50%; background:#202124; border:1px solid rgba(255,255,255,0.35); box-shadow:0 1px 3px rgba(0,0,0,0.5); color:#fff; pointer-events:none; z-index:1;';
+        const icon = document.createElement('i');
+        icon.style.cssText = 'font-size:12px; line-height:1; color:#fff;';
+        badge.appendChild(icon);
+        host.appendChild(badge);
+      }
+      badge.dataset.gm = String(gm);
+      badge.firstChild.className = `w-icon ${gm === 1 ? 'w-icon-sound-off' : 'w-icon-sound-on'}`;
+    });
+  }
+
+  // v0.64.1 - the same icons for the whole visible area, without selecting
+  // anything (Paul: "să afișăm ce este în zona pe care o vizualizez ...
+  // dacă informația o încarcă automat WME"). Checked live: WME already has
+  // the lane data of every loaded turn in its turn graph
+  // (`getTurnGraph().getAllTurns()`: 686 turns, 56 with lanes, 4 with a
+  // voice setting at zoom 18 in Brașov; the scan takes < 1 ms), so nothing
+  // extra is requested. One icon per approach (segment + direction) with a
+  // voice setting, ~40 px before the node and 16 px to the right of the
+  // approach segment (on the line it hid under the traffic-light icons -
+  // checked live), drawn in an SDK vector layer (dark circle + the WME
+  // icon-font glyph as label, no outline, no pointer events), so pan / zoom
+  // move it with the map. Redrawn only when the list or a position changes
+  // (zoom, edited segment). Approaches whose arrows are shown (the selected
+  // segment / node) are left out - the arrows have their own icon.
+  const LVA_LAYER = 'wme-ro-tools-lane-voice';
+  const LVA_MIN_ZOOM = 16;
+  const LVA_POLL_MS = 700;
+  // along the segment back from the node / to the right of the travel
+  // direction (clear of the traffic lights and other hazards on the line)
+  const LVA_OFFSET_PX = 40;
+  const LVA_SIDE_PX = 16;
+  const lvaState = { layer: false, sig: '', glyphs: null };
+
+  // The glyphs of WME's icon font (read from its CSS, fallback = v2.382).
+  function lvaGlyphs() {
+    if (lvaState.glyphs) return lvaState.glyphs;
+    const read = (cls, fb) => {
+      try {
+        const i = document.createElement('i');
+        i.className = `w-icon ${cls}`;
+        i.style.cssText = 'position:absolute; visibility:hidden;';
+        document.body.appendChild(i);
+        const c = getComputedStyle(i, '::before').content.replace(/^["']|["']$/g, '');
+        i.remove();
+        return c && c !== 'none' && c.length <= 2 ? c : fb;
+      } catch (e) {
+        return fb;
+      }
+    };
+    lvaState.glyphs = { 1: read('w-icon-sound-off', ''), 2: read('w-icon-sound-on', '') };
+    return lvaState.glyphs;
+  }
+
+  function lvaLayer() {
+    if (lvaState.layer) return true;
+    const g = lvaGlyphs();
+    const base = {
+      pointRadius: 10,
+      fillColor: '#202124',
+      fillOpacity: 0.95,
+      strokeColor: '#ffffff',
+      strokeOpacity: 0.6,
+      strokeWidth: 1,
+      fontFamily: 'waze-web-icons',
+      fontSize: '13px',
+      fontColor: '#ffffff',
+      labelOutlineWidth: 0,
+      labelAlign: 'cm',
+      pointerEvents: 'none',
+    };
+    try {
+      sdk.Map.addLayer({
+        layerName: LVA_LAYER,
+        styleRules: [
+          { predicate: (p) => p.gm === 1, style: { ...base, label: g[1] } },
+          { predicate: (p) => p.gm === 2, style: { ...base, label: g[2] } },
+        ],
+      });
+      lvaState.layer = true;
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: stratul pentru vocea benzilor nu a putut fi creat.`, e);
+    }
+    return lvaState.layer;
+  }
+
+  function lvaClear() {
+    if (!lvaState.layer || !lvaState.sig) return;
+    lvaState.sig = '';
+    try {
+      sdk.Map.removeAllFeaturesFromLayer({ layerName: LVA_LAYER });
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Approaches (from segment + direction) whose arrows WME shows now.
+  function lvaShownApproaches() {
+    const out = new Set();
+    const layer = lvbLayer();
+    if (!layer) return out;
+    layer.markers.forEach((mk) => {
+      const a = mk && mk.element && mk.element.querySelector('.arrow[data-id]');
+      const m = a && /^(\d+[fr])/.exec(a.dataset.id || '');
+      if (m) out.add(m[1]);
+    });
+    return out;
+  }
+
+  // Point ~LVA_OFFSET_PX before the node on the approach segment, LVA_SIDE_PX
+  // to its right (lon/lat).
+  function lvaPoint(seg, fwd, res) {
+    const cs = seg && seg.geometry && seg.geometry.coordinates;
+    if (!Array.isArray(cs) || cs.length < 2) return null;
+    const end = fwd ? cs[cs.length - 1] : cs[0];
+    const prev = fwd ? cs[cs.length - 2] : cs[1];
+    const ex = mercX(end[0]);
+    const ey = mercY(end[1]);
+    const px = mercX(prev[0]);
+    const py = mercY(prev[1]);
+    const len = Math.hypot(px - ex, py - ey);
+    if (!len) return null;
+    const d = Math.min(LVA_OFFSET_PX * res, len * 0.45);
+    const sd = LVA_SIDE_PX * res;
+    // unit travel direction (towards the node); its right normal = (ty, -tx)
+    const tx = (ex - px) / len;
+    const ty = (ey - py) / len;
+    const x = ex - tx * d + ty * sd;
+    const y = ey - ty * d - tx * sd;
+    return [(x * 180) / (Math.PI * MERC_R), ((2 * Math.atan(Math.exp(y / MERC_R)) - Math.PI / 2) * 180) / Math.PI];
+  }
+
+  function lvaPoll() {
+    if (!settings.laneVoiceBadge) {
+      lvaClear();
+      return;
+    }
+    let zoom;
+    let res;
+    let turns;
+    try {
+      zoom = Math.round(sdk.Map.getZoomLevel());
+      res = window.W.map.getOLMap().getResolution();
+      turns = zoom >= LVA_MIN_ZOOM ? window.W.model.getTurnGraph().getAllTurns() : [];
+    } catch (e) {
+      return;
+    }
+    if (!turns.length || !res) {
+      lvaClear();
+      return;
+    }
+    // approach "<seg><f|r>" -> highest voice mode (2 wins over 1)
+    const ap = new Map();
+    for (const t of turns) {
+      let gm = 0;
+      try {
+        const td = t.getTurnData();
+        if (!td || typeof td.hasLanes !== 'function' || !td.hasLanes()) continue;
+        const ld = td.getLaneData();
+        gm = ld ? Number(ld.guidanceMode) : 0;
+      } catch (e) {
+        continue;
+      }
+      if (gm !== 1 && gm !== 2) continue;
+      const v = t.fromVertex;
+      if (!v || !v.segmentID) continue;
+      const key = `${v.segmentID}${v.direction === 'fwd' ? 'f' : 'r'}`;
+      if ((ap.get(key) || 0) < gm) ap.set(key, gm);
+    }
+    const shown = ap.size ? lvaShownApproaches() : new Set();
+    const keys = [...ap.keys()].filter((k) => !shown.has(k)).sort();
+    const feats = [];
+    keys.forEach((k) => {
+      let seg = null;
+      try {
+        seg = sdk.DataModel.Segments.getById({ segmentId: Number(k.slice(0, -1)) });
+      } catch (e) {
+        seg = null;
+      }
+      const p = lvaPoint(seg, k.endsWith('f'), res);
+      if (p) feats.push({ type: 'Feature', id: `lva-${k}`, geometry: { type: 'Point', coordinates: p }, properties: { gm: ap.get(k) } });
+    });
+    // positions in the signature: an edited approach segment moves its icon
+    const sig = feats.map((x) => `${x.id}:${x.properties.gm}:${x.geometry.coordinates[0].toFixed(6)},${x.geometry.coordinates[1].toFixed(6)}`).join('|');
+    if (sig === lvaState.sig) return;
+    if (!feats.length) {
+      lvaClear();
+      return;
+    }
+    if (!lvaLayer()) return;
+    try {
+      sdk.Map.removeAllFeaturesFromLayer({ layerName: LVA_LAYER });
+      if (feats.length) sdk.Map.addFeaturesToLayer({ layerName: LVA_LAYER, features: feats });
+      lvaState.sig = sig;
+    } catch (e) {
+      // try again on the next poll
+    }
+  }
+
+
+  // ---------------------------------------------------------------------
   // External maps bar (v0.63.0). Paul: icons for OSM and other maps "fix
   // deasupra lui Google" at the bottom right, even when the window is
   // resized - replaces the private userscript "WME Open in External Maps"
@@ -7797,7 +8105,7 @@
   // unsaved and undoable.
   // ---------------------------------------------------------------------
   const RC_POPUP_CLASS = 'wme-ro-tools-rc-popup';
-  const rcState = { popup: null, el: null, hideT: null, bound: false, confirm: false, raf: null, dwellEl: null, dwellT: null, popupBottom: NaN };
+  const rcState = { popup: null, el: null, hideT: null, bound: false, raf: null, dwellEl: null, dwellT: null, popupBottom: NaN };
   // v0.52.1: how long the pointer must rest on a closure symbol before the
   // popup opens.
   const RC_HOVER_DELAY_MS = 450;
@@ -8214,9 +8522,18 @@
     return null;
   }
 
-  // kind: 'edit' (click the card = WME's edit form), 'duplicate' or
-  // 'repeat' (WME's own items of the card's ⋮ menu - "Duplicat", "Repetă
-  // ziua următoare"; matched by text RO / EN, else by position).
+  // kind: 'edit' (click the card = WME's edit form), 'duplicate',
+  // 'repeat' or 'delete' (WME's own items of the card's ⋮ menu -
+  // "Duplicat", "Repetă ziua următoare", "Șterge"; matched by text RO / EN,
+  // else by position - never by position for "Șterge").
+  // v0.63.2 (Paul: a deleted closure showed up as an unsaved change
+  // "Acțiune"): delete used `sdk.DataModel.RoadClosures.deleteClosure`,
+  // which queues a normal action until Save. WME's own Delete (checked in
+  // the v2.382 bundle: `onDelete` -> window.confirm -> the delete action
+  // run on the data model and `W.controller.save({ actions: [it] })`,
+  // outside the action manager) saves just that closure at once. The
+  // button now clicks WME's own "Șterge" item, so WME confirms and saves it
+  // exactly as in the closures tab; the script never saves by itself.
   // `scope` (v0.60.0): the closures chosen in the "where" question; on
   // several segments the action runs on WME's grouped card of the
   // multi-selection (its form edits / duplicates all of them).
@@ -8265,8 +8582,27 @@
       return;
     }
     const items = [...card.querySelectorAll('wz-menu-item')];
+    let item;
+    if (kind === 'delete') {
+      let want = '';
+      try {
+        want = String(window.I18n.t('closures.delete') || '').trim().toLowerCase();
+      } catch (e) {
+        want = '';
+      }
+      item = items.find((m) => {
+        const t = (m.textContent || '').trim().toLowerCase();
+        return (want && t === want) || /^(șterge|sterge|delete)$/.test(t);
+      });
+      if (!item) {
+        phShowToast(L('Nu am găsit „Șterge” în meniul închiderii - șterge-o din tabul „Drumuri închise”.', '"Delete" was not found in the closure menu - delete it from the "Closures" tab.'), true);
+        return;
+      }
+      item.click();
+      return;
+    }
     const re = kind === 'duplicate' ? /dupli/i : /repet|repeat|next day|ziua/i;
-    let item = items.find((m) => re.test(m.textContent || ''));
+    item = items.find((m) => re.test(m.textContent || ''));
     if (!item && kind === 'duplicate') item = items.length >= 4 ? items[2] : items[items.length - 1];
     if (!item && kind === 'repeat' && items.length >= 4) item = items[3];
     if (!item) {
@@ -8349,33 +8685,12 @@
     }
   }
 
-  function rcDelete(closures) {
-    const segN = rcSegCount(closures);
-    let ok = 0;
-    closures.forEach((c) => {
-      try {
-        sdk.DataModel.RoadClosures.deleteClosure({ roadClosureId: c.id });
-        ok++;
-      } catch (e) {
-        console.warn(`${SCRIPT_NAME}: închiderea ${c.id} nu a putut fi ștearsă.`, e);
-      }
-    });
-    rcHide();
-    phShowToast(
-      ok
-        ? L(`${ok === 1 ? 'Închidere ștearsă' : segN > 1 ? `${ok} închideri șterse pe ${segN} segmente` : `${ok} închideri șterse (ambele sensuri)`}. Nesalvat - apasă Salvează (Ctrl+Z anulează).`, `${ok === 1 ? 'Closure deleted' : segN > 1 ? `${ok} closures deleted on ${segN} segments` : `${ok} closures deleted (both directions)`}. Not saved - press Save (Ctrl+Z undoes).`)
-        : L('Închiderea nu a putut fi ștearsă (drepturi sau închidere din alt sistem).', 'The closure could not be deleted (permissions or a closure from another system).'),
-      !ok
-    );
-  }
-
   function rcHide() {
     clearTimeout(rcState.hideT);
     rcState.hideT = null;
     if (rcState.popup) rcState.popup.remove();
     rcState.popup = null;
     rcState.el = null;
-    rcState.confirm = false;
   }
 
   function rcScheduleHide() {
@@ -8467,23 +8782,10 @@
       const sec = card.section('display:flex; flex-direction:column; gap:6px;');
       sec.appendChild(icEl('div', 'font-weight:600;', `${actionLabel} - ${L('unde se aplică?', 'where does it apply?')}`));
       scopes.forEach((o, i) => {
-        const n = o.list.length;
         const b = icButton(
           o.label,
           o.title,
-          () => {
-            if (kind !== 'delete') {
-              rcCardAction(closures, kind, o.list);
-              return;
-            }
-            if (b.dataset.armed !== '1') {
-              b.dataset.armed = '1';
-              b.textContent = n === 1 ? L('Sigur? Șterge 1 închidere', 'Sure? Delete 1 closure') : L(`Sigur? Șterge ${n} închideri`, `Sure? Delete ${n} closures`);
-              b.style.background = 'rgba(229,72,77,0.25)';
-              return;
-            }
-            rcDelete(o.list);
-          },
+          () => rcCardAction(closures, kind, o.list),
           kind === 'delete' ? 'danger' : i ? 'secondary' : 'primary'
         );
         b.style.whiteSpace = 'normal';
@@ -8510,17 +8812,8 @@
       row.appendChild(
         mk(
           L('🗑 Șterge', '🗑 Delete'),
-          L('Șterge închiderea (click de 2 ori). Se aplică la Salvează (până atunci Ctrl+Z anulează); după salvare WME o arată „Încheiată mai devreme”.', 'Deletes the closure (click twice). Applied on Save (until then Ctrl+Z undoes); after saving WME shows it as "Finished early".'),
-          (b) => {
-            if (ask('delete', L('🗑 Șterge', '🗑 Delete'))) return;
-            if (!rcState.confirm) {
-              rcState.confirm = true;
-              b.textContent = closures.length > 1 ? L('Sigur? (ambele sensuri)', 'Sure? (both directions)') : L('Sigur?', 'Sure?');
-              b.style.background = 'rgba(229,72,77,0.25)';
-              return;
-            }
-            rcDelete(closures);
-          },
+          L('„Șterge” din meniul închiderii (acțiunea WME): WME cere confirmarea și o salvează imediat, ca în tabul „Drumuri închise”; apoi o arată „Încheiată mai devreme”.', '"Delete" from the closure menu (the WME action): WME asks for confirmation and saves it at once, as in the "Closures" tab; then it shows it as "Finished early".'),
+          () => ask('delete', L('🗑 Șterge', '🗑 Delete')) || rcCardAction(closures, 'delete'),
           'danger'
         )
       );
@@ -8862,10 +9155,34 @@
   // Headlights, HOV/Bus, Lock level (dropdown), Direction (dropdown),
   // quick HN, Toll, Restrictions.
   //
-  // Native WME icons (`<i class="w-icon-...">`) don't render outside their
-  // original context (the segment details panel), so all 8 buttons use
-  // self-contained hand-drawn monochrome SVG instead of the icon font.
+  // v0.64.3 (Paul: the same icons as the left panel): unpaved, headlights,
+  // HOV/bus, direction and lock use WME's own icon font (`w-icon-*`, the
+  // icons of "Road details" / direction chips). Checked live (WME v2.38x):
+  // the font is global (`waze-web-icons`), so the icons render anywhere
+  // when the element has both `w-icon` and `w-icon-<name>` (the old note
+  // here said otherwise). Each name is checked once (its ::before glyph);
+  // if WME drops it, the button falls back to the hand-drawn SVG below.
   // ---------------------------------------------------------------------
+  const quickBarNativeIconOk = new Map();
+  function quickBarIcon(name, fallbackSvg) {
+    if (!quickBarNativeIconOk.has(name)) {
+      let ok = false;
+      try {
+        const probe = document.createElement('i');
+        probe.className = `w-icon w-icon-${name}`;
+        probe.style.cssText = 'position:absolute; visibility:hidden;';
+        document.body.appendChild(probe);
+        const c = getComputedStyle(probe, '::before').content;
+        probe.remove();
+        ok = !!c && c !== 'none' && c !== 'normal' && c !== '""';
+      } catch (e) {
+        ok = false;
+      }
+      quickBarNativeIconOk.set(name, ok);
+    }
+    if (!quickBarNativeIconOk.get(name)) return fallbackSvg;
+    return `<i class="w-icon w-icon-${name}" style="display:inline-block; font-size:16px; line-height:1; color:inherit;"></i>`;
+  }
 
   // Self-contained SVGs (24x24 viewBox, `currentColor`) - no external
   // font/asset dependency, so they render identically wherever inserted.
@@ -9176,277 +9493,109 @@
   // ---------------------------------------------------------------------
   // Permanent Hazard ("⚠️ PH") button on the segment quick bar.
   //
-  // WME's SDK exposes no method to create a Permanent Hazard
-  // (`sdk.DataModel.PermanentHazards` only has `getAll`/`getById`/
-  // `getAllCameras`/`getCameraById`, no `add`/`create`) - the only path is
-  // the native one: "+" menu (top-left) > "Pericol" submenu > desired
-  // type, which ARMS placement mode (the user still has to click the
-  // target road to actually place it).
+  // v0.65.0 - the menu is a live copy of WME's own "+" > "Pericol" menu
+  // (Paul: the whole hazard menu as it is, quickly reachable, also for the
+  // types without a keyboard shortcut, and no simulated clicks as before).
+  // Checked live (WME v2.382): the native menu is always rendered in the
+  // page, also while "+" is closed, and every entry's React props carry
+  // WME's own handler - an `onClick` with no argument, one fiber above the
+  // `WithReactEvents(wz-menu-item)` wrapper (whose `onClick(e)` only
+  // forwards to it). Calling it arms the placement exactly like the native
+  // menu (tested with "Pod îngust", no shortcut; real Esc cancels). The
+  // SDK still has no way to create a hazard.
   //
-  // The mechanism below (click-opens "+", simulates hover on the
-  // "Pericol" submenu to render it, finds the entry by its exact menu
-  // text across the whole DOM + shadow DOM, then clicks it with retries)
-  // is ported from the separate `wme-hazard-shortcuts` script, where it
-  // was already working for "Curbe deosebit de periculoase" via a
-  // keyboard shortcut. Here the same action is exposed from the selected
-  // segment's quick bar instead of a global shortcut.
-  //
-  // Full list: all 9 hazard types active for Romania (per
-  // `W.model.topCountry.attributes.supportedPermanentHazardTypes`) plus
-  // the 5 types still disabled in the native menu (greyed out there too).
-  //
-  // Each entry has `label` (exact text, with diacritics, as shown in the
-  // native "+" > "Pericol" menu) and `icon` (the native WME icon name,
-  // read from the `name` attribute of the `<wz-icon>` element in the real
-  // menu).
-  //
-  // `shortcutKey`/`shortcutShift`: for types that already have a native
-  // WME keyboard shortcut, placement is armed by simulating that shortcut
-  // (`phFireShortcut`) instead of the menu click sequence - simpler and
-  // more robust (one keyboard event, no visible menu). Confirmed working
-  // for the 3 active shortcuts (Z, Shift+X, Shift+A); a shortcut for a
-  // still-disabled type (Shift+S) is a no-op (no error, just doesn't
-  // arm) - safe to use for the other disabled types with a known
-  // shortcut too.
-  //
-  // Types with no known shortcut (railway crossing, school zone,
-  // dangerous curve, dangerous intersection, merging roads, toll booth,
-  // narrow bridge) use the original simulated-click mechanism through the
-  // "+" > "Pericol" menu (`phAttemptArmSequence`).
-  //
-  // `disabled: true` = type not yet available for Romania in WME (greyed
-  // out in the native menu). The button stays enabled in our menu, but
-  // `phArmHazardPlacement` shows a distinct "not available yet" message
-  // if arming silently fails, so it doesn't look like a script bug.
-  const PH_HAZARDS = [
-    { id: 'traffic-light', label: 'Semafoare', labelEn: 'Traffic lights', icon: 'traffic-light', shortcutKey: 'A', shortcutShift: true },
-    { id: 'speed-camera', label: 'Camere', labelEn: 'Speed cameras', icon: 'speed-camera', shortcutKey: 'X', shortcutShift: true },
-    { id: 'railway-crossing', label: 'Trecere cale ferată', labelEn: 'Railroad crossing', icon: 'railway-crossing' },
-    { id: 'school-zone', label: 'Zonă școlară', labelEn: 'School zone', icon: 'school-zone' },
-    { id: 'dangerous-curve', label: 'Curbe deosebit de periculoase', labelEn: 'Sharp curve', icon: 'sharp-curve-ahead' },
-    { id: 'dangerous-intersection', label: 'Intersecție periculoasă', labelEn: 'Dangerous intersection', icon: 'dangerous-intersection' },
-    { id: 'merge-ahead', label: 'Drumuri convergente', labelEn: 'Merging roads', icon: 'merge-ahead' },
-    { id: 'speed-bumps', label: 'Limitatoare de viteză', labelEn: 'Speed bumps', icon: 'speed-bumps', shortcutKey: 'Z', shortcutShift: false },
-    { id: 'toll-booth', label: 'Stație taxare', labelEn: 'Toll booth', icon: 'toll-booth' },
-    {
-      id: 'raised-crosswalk',
-      label: 'Trecere de pietoni supraînălțată',
-      labelEn: 'Raised crosswalk',
-      icon: 'raised-crosswalk',
-      shortcutKey: 'K',
-      shortcutShift: true,
-      disabled: true,
-    },
-    {
-      id: 'highway-crosswalk',
-      label: 'Crosswalk: High-speed crossing',
-      icon: 'highway-crosswalk',
-      shortcutKey: 'Q',
-      shortcutShift: true,
-      disabled: true,
-    },
-    { id: 'narrow-bridge', label: 'Pod îngust', labelEn: 'Narrow bridge', icon: 'narrow-bridge', disabled: true },
-    {
-      id: 'both-lanes-ending',
-      label: 'Lane end (abrupt)',
-      icon: 'both-lanes-ending',
-      shortcutKey: 'F',
-      shortcutShift: true,
-      disabled: true,
-    },
-    {
-      id: 'both-shoulders-ending',
-      label: 'Shoulder end (abrupt)',
-      icon: 'both-shoulders-ending',
-      shortcutKey: 'S',
-      shortcutShift: true,
-      disabled: true,
-    },
-  ];
+  // The copy is read each time the menu opens: order, sub-menus
+  // ("Semafoare", "Camere"), dividers, labels, icons (`wz-icon` name or the
+  // camera image), disabled entries, and the WME shortcut of the entry's
+  // `keyboardAction` (user changes included). Nothing is clicked in the
+  // native menu. If it cannot be read (WME changed), a toast says so - no
+  // fallback to simulated clicks. Before v0.65.0: a fixed list (14 types)
+  // armed by simulated shortcuts or by opening "+" > "Pericol" with
+  // synthetic hover + clicks.
+  // ---------------------------------------------------------------------
 
-  const PH_DESELECT_WAIT_MS = 250;
-  const PH_MENU_OPEN_WAIT_MS = 250;
-  const PH_SUBMENU_POLL_INTERVAL_MS = 60;
-  const PH_SUBMENU_POLL_TIMEOUT_MS = 1500;
+  // Icons that only appear in the "Pericol" sub-menu (language-independent).
+  const PH_KNOWN_ICONS = ['speed-bumps', 'railway-crossing', 'sharp-curve-ahead', 'toll-booth', 'school-zone', 'merge-ahead'];
   const PH_ARM_CHECK_DELAY_MS = 200;
-  const PH_ARM_CLICK_MAX_ATTEMPTS = 3;
-  const PH_FULL_SEQUENCE_MAX_ATTEMPTS = 2;
   const PH_TOAST_AUTOHIDE_MS = 6000;
+  const PH_MENU_CLASS = 'wme-ro-tools-ph-menu';
 
   function phSleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  // Walks the whole DOM including shadow roots - the top-level "Pericol"
-  // entry renders in shadow DOM, but individual entries are regular
-  // slotted light DOM.
-  function phDeepQueryAll(root, results) {
-    results = results || [];
-    const nodes = root.querySelectorAll ? root.querySelectorAll('*') : [];
-    for (const el of nodes) {
-      results.push(el);
-      if (el.shadowRoot) phDeepQueryAll(el.shadowRoot, results);
-    }
-    return results;
-  }
-
-  function phFireMouse(el, type, x, y) {
-    el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 0 }));
-  }
-
-  function phFirePointer(el, type, x, y) {
-    el.dispatchEvent(
-      new PointerEvent(type, {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        clientX: x,
-        clientY: y,
-        pointerId: 1,
-        pointerType: 'mouse',
-        isPrimary: true,
-        button: 0,
-      })
-    );
-  }
-
-  // Simulates real hover (not just CSS :hover, which JS can't trigger) -
-  // WME's "+" menu listens to synthetic pointer/mouse events to open the
-  // "Pericol" submenu.
-  function phSimulateHover(el) {
-    const r = el.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    phFirePointer(el, 'pointerover', cx, cy);
-    phFirePointer(el, 'pointerenter', cx, cy);
-    phFireMouse(el, 'mouseover', cx, cy);
-    phFireMouse(el, 'mouseenter', cx, cy);
-    phFireMouse(el, 'mousemove', cx, cy);
-  }
-
-  function phFindAddButton() {
-    const icon = document.querySelector('i.w-icon-plus');
-    return icon ? icon.closest('wz-button') : null;
-  }
-
-  function phFindPericolSubMenu() {
-    const subMenus = Array.from(document.querySelectorAll('wz-menu-sub-menu'));
-    const byTitle = subMenus.find((el) => el.getAttribute('sub-menu-title') === 'Pericol');
-    if (byTitle) return byTitle;
-    // Other WME languages (v0.41): the sub-menu whose items carry the
-    // hazard icons (the icon names don't depend on the language).
-    const icons = PH_HAZARDS.map((h) => h.icon);
+  function phNativeMenu() {
     return (
-      subMenus.find((el) =>
-        Array.from(el.querySelectorAll(':scope > wz-menu-item wz-icon, :scope > wz-menu-sub-menu wz-icon')).some((i) =>
-          icons.includes(i.getAttribute('name'))
-        )
+      Array.from(document.querySelectorAll('wz-menu-sub-menu')).find((s) =>
+        Array.from(s.querySelectorAll(':scope > wz-menu-item wz-icon')).some((i) => PH_KNOWN_ICONS.includes(i.getAttribute('name')))
       ) || null
     );
   }
 
-  // Finds the entry with the given exact text among leaf DOM + shadow DOM
-  // elements. The click target must be the `wz-menu-item` element, not
-  // the text span.
-  function phFindHazardMenuItem(label, icon) {
-    const all = phDeepQueryAll(document);
-    const leaf = all.find((el) => el.children.length === 0 && el.textContent.trim() === label);
-    if (leaf) return leaf.closest('wz-menu-item');
-    // Other WME languages (v0.41): match by the item's icon name.
-    if (!icon) return null;
-    const ic = all.find((el) => el.tagName === 'WZ-ICON' && el.getAttribute('name') === icon && el.closest('wz-menu-item'));
-    return ic ? ic.closest('wz-menu-item') : null;
+  // First descendant of a native entry / sub-menu that belongs to it (not
+  // to a nested entry).
+  function phOwn(el, sel) {
+    return Array.from(el.querySelectorAll(sel)).find((x) => x.closest('wz-menu-item, wz-menu-sub-menu') === el) || null;
   }
 
-  async function phWaitForVisibleHazardItem(label, timeoutMs, icon) {
-    const start = Date.now();
-    while (Date.now() - start < timeoutMs) {
-      const item = phFindHazardMenuItem(label, icon);
-      if (item) {
-        const r = item.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) return item;
+  // WME's handler of a native entry (see above) and its keyboard action.
+  function phNativeHandler(el) {
+    const key = Object.keys(el).find((k) => k.startsWith('__reactFiber'));
+    let f = key ? el[key] : null;
+    for (let d = 0; d < 8 && f; d++) {
+      const p = f.memoizedProps;
+      if (p && typeof f.type !== 'string' && typeof p.onClick === 'function' && p.onClick.length === 0) {
+        return { run: p.onClick, action: typeof p.keyboardAction === 'string' ? p.keyboardAction : '' };
       }
-      await phSleep(PH_SUBMENU_POLL_INTERVAL_MS);
+      f = f.return;
     }
     return null;
   }
 
-  function phCloseAnyOpenMenu() {
-    document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape', code: 'Escape' }));
+  function phIconOf(el) {
+    const ic = phOwn(el, 'wz-icon');
+    if (ic && ic.getAttribute('name')) return { name: ic.getAttribute('name') };
+    const img = phOwn(el, 'img');
+    if (img && img.getAttribute('src')) return { src: img.getAttribute('src') };
+    return null;
   }
 
-  // Simulates a native WME shortcut (e.g. "Z", "Shift+X") as a keyboard
-  // event on `document`. Unlike the "+" menu (which needs real hover),
-  // WME's native shortcuts react to a synthetic `KeyboardEvent` on
-  // `document` with no focus requirement. Sends both `keydown` and
-  // `keyup`, with the letter case matching the modifier (WME reads `key`,
-  // not just `code`).
-  function phFireShortcut(hazard) {
-    const upper = hazard.shortcutKey.toUpperCase();
-    const opts = {
-      key: hazard.shortcutShift ? upper : upper.toLowerCase(),
-      code: `Key${upper}`,
-      keyCode: upper.charCodeAt(0),
-      which: upper.charCodeAt(0),
-      shiftKey: !!hazard.shortcutShift,
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-    };
-    document.dispatchEvent(new KeyboardEvent('keydown', opts));
-    document.dispatchEvent(new KeyboardEvent('keyup', opts));
+  // Label without the shortcut hint this script adds to native menus.
+  function phLabelOf(el) {
+    const src = phOwn(el, '[class*="itemLabel"]') || el;
+    const c = src.cloneNode(true);
+    c.querySelectorAll(`.${KB_HINT_CLASS}`).forEach((x) => x.remove());
+    return (c.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
-  // Returns 'armed' | 'not-armed'. Unlike the menu-based path, this never
-  // touches the "+" menu DOM, so the only possible failure is WME not
-  // entering placement mode (which is exactly what happens for a type
-  // still disabled for Romania - the shortcut is a silent no-op).
-  async function phAttemptShortcutArm(hazard) {
-    phFireShortcut(hazard);
-    await phSleep(PH_ARM_CHECK_DELAY_MS);
-    const armed = sdk && sdk.Editing.isDrawingInProgress ? sdk.Editing.isDrawingInProgress() : false;
-    return armed ? 'armed' : 'not-armed';
+  // Native sub-menu -> [{ kind: 'item' | 'group' | 'divider', ... }]
+  function phReadNative(el) {
+    const out = [];
+    Array.from(el.children).forEach((c) => {
+      if (c.tagName === 'WZ-MENU-DIVIDER') {
+        if (out.length && out[out.length - 1].kind !== 'divider') out.push({ kind: 'divider' });
+      } else if (c.tagName === 'WZ-MENU-SUB-MENU') {
+        const children = phReadNative(c);
+        if (children.some((x) => x.kind === 'item')) {
+          out.push({ kind: 'group', label: c.getAttribute('sub-menu-title') || '', icon: phIconOf(c), disabled: c.hasAttribute('disabled'), children });
+        }
+      } else if (c.tagName === 'WZ-MENU-ITEM') {
+        const h = phNativeHandler(c);
+        out.push({ kind: 'item', label: phLabelOf(c), icon: phIconOf(c), disabled: c.hasAttribute('disabled') || !h, run: h ? h.run : null, action: h ? h.action : '', key: phNativeKey(c) });
+      }
+    });
+    while (out.length && out[out.length - 1].kind === 'divider') out.pop();
+    return out;
   }
 
-  // Single attempt of the full menu sequence. Returns 'armed' |
-  // 'no-button' | 'no-submenu' | 'no-item' | 'not-armed'.
-  async function phAttemptArmSequence(label, icon) {
-    const addButton = phFindAddButton();
-    if (!addButton) return 'no-button';
-
-    addButton.click();
-    await phSleep(PH_MENU_OPEN_WAIT_MS);
-
-    const pericolSubMenu = phFindPericolSubMenu();
-    if (!pericolSubMenu) {
-      phCloseAnyOpenMenu();
-      return 'no-submenu';
+  function phShortcutLabel(action) {
+    if (!action) return '';
+    try {
+      const a = kbActions()[action];
+      return a ? kbKeyLabel(a.shortcut) : '';
+    } catch (e) {
+      return '';
     }
-
-    phSimulateHover(pericolSubMenu);
-
-    const item = await phWaitForVisibleHazardItem(label, PH_SUBMENU_POLL_TIMEOUT_MS, icon);
-    if (!item) {
-      phCloseAnyOpenMenu();
-      return 'no-item';
-    }
-
-    // The first click right after the submenu becomes visible sometimes
-    // just moves focus without arming placement - retry a few times on
-    // the same element before giving up.
-    let armed = false;
-    for (let attempt = 0; attempt < PH_ARM_CLICK_MAX_ATTEMPTS && !armed; attempt++) {
-      item.click();
-      await phSleep(PH_ARM_CHECK_DELAY_MS);
-      armed = sdk && sdk.Editing.isDrawingInProgress ? sdk.Editing.isDrawingInProgress() : false;
-    }
-
-    if (!armed) {
-      phCloseAnyOpenMenu();
-      return 'not-armed';
-    }
-
-    return 'armed';
   }
 
   // Minimal visual toast (not console.log/window.alert), styled to match
@@ -9505,99 +9654,603 @@
     }, PH_TOAST_AUTOHIDE_MS);
   }
 
-  // Entry point: takes the full `hazard` object from `PH_HAZARDS` (not
-  // just `label`) so it can pick the mechanism itself - native shortcut
-  // (`phAttemptShortcutArm`) if `hazard.shortcutKey` is set, otherwise the
-  // "+" > "Pericol" menu click sequence (`phAttemptArmSequence`, with one
-  // full retry). The result is that placement is ARMED - the user still
-  // has to click the target road themselves; we never auto-click the map,
-  // which could place the hazard on the wrong road.
-  // Deselects whatever is currently selected first (including the
-  // segment the action started from) - this avoids intermittent failures
-  // of the menu sequence and also matters for native shortcuts (some WME
-  // shortcuts behave differently with an entity already selected).
-  async function phArmHazardPlacement(hazard) {
-    const label = hazard.label;
-    const shownLabel = L(hazard.label, hazard.labelEn || hazard.label);
+  // Shortcuts of the script in WME's Keyboard Shortcuts (group "WME RO
+  // Tools"). v0.68.0: own shortcuts for the hazard entries WME has no
+  // keyboard action for; v0.69.0 (Paul: "să le găsim într-un grup dedicat
+  // în Scurtături Taste", like Toolbox / Place Interface Enhancements):
+  // every such hazard is listed there from the start ("None" until it gets
+  // a key), and the keys are kept by the script for all its shortcuts
+  // (also "Taie segmentul", X by default).
+  //  - stable key of a native entry: `permanentHazardType` (+ the
+  //    `cameraSubType` of cameras, e.g. "10-RED_LIGHT") from the entry's
+  //    React props; school zone has none -> its icon name.
+  //  - `sdk.Shortcuts.createShortcut({ shortcutId, shortcutKeys,
+  //    description, callback })`; keys "[A][C][S]+<char or keyCode>";
+  //    without keys the action is listed with "None" (checked live: WME
+  //    Route Preview, Place Interface Enhancements, ClickSaver have such
+  //    actions, keyCode -1).
+  //  - WME does NOT persist script shortcuts (`W.accelerators.serialize`
+  //    skips `forUserscript`): `scSyncPoll` copies the live keys of our
+  //    actions (changed in the dialog or in the "⚠️PH" menu) to
+  //    localStorage (`SC_STORAGE_KEY`, { shortcutId: keys | '' }) and they
+  //    are registered again at start-up.
+  //  - In the "⚠️PH" menu: "⌨" (or the shortcut) next to a hazard without a
+  //    WME action opens a small field that takes the next combination (Esc
+  //    = cancel, Del / Backspace = no key). Hazards with a WME action but no
+  //    key (e.g. "Pod îngust") open WME's dialog on that action (WME keeps
+  //    those itself).
+  const SC_STORAGE_KEY = `${SCRIPT_ID}-shortcuts`;
+  const SC_OLD_PH_STORAGE_KEY = `${SCRIPT_ID}-ph-shortcuts`; // v0.68.0
+  const SC_SYNC_MS = 2000;
+  const PH_SC_WAIT_MS = 15000;
+  // `blocked`: id -> saved keys that were taken at registration (the action
+  // is listed with "None"; the saved keys are kept for the next start).
+  const scState = { ids: new Set(), blocked: new Map(), stopCapture: null, timer: null };
+
+  function scLoad() {
+    let map = {};
     try {
-      if (sdk && sdk.Editing.getSelection && sdk.Editing.getSelection()) {
-        sdk.Editing.clearSelection();
-        await phSleep(PH_DESELECT_WAIT_MS);
+      const o = JSON.parse(window.localStorage.getItem(SC_STORAGE_KEY) || '{}');
+      if (o && typeof o === 'object') map = o;
+    } catch (e) {
+      map = {};
+    }
+    // v0.68.0 kept the hazard keys apart: { key: { keys, label } }
+    try {
+      const old = JSON.parse(window.localStorage.getItem(SC_OLD_PH_STORAGE_KEY) || 'null');
+      if (old && typeof old === 'object') {
+        Object.keys(old).forEach((k) => {
+          if (old[k] && old[k].keys && !(phScId(k) in map)) map[phScId(k)] = old[k].keys;
+        });
+        window.localStorage.setItem(SC_STORAGE_KEY, JSON.stringify(map));
+        window.localStorage.removeItem(SC_OLD_PH_STORAGE_KEY);
       }
     } catch (e) {
-      // ignore - if deselection fails, still attempt the sequence
+      // ignore
     }
+    return map;
+  }
 
-    let result = 'not-armed';
-    if (hazard.shortcutKey) {
-      // A native shortcut is a single keyboard event - no menu rendering
-      // delay to retry against, so one attempt is enough.
-      result = await phAttemptShortcutArm(hazard);
+  function scSave(map) {
+    try {
+      window.localStorage.setItem(SC_STORAGE_KEY, JSON.stringify(map));
+    } catch (e) {
+      // ignore - the keys still work until the page reloads
+    }
+  }
+
+  // Saved keys of a shortcut ('' = deliberately none), or `def`.
+  function scSavedKeys(id, def) {
+    const map = scLoad();
+    return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : def;
+  }
+
+  // WME KeyStroke { altKey, ctrlKey, metaKey, shiftKey, keyCode } -> SDK keys
+  function scKeysFromStroke(sc) {
+    if (!sc || kbIsEmpty(sc)) return '';
+    const code = Number(sc.keyCode);
+    const mods = `${sc.altKey ? 'A' : ''}${sc.ctrlKey || sc.metaKey ? 'C' : ''}${sc.shiftKey ? 'S' : ''}`;
+    const key = (code >= 48 && code <= 57) || (code >= 65 && code <= 90) ? String.fromCharCode(code) : String(code);
+    return mods ? `${mods}+${key}` : key;
+  }
+
+  // Creates a shortcut of the script; without keys (or if its keys are
+  // taken) it is listed with "None". Returns the keys actually used.
+  function scCreate(id, keys, description, callback) {
+    const tryCreate = (k) => sdk.Shortcuts.createShortcut({ shortcutId: id, shortcutKeys: k, description, callback });
+    if (keys) {
+      try {
+        tryCreate(keys);
+        scState.ids.add(id);
+        return keys;
+      } catch (e) {
+        scState.blocked.set(id, keys);
+        console.warn(`${SCRIPT_NAME}: scurtătura ${keys} („${description}”) nu a putut fi înregistrată - ${e.message}`);
+      }
+    }
+    try {
+      tryCreate(null);
+    } catch (e) {
+      try {
+        tryCreate('');
+      } catch (e2) {
+        console.warn(`${SCRIPT_NAME}: „${description}” nu a putut fi adăugat în Scurtături Tastatură - ${e2.message}`);
+        return null;
+      }
+    }
+    scState.ids.add(id);
+    return '';
+  }
+
+  function scDelete(id) {
+    try {
+      if (sdk.Shortcuts.isShortcutRegistered({ shortcutId: id })) sdk.Shortcuts.deleteShortcut({ shortcutId: id });
+    } catch (e) {
+      // ignore
+    }
+    scState.ids.delete(id);
+  }
+
+  // Live keys of our actions -> localStorage (WME does not keep them).
+  function scSyncPoll() {
+    if (!scState.ids.size) return;
+    const acts = kbActions();
+    const map = scLoad();
+    let changed = false;
+    scState.ids.forEach((id) => {
+      const a = acts[id];
+      if (!a) return;
+      const keys = scKeysFromStroke(a.shortcut);
+      if (!keys && scState.blocked.has(id)) return; // keep the taken keys for next time
+      if (keys) scState.blocked.delete(id);
+      if (map[id] !== keys) {
+        map[id] = keys;
+        changed = true;
+      }
+    });
+    if (changed) scSave(map);
+  }
+
+  function scStartSync() {
+    if (scState.timer) return;
+    scState.timer = setInterval(perfFn('scSyncPoll', scSyncPoll), SC_SYNC_MS);
+    window.addEventListener('beforeunload', () => scSyncPoll());
+  }
+
+  function phScId(key) {
+    return `${SCRIPT_ID}-ph-${String(key).replace(/[^\w-]/g, '_')}`;
+  }
+
+  // "AS+9" -> "Alt+Shift+9", "C+113" -> "Ctrl+F2"
+  function phKeysLabel(keys) {
+    const m = /^(?:([ACS]{1,3})\+)?(.+)$/.exec(keys || '');
+    if (!m) return '';
+    const mods = m[1] || '';
+    let key = m[2];
+    if (/^\d{2,}$/.test(key)) key = kbKeyLabel({ keyCode: Number(key) }) || key;
+    return `${mods.includes('C') ? 'Ctrl+' : ''}${mods.includes('A') ? 'Alt+' : ''}${mods.includes('S') ? 'Shift+' : ''}${key}`;
+  }
+
+  // Current keys of one of our hazard shortcuts, as text ('' = none).
+  function phOwnKeysLabel(key) {
+    const a = kbActions()[phScId(key)];
+    return a ? kbKeyLabel(a.shortcut) : phKeysLabel(scSavedKeys(phScId(key), ''));
+  }
+
+  // Stable key of a native entry (see above).
+  function phNativeKey(el) {
+    const fk = Object.keys(el).find((k) => k.startsWith('__reactFiber'));
+    let f = fk ? el[fk] : null;
+    for (let d = 0; d < 10 && f; d++) {
+      const p = f.memoizedProps;
+      if (p && typeof f.type !== 'string' && typeof p.permanentHazardType === 'number') {
+        return p.cameraSubType ? `${p.permanentHazardType}-${p.cameraSubType}` : String(p.permanentHazardType);
+      }
+      f = f.return;
+    }
+    const ic = phIconOf(el);
+    if (ic && ic.name) return ic.name;
+    if (ic && ic.src) return ic.src.split('/').pop().split('?')[0].replace(/\.\w+$/, '');
+    return '';
+  }
+
+  function phFindEntry(entries, key) {
+    for (const e of entries) {
+      if (e.kind === 'item' && e.key === key) return e;
+      if (e.kind === 'group') {
+        const hit = phFindEntry(e.children, key);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+
+  function phRunByKey(key, label) {
+    const native = phNativeMenu();
+    const entry = native ? phFindEntry(phReadNative(native), key) : null;
+    if (!entry) {
+      phShowToast(L(`Nu am găsit „${label}” în meniul WME „+” > Pericol.`, `"${label}" was not found in WME's "+" > Hazard menu.`), true);
+      return;
+    }
+    phArm(entry);
+  }
+
+  // Hazards that get a shortcut of ours: active, no WME keyboard action.
+  function phShortcutEntries(entries, out) {
+    entries.forEach((e) => {
+      if (e.kind === 'group') phShortcutEntries(e.children, out);
+      else if (e.kind === 'item' && e.key && !e.action && !e.disabled) out.push(e);
+    });
+    return out;
+  }
+
+  function phScRegister(entry, keys) {
+    return scCreate(phScId(entry.key), keys, L(`Pericol: ${entry.label}`, `Hazard: ${entry.label}`), () => phRunByKey(entry.key, entry.label));
+  }
+
+  // At start-up (the native menu may render a bit after "wme-ready").
+  async function phRegisterShortcuts() {
+    const start = Date.now();
+    let native = phNativeMenu();
+    while (!native && Date.now() - start < PH_SC_WAIT_MS) {
+      await phSleep(500);
+      native = phNativeMenu();
+    }
+    if (!native) {
+      console.warn(`${SCRIPT_NAME}: meniul „+” > Pericol nu a apărut - scurtăturile pentru pericole nu au fost adăugate.`);
+      return;
+    }
+    phShortcutEntries(phReadNative(native), []).forEach((entry) => {
+      const id = phScId(entry.key);
+      if (!scState.ids.has(id)) phScRegister(entry, scSavedKeys(id, ''));
+    });
+  }
+
+  // SDK keys "AS+C" / "C+113" -> WME KeyStroke string "<bits>,<keyCode>"
+  // (Ctrl=1, Shift=2, Alt=4), or '' if not parsable.
+  function scKeysToKbString(keys) {
+    const m = /^(?:([ACS]{1,3})\+)?(.+)$/.exec(keys || '');
+    if (!m) return '';
+    const mods = m[1] || '';
+    const k = m[2];
+    const code = /^[A-Za-z0-9]$/.test(k) ? k.toUpperCase().charCodeAt(0) : Number(k);
+    if (!Number.isFinite(code) || code <= 0) return '';
+    const bits = (mods.includes('C') ? 1 : 0) | (mods.includes('S') ? 2 : 0) | (mods.includes('A') ? 4 : 0);
+    return `${bits},${code}`;
+  }
+
+  // v0.69.1: keys taken by another command -> same confirmation as in
+  // WME's Keyboard Shortcuts dialog (`kbConfirmReplace`). "Înlocuiește"
+  // goes through WME's own `registerShortcut`, which clears the keys of the
+  // other command (as the native dialog does), then `persist()` keeps that
+  // for the native commands; ours are kept by `scSyncPoll`.
+  function phScReplace(entry, keys, str) {
+    const id = phScId(entry.key);
+    const A = window.W && window.W.accelerators;
+    if (!A || typeof A.registerShortcut !== 'function') return L(`Nu am putut înregistra ${phKeysLabel(keys)}.`, `Could not register ${phKeysLabel(keys)}.`);
+    if (!scState.ids.has(id)) phScRegister(entry, '');
+    try {
+      A.registerShortcut(str, id, true);
+      A.persist();
+    } catch (e) {
+      return L(`Nu am putut înregistra ${phKeysLabel(keys)}: ${e.message}`, `Could not register ${phKeysLabel(keys)}: ${e.message}`);
+    }
+    const a = kbActions()[id];
+    if (!a || kbIsEmpty(a.shortcut) || kbKeyString(a.shortcut) !== str) return L(`Nu am putut înregistra ${phKeysLabel(keys)}.`, `Could not register ${phKeysLabel(keys)}.`);
+    scState.blocked.delete(id);
+    const map = scLoad();
+    map[id] = keys;
+    scSave(map);
+    scSyncPoll(); // a cleared command of ours is saved without keys at once
+    return true;
+  }
+
+  // Sets (keys) or clears ('') the shortcut of a hazard. Returns true, an
+  // error text, or { conflict: kbString, others } when another command
+  // already has the keys.
+  function phScSet(entry, keys) {
+    const id = phScId(entry.key);
+    const current = scKeysFromStroke((kbActions()[id] || {}).shortcut);
+    if (keys && keys !== current) {
+      let used = false;
+      try {
+        used = sdk.Shortcuts.areShortcutKeysInUse({ shortcutKeys: keys });
+      } catch (e) {
+        return L(`Combinația ${phKeysLabel(keys)} nu e acceptată de WME.`, `WME does not accept ${phKeysLabel(keys)}.`);
+      }
+      if (used) {
+        const str = scKeysToKbString(keys);
+        const others = str ? kbActionsByKey(str, id) : [];
+        if (others.length) return { conflict: str, others };
+        return L(`${phKeysLabel(keys)} e deja folosită de altă comandă - alege alta.`, `${phKeysLabel(keys)} is already used by another command - pick another one.`);
+      }
+    }
+    scDelete(id);
+    scState.blocked.delete(id);
+    const got = phScRegister(entry, keys);
+    if (got === null || (keys && got !== keys)) {
+      if (current && got !== current) {
+        scDelete(id);
+        phScRegister(entry, current);
+      }
+      return L(`Nu am putut înregistra ${phKeysLabel(keys)}.`, `Could not register ${phKeysLabel(keys)}.`);
+    }
+    const map = scLoad();
+    map[id] = keys;
+    scSave(map);
+    return true;
+  }
+
+  // Small field that takes the next key combination for `entry`.
+  function phScCapture(entry, holder, t) {
+    if (scState.stopCapture) scState.stopCapture();
+    const shown = holder.textContent;
+    holder.textContent = '';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.readOnly = true;
+    input.placeholder = L('apasă tastele…', 'press keys…');
+    input.title = L('Apasă combinația (ex. Alt+Shift+C). Esc = renunță, Del / Backspace = fără tastă.', 'Press the combination (e.g. Alt+Shift+C). Esc = cancel, Del / Backspace = no key.');
+    input.style.cssText = `width: 110px; font: 12px Arial, sans-serif; padding: 1px 4px; color: ${t.menuText}; background: transparent; border: 1px solid ${t.menuBorder}; border-radius: 3px;`;
+    holder.appendChild(input);
+    const restore = (text) => {
+      if (scState.stopCapture) scState.stopCapture();
+      holder.textContent = text;
+    };
+    const onKey = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (KB_MODIFIER_KEYCODES.includes(ev.keyCode)) return;
+      if (ev.key === 'Escape') {
+        restore(shown);
+        return;
+      }
+      if (ev.key === 'Delete' || ev.key === 'Backspace') {
+        phScSet(entry, '');
+        restore('⌨');
+        return;
+      }
+      const mods = `${ev.altKey ? 'A' : ''}${ev.ctrlKey || ev.metaKey ? 'C' : ''}${ev.shiftKey ? 'S' : ''}`;
+      const k = /^[a-z0-9]$/i.test(ev.key) ? ev.key.toUpperCase() : String(ev.keyCode);
+      const keys = mods ? `${mods}+${k}` : k;
+      const done = () => {
+        if (holder.isConnected) restore(phKeysLabel(keys));
+        phShowToast(L(`„${entry.label}”: ${phKeysLabel(keys)} - e și în Scurtături Tastatură, la ${SCRIPT_NAME}.`, `"${entry.label}": ${phKeysLabel(keys)} - also in Keyboard Shortcuts, under ${SCRIPT_NAME}.`), false);
+      };
+      const res = phScSet(entry, keys);
+      if (res && typeof res === 'object' && res.conflict) {
+        restore(shown);
+        kbConfirmReplace(res.conflict, phScId(entry.key), res.others, () => {
+          const r = phScReplace(entry, keys, res.conflict);
+          if (r !== true) {
+            phShowToast(r, true);
+            return;
+          }
+          done();
+        });
+        return;
+      }
+      if (res !== true) {
+        phShowToast(res, true);
+        return;
+      }
+      done();
+    };
+    const onBlur = () => restore(shown);
+    input.addEventListener('keydown', onKey);
+    input.addEventListener('blur', onBlur);
+    input.addEventListener('click', (ev) => ev.stopPropagation());
+    scState.stopCapture = () => {
+      input.removeEventListener('keydown', onKey);
+      input.removeEventListener('blur', onBlur);
+      scState.stopCapture = null;
+    };
+    input.focus();
+  }
+
+  // Right side of a menu row: "›" (sub-menu), the shortcut, or "⌨".
+  function phRightEl(entry, t) {
+    const right = document.createElement('span');
+    right.style.cssText = 'flex: none; margin-left: 14px; opacity: 0.6; font-size: 12px;';
+    if (entry.kind === 'group') {
+      right.textContent = '›';
+      return right;
+    }
+    const native = phShortcutLabel(entry.action);
+    if (native) {
+      right.textContent = native;
+      return right;
+    }
+    if (entry.disabled) return right;
+    const own = entry.key && !entry.action ? phOwnKeysLabel(entry.key) : '';
+    right.textContent = own || '⌨';
+    right.style.cursor = 'pointer';
+    right.style.padding = '0 2px';
+    right.title = entry.action
+      ? L('Comandă WME fără tastă - click deschide Scurtături Tastatură la ea.', 'WME command without a key - click opens Keyboard Shortcuts on it.')
+      : own
+        ? L('Click = schimbă scurtătura (Del o șterge).', 'Click = change the shortcut (Del removes it).')
+        : L('Click = alege o scurtătură de tastatură pentru acest pericol.', 'Click = pick a keyboard shortcut for this hazard.');
+    right.addEventListener('mouseenter', () => {
+      right.style.opacity = '1';
+    });
+    right.addEventListener('mouseleave', () => {
+      right.style.opacity = '0.6';
+    });
+    right.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (entry.action) {
+        closeQuickBarDropdown();
+        kbOpenDialogFor(entry.action);
+        return;
+      }
+      if (entry.key) phScCapture(entry, right, t);
+    });
+    return right;
+  }
+
+  // Runs WME's own handler of the entry: placement is ARMED, the user
+  // clicks the road. The selection is left as it is (the native menu
+  // works with a segment selected too).
+  async function phArm(entry) {
+    if (entry.disabled || typeof entry.run !== 'function') {
+      phShowToast(
+        L(`„${entry.label}” nu este disponibil acum în WME (e dezactivat și în meniul „+” > Pericol).`, `"${entry.label}" is not available in WME now (it is disabled in the "+" > Hazard menu too).`),
+        true
+      );
+      return;
+    }
+    try {
+      entry.run();
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: pericol - handler-ul WME a dat eroare.`, e);
+    }
+    await phSleep(PH_ARM_CHECK_DELAY_MS);
+    let armed = false;
+    try {
+      armed = !!sdk.Editing.isDrawingInProgress();
+    } catch (e) {
+      armed = false;
+    }
+    if (armed) {
+      phShowToast(L(`„${entry.label}”: dă click pe drum ca să plasezi pericolul (Esc anulează).`, `"${entry.label}": click the road to place the hazard (Esc cancels).`), false);
     } else {
-      for (let attempt = 0; attempt < PH_FULL_SEQUENCE_MAX_ATTEMPTS; attempt++) {
-        result = await phAttemptArmSequence(label, hazard.icon);
-        if (result === 'armed') break;
-      }
+      phShowToast(L(`WME nu a pornit plasarea pentru „${entry.label}”. Încearcă din „+” > Pericol.`, `WME did not start placing "${entry.label}". Try "+" > Hazard.`), true);
     }
+  }
 
-    if (result === 'no-button') {
-      phShowToast(L(`Nu am găsit butonul "+" din WME. Deschide manual "+" > Pericol > ${label}.`, `WME "+" button not found. Open "+" > Hazard > ${shownLabel} manually.`), true);
-      return;
+  function phIconEl(icon) {
+    const box = document.createElement('span');
+    box.style.cssText = 'width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex: none;';
+    if (icon && icon.name) {
+      const w = document.createElement('wz-icon');
+      w.setAttribute('name', icon.name);
+      w.setAttribute('type', 'color');
+      w.setAttribute('size', '18');
+      box.appendChild(w);
+    } else if (icon && icon.src) {
+      const img = document.createElement('img');
+      img.src = icon.src;
+      img.alt = '';
+      img.style.cssText = 'width: 20px; height: 20px; object-fit: contain;';
+      box.appendChild(img);
     }
-    if (result === 'no-submenu') {
-      phShowToast(L(`Nu am găsit submeniul "Pericol" din meniul "+". Deschide manual "+" > Pericol > ${label}.`, `"Hazard" submenu not found in the "+" menu. Open "+" > Hazard > ${shownLabel} manually.`), true);
-      return;
+    return box;
+  }
+
+  function phPanel(t) {
+    const p = document.createElement('div');
+    p.style.cssText = `
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      min-width: 230px;
+      max-height: calc(100vh - 16px);
+      overflow-y: auto;
+      padding: 4px 0;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      border: 1px solid ${t.menuBorder};
+      background: ${t.menuBg};
+      color: ${t.menuText};
+      font: 400 13px/18px Arial, sans-serif;
+    `;
+    return p;
+  }
+
+  // One row: icon, label, then the shortcut (item) or "›" (sub-menu).
+  function phRow(entry, t) {
+    const row = document.createElement('div');
+    const off = !!entry.disabled;
+    row.style.cssText = `display: flex; align-items: center; gap: 8px; padding: 5px 10px; white-space: nowrap; cursor: ${off ? 'default' : 'pointer'}; ${off ? 'opacity: 0.45;' : ''}`;
+    row.appendChild(phIconEl(entry.icon));
+    const lab = document.createElement('span');
+    lab.style.cssText = 'flex: 1; min-width: 0;';
+    lab.textContent = entry.label;
+    row.appendChild(lab);
+    const right = phRightEl(entry, t);
+    if (right.textContent) row.appendChild(right);
+    if (off) row.title = L('Nu e disponibil acum în WME (dezactivat și în meniul nativ).', 'Not available in WME now (disabled in the native menu too).');
+    if (!off) {
+      row.addEventListener('mouseenter', () => {
+        row.style.background = t.menuHoverBg;
+      });
+      row.addEventListener('mouseleave', () => {
+        row.style.background = 'transparent';
+      });
     }
-    if (result === 'no-item') {
-      phShowToast(L(`Nu am găsit intrarea "${label}" în submeniul Pericol. Deschide manual "+" > Pericol.`, `Entry "${shownLabel}" not found in the Hazard submenu. Open "+" > Hazard manually.`), true);
-      return;
-    }
-    if (result === 'not-armed') {
-      // `disabled: true` types never reach here - `quickBarOpenPhMenu`
-      // gives them a separate `onSelect` with only an informational toast,
-      // before any arming attempt. This branch only handles an active
-      // type that still failed to arm (a real error, not "unavailable for
-      // Romania").
-      if (hazard.shortcutKey) {
-        phShowToast(
-          L(`Scurtătura pentru "${label}" nu a armat plasarea. Încearcă din nou sau manual "+" > Pericol > ${label}.`, `The shortcut for "${shownLabel}" did not arm placement. Try again or use "+" > Hazard > ${shownLabel} manually.`),
-          true
-        );
+    return row;
+  }
+
+  function phDivider(t) {
+    const d = document.createElement('div');
+    d.style.cssText = `height: 1px; margin: 4px 0; background: ${t.menuBorder}; flex: none;`;
+    return d;
+  }
+
+  function phFillPanel(panel, entries, t, onGroup, onItemHover) {
+    entries.forEach((entry) => {
+      if (entry.kind === 'divider') {
+        panel.appendChild(phDivider(t));
+        return;
+      }
+      const row = phRow(entry, t);
+      if (entry.kind === 'group') {
+        row.addEventListener('mouseenter', () => onGroup(entry, row));
+        row.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          onGroup(entry, row);
+        });
       } else {
-        phShowToast(L(`Am dat click pe "${label}", dar WME nu a intrat în modul de plasare. Încearcă din nou.`, `Clicked "${shownLabel}", but WME did not enter placement mode. Try again.`), true);
+        if (onItemHover) row.addEventListener('mouseenter', onItemHover);
+        row.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          closeQuickBarDropdown();
+          phArm(entry);
+        });
       }
-      return;
-    }
-
-    phShowToast(L(`"${label}" armat - dă click pe drumul dorit ca să plasezi pericolul.`, `"${shownLabel}" armed - click the desired road to place the hazard.`), false);
+      panel.appendChild(row);
+    });
   }
 
-  // Reuses the native WME `<wz-icon>` component (renders correctly
-  // anywhere in the DOM, not just its original menu - has its own
-  // autonomous shadow DOM) with `name` taken from `PH_HAZARDS` (read from
-  // the native "+" > "Pericol" menu via
-  // `item.querySelector('wz-icon').getAttribute('name')`) - identical to
-  // the real WME icon, not an approximation.
-  function phHazardIconHtml(hazard) {
-    return `<wz-icon name="${hazard.icon}" type="color" size="18"></wz-icon>`;
-  }
-
-  // `disabled` entries get `disabled: true` in `items` (rendered dimmed
-  // by `openQuickBarDropdown`, no click cursor) and an `onSelect` that
-  // never touches `phArmHazardPlacement` (no deselection, no
-  // `KeyboardEvent`, no simulated menu click) - just an informational
-  // toast, so unavailable types don't look identical to working ones.
   function quickBarOpenPhMenu(ev, anchorEl) {
     ev.stopPropagation();
-    const items = PH_HAZARDS.map((h) => ({
-      label: L(h.label, h.labelEn || h.label),
-      iconHtml: phHazardIconHtml(h),
-      disabled: !!h.disabled,
-      onSelect: h.disabled
-        ? () => phShowToast(L(`"${h.label}" nu este încă disponibil pentru România în WME.`, `"${h.labelEn || h.label}" is not yet available for Romania in WME.`), true)
-        : () => phArmHazardPlacement(h),
-    }));
-    openQuickBarDropdown(anchorEl, items);
+    const native = phNativeMenu();
+    const tree = native ? phReadNative(native) : [];
+    if (!tree.some((x) => x.kind !== 'divider')) {
+      phShowToast(L('Nu am găsit meniul WME „+” > Pericol (s-a schimbat WME?). Folosește-l direct din „+”.', 'WME\'s "+" > Hazard menu was not found (did WME change?). Use it directly from "+".'), true);
+      return;
+    }
+    closeQuickBarDropdown();
+    const t = currentTheme();
+    const wrap = document.createElement('div');
+    wrap.className = `wme-nal-quickbar-dropdown ${PH_MENU_CLASS}`;
+    wrap.style.cssText = `position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: ${OWN_UI_MENU_Z_INDEX};`;
+    const main = phPanel(t);
+    let sub = null;
+    let subOf = null;
+    const closeSub = () => {
+      if (sub) sub.remove();
+      sub = null;
+      subOf = null;
+    };
+    const openSub = (group, row) => {
+      if (subOf === group) return;
+      closeSub();
+      if (group.disabled) return;
+      sub = phPanel(t);
+      subOf = group;
+      phFillPanel(sub, group.children, t, () => {}, null);
+      wrap.appendChild(sub);
+      const rr = row.getBoundingClientRect();
+      const sr = sub.getBoundingClientRect();
+      let left = rr.right + 2;
+      if (left + sr.width > window.innerWidth - 8) left = Math.max(8, rr.left - sr.width - 2);
+      const top = Math.min(window.innerHeight - sr.height - 8, Math.max(8, rr.top - 5));
+      sub.style.left = `${Math.round(left)}px`;
+      sub.style.top = `${Math.round(top)}px`;
+    };
+    phFillPanel(main, tree, t, openSub, closeSub);
+    wrap.appendChild(main);
+    document.body.appendChild(wrap);
+
+    // Above the toolbar when it fits, else below, else as high as needed.
+    const bar = (segmentState.badge || anchorEl).getBoundingClientRect();
+    const ar = anchorEl.getBoundingClientRect();
+    const mr = main.getBoundingClientRect();
+    const vh = window.innerHeight;
+    let top = bar.top - mr.height - QUICK_BAR_DROPDOWN_GAP_PX;
+    if (top < 8) {
+      top = bar.bottom + QUICK_BAR_DROPDOWN_GAP_PX;
+      if (top + mr.height > vh - 8) top = Math.max(8, vh - 8 - mr.height);
+    }
+    const left = Math.min(window.innerWidth - mr.width - 8, Math.max(8, ar.left + ar.width / 2 - mr.width / 2));
+    main.style.left = `${Math.round(left)}px`;
+    main.style.top = `${Math.round(top)}px`;
+
+    segmentState.openDropdown = wrap;
+    // a tick later, so the click that opened the menu does not close it
+    setTimeout(() => document.addEventListener('click', handleQuickBarOutsideClick, true), 0);
   }
 
   // Historical note: before v0.14.4, the "+HN" quick bar button used
@@ -9654,12 +10307,13 @@
     const dirWrap = els.btnDirection;
     const wantsTwoWay = !!segment.isTwoWay;
     if (dirWrap.dataset.dir !== (wantsTwoWay ? 'two' : 'one')) {
-      dirWrap.innerHTML = wantsTwoWay ? QUICK_BAR_ICON_DIR_TWOWAY_SVG : QUICK_BAR_ICON_DIR_ONEWAY_SVG;
+      dirWrap.innerHTML = wantsTwoWay ? quickBarIcon('arrow-two-way', QUICK_BAR_ICON_DIR_TWOWAY_SVG) : quickBarIcon('arrow-right', QUICK_BAR_ICON_DIR_ONEWAY_SVG);
       dirWrap.dataset.dir = wantsTwoWay ? 'two' : 'one';
     }
     if (!wantsTwoWay) {
-      const svgEl = dirWrap.querySelector('svg');
-      if (svgEl) svgEl.style.transform = segment.isBtoA ? 'scaleX(-1)' : '';
+      const iconEl = dirWrap.querySelector('i, svg');
+      const flip = segment.isBtoA ? 'scaleX(-1)' : '';
+      if (iconEl && iconEl.style.transform !== flip) iconEl.style.transform = flip;
     }
 
     let tollActive = false;
@@ -9693,14 +10347,14 @@
     `;
     segmentState.badge.appendChild(bar);
 
-    const btnUnpaved = makeQuickBarButton(QUICK_BAR_ICON_UNPAVED_SVG, L('Neasfaltat', 'Unpaved'));
-    const btnHeadlights = makeQuickBarButton(QUICK_BAR_ICON_HEADLIGHTS_SVG, L('Faruri obligatorii', 'Headlights required'));
-    const btnHov = makeQuickBarButton(QUICK_BAR_ICON_HOV_SVG, 'HOV / Bus');
+    const btnUnpaved = makeQuickBarButton(quickBarIcon('unpaved-fill', QUICK_BAR_ICON_UNPAVED_SVG), L('Neasfaltat', 'Unpaved'));
+    const btnHeadlights = makeQuickBarButton(quickBarIcon('headlights-fill', QUICK_BAR_ICON_HEADLIGHTS_SVG), L('Faruri obligatorii', 'Headlights required'));
+    const btnHov = makeQuickBarButton(quickBarIcon('bus', QUICK_BAR_ICON_HOV_SVG), L('Lângă bandă HOV / autobuz', 'Near HOV / bus lane'));
     const btnLock = makeQuickBarButton(
-      `${QUICK_BAR_ICON_LOCK_SVG}<span class="wme-nal-quickbar-locknum" style="margin-left:2px;">-</span>`,
+      `${quickBarIcon('lock', QUICK_BAR_ICON_LOCK_SVG)}<span class="wme-nal-quickbar-locknum" style="margin-left:2px;">-</span>`,
       L('Nivel de blocare (Lock level)', 'Lock level')
     );
-    const btnDirection = makeQuickBarButton(QUICK_BAR_ICON_DIR_TWOWAY_SVG, L('Direcție', 'Direction'));
+    const btnDirection = makeQuickBarButton(quickBarIcon('arrow-two-way', QUICK_BAR_ICON_DIR_TWOWAY_SVG), L('Direcție', 'Direction'));
     btnDirection.dataset.dir = 'two';
     // The old "+HN" button (native add flow, `quickBarClickNativeHn`/
     // `findHnButton`, removed with it) is fully replaced by "HN rapid"
@@ -9711,9 +10365,8 @@
       : null;
     const btnToll = makeQuickBarButton(QUICK_BAR_ICON_TOLL_SVG, L('Drum cu taxă (Toll) - click deschide fereastra de restricții', 'Toll road - click opens the restrictions window'));
     const btnRestrictions = makeQuickBarButton('<span>TBR</span>', L('Restricții (Time Based Restrictions)', 'Time Based Restrictions'));
-    // "⚠️ PH" (Permanent Hazard) button - opens a menu (see
-    // `quickBarOpenPhMenu`) with the available hazard types (see
-    // `PH_HAZARDS`).
+    // "⚠️ PH" (Permanent Hazard) button - opens a copy of WME's "+" >
+    // "Pericol" menu (see `quickBarOpenPhMenu`).
     const btnPh = makeQuickBarButton('<span>⚠️PH</span>', L('Adaugă Pericol Permanent', 'Add Permanent Hazard'));
     const btnMoveNodes = settings.moveNodesTool
       ? makeQuickBarButton(QUICK_BAR_ICON_MOVE_NODES_SVG, L('Mutare noduri (de-a lungul geometriei existente)', 'Move nodes (along the existing geometry)'))
@@ -9824,12 +10477,9 @@
   //     to borrow, so it's linearly extrapolated (direction of the last 2
   //     points, continued) with a clear warning, since this is new,
   //     invented geometry rather than shape-preserving.
-  //   - v1 restriction: only works at nodes with at most 2 connected
-  //     segments (dead end or simple pass-through point). At a real
-  //     intersection (3+ segments at the same node), the move would need
-  //     to update all connected segments simultaneously to avoid breaking
-  //     the map - not supported yet, so a clear warning is shown instead
-  //     of doing something ambiguous or wrong.
+  //   - intersections / forks (3+ roads at the node): see
+  //     `mnPickContinuation` (v0.66.0; up to v0.65 a fork with angles
+  //     closer than 15° was refused).
   // ---------------------------------------------------------------------
 
   // Default move distance, 5 meters (increased from 2m).
@@ -9843,6 +10493,9 @@
     suppressNextOutsideClick: false,
     lengthBadges: [],
     lengthBadgesRafId: null,
+    choiceEl: null, // v0.66.0: candidates when the continuation is unclear
+    continuationChoice: null, // { segmentId, nodeId, contId } picked in the panel
+    simplify: true, // v0.67.0: remove unneeded geometry points near the node
   };
 
   function closeMoveNodesPanel() {
@@ -9852,6 +10505,8 @@
     moveNodesState.segmentId = null;
     moveNodesState.distanceInput = null;
     moveNodesState.cleanupDrag = null;
+    moveNodesState.choiceEl = null;
+    moveNodesState.continuationChoice = null;
     clearMoveNodesLengthBadges();
     document.removeEventListener('click', handleMoveNodesPanelOutsideClick, true);
   }
@@ -10075,6 +10730,21 @@
     body.appendChild(distRow);
     moveNodesState.distanceInput = distInput;
 
+    const simpRow = document.createElement('label');
+    simpRow.style.cssText = 'display: flex; align-items: center; gap: 6px; margin-bottom: 8px; cursor: pointer;';
+    simpRow.title = L('După fiecare mutare, pe drumurile modificate, până la ~25 m de nod: scoate punctele de geometrie aflate practic în linie (cot ≤ 2° și abatere ≤ 0,5 m) sau dublate. Restul drumului și formele intenționate rămân.', 'After each move, on the changed roads, up to ~25 m from the node: removes geometry points that are practically in line (bend ≤ 2° and offset ≤ 0.5 m) or duplicated. The rest of the road and deliberate shapes stay.');
+    const simpBox = document.createElement('input');
+    simpBox.type = 'checkbox';
+    simpBox.checked = moveNodesState.simplify !== false;
+    simpBox.addEventListener('change', () => {
+      moveNodesState.simplify = simpBox.checked;
+    });
+    const simpText = document.createElement('span');
+    simpText.textContent = L('Curăță punctele inutile de lângă nod', 'Clean up unneeded points near the node');
+    simpRow.appendChild(simpBox);
+    simpRow.appendChild(simpText);
+    body.appendChild(simpRow);
+
     function buildNodeRow(labelText, whichEnd) {
       const row = document.createElement('div');
       row.style.cssText = 'display: flex; align-items: center; gap: 6px; margin-bottom: 6px;';
@@ -10103,6 +10773,9 @@
 
     body.appendChild(buildNodeRow(L('Nod A', 'Node A'), 'A'));
     body.appendChild(buildNodeRow(L('Nod B', 'Node B'), 'B'));
+    const choiceEl = document.createElement('div');
+    body.appendChild(choiceEl);
+    moveNodesState.choiceEl = choiceEl;
 
     // Neighboring segment lengths are shown as map badges, not in the
     // panel - see `rebuildMoveNodesLengthBadges`.
@@ -10200,22 +10873,27 @@
     return [newPoint.slice(), ...rest.slice().reverse(), ...otherSegment.geometry.coordinates.map((c) => c.slice())];
   }
 
-  // For a node with 2+ other connected segments (a real intersection, e.g.
-  // T-junction or roundabout branch), determines which candidate is the
-  // "continuation" of the selected road (no turn), so it's treated like a
-  // simple pass-through node while other branches stay untouched. Compares
-  // each candidate's bearing from the node to the expected continuation
-  // direction (opposite of the selected segment's own bearing from that
-  // node); a candidate is accepted only if it's within
-  // `NODE_CONTINUITY_MAX_DEG` AND at least `NODE_CONTINUITY_MARGIN_DEG`
-  // better than the runner-up (otherwise it's ambiguous). Same thresholds
-  // as used in "WME RO Color Speeds" (45°/15°).
+  // Continuation at a node with 2+ other roads (v0.66.0, Paul: a motorway
+  // exit - A1 + ramp at 14° - was refused after one move, "fără o
+  // continuare clară"). Each other road gets its angle to the straight-on
+  // direction (opposite of the selected segment's own bearing from the
+  // node). Roads within `NODE_CONTINUITY_MAX_DEG` are "in the cone".
+  //  - "in" never needs a choice: the node walks along the SELECTED
+  //    segment; the vacated path goes to the continuation when it is
+  //    clear (else to nobody), every other road keeps its angle (v0.67.0;
+  //    in v0.66.0 every road in the cone took the path and they
+  //    overlapped).
+  //  - "out" walks along ONE road: the clear winner by angle (best in the
+  //    cone and `NODE_CONTINUITY_MARGIN_DEG` better than the runner-up),
+  //    else among the cone the one with the same named street, then the
+  //    same road type, then the only non-ramp; still tied -> the panel
+  //    lists the candidates and the user picks (remembered for this node
+  //    while the panel is open). Nothing in the cone -> a clear message.
+  //  - Before any write every connected road must be loaded (else WME
+  //    would keep a stale end). The other roads: `mnKeepAngleGeometry`.
   const NODE_CONTINUITY_MAX_DEG = 45;
   const NODE_CONTINUITY_MARGIN_DEG = 15;
-
-  // Max number of connected roads at a node (including the selected
-  // segment) for which "Move nodes" attempts to auto-detect a continuation.
-  const MOVE_NODES_MAX_CONNECTED_SEGMENTS = 6;
+  const MOVE_NODES_RAMP_TYPE = 4;
 
   function bearingFromNode(seg, nodeId) {
     const coords = seg.geometry.coordinates;
@@ -10232,33 +10910,261 @@
     return d;
   }
 
-  function findContinuationSegmentId(segment, nodeId, candidateIds) {
-    const ownBearing = bearingFromNode(segment, nodeId);
-    if (ownBearing === null) return null;
-    const expected = (ownBearing + 180) % 360;
-    const diffs = candidateIds.map((id) => {
-      let seg2 = null;
-      try {
-        seg2 = sdk.DataModel.Segments.getById({ segmentId: id });
-      } catch (e) {
-        seg2 = null;
-      }
-      const b = seg2 ? bearingFromNode(seg2, nodeId) : null;
-      return { id, diff: b === null ? Infinity : angularDiffDeg(b, expected) };
-    });
-    diffs.sort((a, b) => a.diff - b.diff);
-    if (diffs[0].diff < NODE_CONTINUITY_MAX_DEG && diffs[1].diff - diffs[0].diff >= NODE_CONTINUITY_MARGIN_DEG) {
-      return diffs[0].id;
+  function mnStreetName(seg) {
+    try {
+      const st = seg.primaryStreetId != null ? sdk.DataModel.Streets.getById({ streetId: seg.primaryStreetId }) : null;
+      return (st && st.name) || '';
+    } catch (e) {
+      return '';
     }
-    return null;
+  }
+
+  // Other roads at the node: [{ id, seg, diff, side }] (sorted by diff),
+  // or null if one of them is not loaded.
+  function mnCandidates(segment, nodeId, otherIds) {
+    const own = bearingFromNode(segment, nodeId);
+    const expected = own === null ? null : (own + 180) % 360;
+    const out = [];
+    for (const id of otherIds) {
+      let seg = null;
+      try {
+        seg = sdk.DataModel.Segments.getById({ segmentId: id });
+      } catch (e) {
+        seg = null;
+      }
+      if (!seg || !seg.geometry || !Array.isArray(seg.geometry.coordinates)) return null;
+      const b = bearingFromNode(seg, nodeId);
+      const diff = b === null || expected === null ? Infinity : angularDiffDeg(b, expected);
+      const signed = b === null || expected === null ? 0 : ((b - expected + 540) % 360) - 180;
+      out.push({ id, seg, diff, side: signed });
+    }
+    return out.sort((a, b) => a.diff - b.diff);
+  }
+
+  // { id } | { ambiguous: [cands] } | { none: true } - see above.
+  function mnPickContinuation(segment, cands) {
+    if (cands.length === 1) return { id: cands[0].id };
+    if (cands[0].diff < NODE_CONTINUITY_MAX_DEG && cands[1].diff - cands[0].diff >= NODE_CONTINUITY_MARGIN_DEG) return { id: cands[0].id };
+    let pool = cands.filter((c) => c.diff < NODE_CONTINUITY_MAX_DEG);
+    if (!pool.length) return { none: true };
+    const narrow = (test) => {
+      const hit = pool.filter(test);
+      if (hit.length) pool = hit;
+      return pool.length === 1;
+    };
+    const name = mnStreetName(segment);
+    if (name && narrow((c) => mnStreetName(c.seg) === name)) return { id: pool[0].id };
+    if (narrow((c) => c.seg.roadType === segment.roadType)) return { id: pool[0].id };
+    if (narrow((c) => c.seg.roadType !== MOVE_NODES_RAMP_TYPE)) return { id: pool[0].id };
+    return { ambiguous: cands.filter((c) => c.diff < NODE_CONTINUITY_MAX_DEG) };
+  }
+
+  function mnCandidateLabel(c) {
+    const name = mnStreetName(c.seg) || roadTypeLabel(c.seg);
+    const a = Math.round(Math.abs(c.side));
+    const dir = a < 5 ? L('drept înainte', 'straight on') : c.side > 0 ? L(`${a}° dreapta`, `${a}° right`) : L(`${a}° stânga`, `${a}° left`);
+    return `${name} · ${dir}`;
+  }
+
+  // Shows the candidates in the panel; a click remembers the choice for
+  // this node and repeats the move.
+  function mnShowChoice(segmentId, whichEnd, nodeId, cands) {
+    const box = moveNodesState.choiceEl;
+    if (!box) return;
+    box.textContent = '';
+    const t = currentTheme();
+    const head = document.createElement('div');
+    head.style.cssText = 'font-weight: 700; margin: 2px 0 4px;';
+    head.textContent = L(`Nod ${whichEnd} - pe ce drum mut nodul?`, `Node ${whichEnd} - along which road?`);
+    box.appendChild(head);
+    cands.forEach((c) => {
+      const b = makeMoveNodesActionButton(mnCandidateLabel(c), L(`Mută nodul de-a lungul segmentului ${c.id}`, `Move the node along segment ${c.id}`));
+      b.style.cssText += `display: block; margin-bottom: 4px; padding: 4px 6px; text-align: left; background: ${t.barBg}; border: 1px solid ${t.barBorder}; white-space: nowrap;`;
+      b.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        moveNodesState.continuationChoice = { segmentId, nodeId, contId: c.id };
+        box.textContent = '';
+        runMoveNode(segmentId, whichEnd, 'out');
+      });
+      box.appendChild(b);
+    });
+  }
+
+  // v0.67.0 (Paul: after moving node B of the A1 exit, both A1 and the
+  // ramp got extra geometry points and the ramp left the node at a
+  // different angle; keep the angle each road leaves the node with, and
+  // remove the unneeded points automatically, like WME Toolbox's simplify).
+  //  - Angle kept: a road that is not the one the node walks along keeps
+  //    its first edge parallel - its first geometry point is moved by the
+  //    same offset as the node (a straight 2-point road gets one new point
+  //    on its old direction, at most `MOVE_NODES_FIRST_EDGE_MAX_M` from the
+  //    node, only when going straight would turn it by more than
+  //    `MOVE_NODES_KEEP_ANGLE_MIN_DEG`). Points the moved one would leave
+  //    behind (a hairpin) are dropped.
+  //  - The continuation (the road the node walks along, or that takes the
+  //    vacated path on "in") keeps the exact path of the road.
+  //  - Clean-up near the node (inspired by "WME E85 Simplify Street
+  //    Geometry": angle + short-fragment rules; Toolbox is said to protect
+  //    segment ends): on the rewritten roads, up to
+  //    `MOVE_NODES_SIMPLIFY_RADIUS_M` (or 3 x the distance) from the node,
+  //    a point is removed when the road turns there by at most
+  //    `MOVE_NODES_SIMPLIFY_TURN_DEG` AND it is at most
+  //    `MOVE_NODES_SIMPLIFY_LATERAL_M` off the line between its neighbours
+  //    (or it duplicates the previous point). Deliberate shapes (curves,
+  //    micro-doglegs) stay; the points placed to keep an angle are
+  //    protected; the rest of the road is not touched.
+  const MOVE_NODES_FIRST_EDGE_MAX_M = 15;
+  const MOVE_NODES_KEEP_ANGLE_MIN_DEG = 1;
+  const MOVE_NODES_SIMPLIFY_RADIUS_M = 25;
+  const MOVE_NODES_SIMPLIFY_TURN_DEG = 2;
+  const MOVE_NODES_SIMPLIFY_LATERAL_M = 0.5;
+
+  // lon/lat -> local meters around `ref`
+  function mnLocal(ref) {
+    const kx = Math.cos((ref[1] * Math.PI) / 180) * 111320;
+    return (p) => [(p[0] - ref[0]) * kx, (p[1] - ref[1]) * 111320];
+  }
+
+  // coordinates of `seg` (or `coords` in its order) starting at the node
+  function mnNodeFirst(seg, nodeId, coords) {
+    const c = (coords || seg.geometry.coordinates).map((p) => p.slice());
+    return seg.fromNodeId === nodeId ? c : c.reverse();
+  }
+
+  function mnSegmentOrder(seg, nodeId, w) {
+    return seg.fromNodeId === nodeId ? w : w.slice().reverse();
+  }
+
+  // Node-first geometry of a road that keeps its first edge parallel when
+  // its node moves to `newP` (see above): { w, protect }; null = straight
+  // line is fine (`moveNode` alone).
+  function mnKeepAngleGeometry(seg, nodeId, newP) {
+    const w = mnNodeFirst(seg, nodeId);
+    if (w.length < 2 || seg.fromNodeId === seg.toNodeId) return null;
+    const oldP = w[0];
+    const xy = mnLocal(newP);
+    if (w.length === 2) {
+      const e = xy(w[1]);
+      const o = xy(oldP);
+      const before = Math.atan2(e[1] - o[1], e[0] - o[0]);
+      const after = Math.atan2(e[1], e[0]);
+      let turn = Math.abs(before - after) * (180 / Math.PI);
+      if (turn > 180) turn = 360 - turn;
+      if (turn <= MOVE_NODES_KEEP_ANGLE_MIN_DEG) return null;
+      const len = Math.hypot(e[0] - o[0], e[1] - o[1]);
+      if (!len) return null;
+      const t = Math.min(len / 2, MOVE_NODES_FIRST_EDGE_MAX_M) / len;
+      const q = [newP[0] + (w[1][0] - oldP[0]) * t, newP[1] + (w[1][1] - oldP[1]) * t];
+      return { w: [newP.slice(), q, w[1].slice()], protect: new Set([1]) };
+    }
+    const shift = [newP[0] - oldP[0], newP[1] - oldP[1]];
+    const v1 = [w[1][0] + shift[0], w[1][1] + shift[1]];
+    const pv = xy(v1);
+    const reach = 2 * Math.hypot(...xy(oldP)) + 1;
+    const ahead = (p) => {
+      const r = xy(p);
+      return (r[0] - pv[0]) * pv[0] + (r[1] - pv[1]) * pv[1] > 0 || Math.hypot(r[0] - pv[0], r[1] - pv[1]) > reach;
+    };
+    const rest = w.slice(2);
+    while (rest.length > 1 && !ahead(rest[0])) rest.shift();
+    if (!ahead(rest[rest.length - 1])) return { w: [newP.slice(), ...rest], protect: new Set() };
+    return { w: [newP.slice(), v1, ...rest], protect: new Set([1]) };
+  }
+
+  // Removes unneeded points near the node from a node-first geometry (see
+  // above). Returns { w, removed }.
+  function mnSimplifyNear(w, protect, radiusM) {
+    if (w.length < 3) return { w, removed: 0 };
+    const xy = mnLocal(w[0]);
+    const p = w.map(xy);
+    const keep = [0];
+    let along = 0;
+    let removed = 0;
+    for (let i = 1; i < w.length - 1; i++) {
+      along += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+      if (protect.has(i) || along > radiusM) {
+        keep.push(i);
+        continue;
+      }
+      const a = p[keep[keep.length - 1]];
+      const v = p[i];
+      const b = p[i + 1];
+      const ax = v[0] - a[0];
+      const ay = v[1] - a[1];
+      const bx = b[0] - v[0];
+      const by = b[1] - v[1];
+      const la = Math.hypot(ax, ay);
+      const lb = Math.hypot(bx, by);
+      if (la < 0.05) {
+        removed++;
+        continue;
+      }
+      if (lb < 0.05) {
+        keep.push(i);
+        continue;
+      }
+      const turn = (Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (la * lb)))) * 180) / Math.PI;
+      const cx = b[0] - a[0];
+      const cy = b[1] - a[1];
+      const lc = Math.hypot(cx, cy);
+      const off = lc ? Math.abs(cx * ay - cy * ax) / lc : la;
+      if (turn <= MOVE_NODES_SIMPLIFY_TURN_DEG && off <= MOVE_NODES_SIMPLIFY_LATERAL_M) {
+        removed++;
+        continue;
+      }
+      keep.push(i);
+    }
+    keep.push(w.length - 1);
+    return { w: keep.map((i) => w[i]), removed };
   }
 
   function moveNodesToastAnchor() {
     return moveNodesState.panel ? moveNodesState.panel.getBoundingClientRect() : null;
   }
 
+  // Applies a move: `moveNode` first, then every rewritten geometry (each
+  // ending exactly at `point`) - see the IMPORTANT note in `runMoveNode`.
+  // `parts`: [{ seg, w (node-first), protect }] - cleaned near the node
+  // when the panel option is on. Returns the number of removed points, or
+  // -1 if moveNode failed.
+  function mnApply(nodeId, point, parts, distanceMeters) {
+    const radius = Math.max(MOVE_NODES_SIMPLIFY_RADIUS_M, 3 * distanceMeters);
+    let removed = 0;
+    const updates = parts.map((pt) => {
+      let w = pt.w;
+      if (moveNodesState.simplify !== false) {
+        const r = mnSimplifyNear(w, pt.protect || new Set(), radius);
+        w = r.w;
+        removed += r.removed;
+      }
+      w[0] = point.slice();
+      return { id: pt.seg.id, coords: mnSegmentOrder(pt.seg, nodeId, w) };
+    });
+    try {
+      sdk.DataModel.Nodes.moveNode({ id: nodeId, geometry: { type: 'Point', coordinates: point } });
+    } catch (e) {
+      console.error(`${SCRIPT_NAME}: mutare noduri - eșec la moveNode.`, e);
+      return -1;
+    }
+    updates.forEach((u) => updateSegmentSafe(u.id, { geometry: { type: 'LineString', coordinates: u.coords } }));
+    return removed;
+  }
+
+  // The roads that keep their angle (all except `skip`), as parts.
+  function mnKeepAngleParts(cands, skip, nodeId, point) {
+    const parts = [];
+    cands.forEach((c) => {
+      if (skip.includes(c)) return;
+      const g = mnKeepAngleGeometry(c.seg, nodeId, point);
+      if (g) parts.push({ seg: c.seg, w: g.w, protect: g.protect });
+    });
+    return parts;
+  }
+
   function runMoveNode(segmentId, whichEnd, direction) {
     const distanceMeters = getMoveNodesDistance();
+    const anchor = moveNodesToastAnchor();
+    if (moveNodesState.choiceEl) moveNodesState.choiceEl.textContent = '';
     let segment;
     try {
       segment = sdk.DataModel.Segments.getById({ segmentId });
@@ -10275,35 +11181,20 @@
       node = null;
     }
     if (!node) {
-      phShowToast(L('Nu am putut citi nodul selectat.', 'Could not read the selected node.'), true, moveNodesToastAnchor());
+      phShowToast(L('Nu am putut citi nodul selectat.', 'Could not read the selected node.'), true, anchor);
       return;
     }
 
     const otherSegmentIds = (node.connectedSegmentIds || []).filter((id) => id !== segmentId);
-    let resolvedOtherId = null;
-    if (otherSegmentIds.length === 1) {
-      resolvedOtherId = otherSegmentIds[0];
-    } else if (otherSegmentIds.length >= 2 && otherSegmentIds.length <= MOVE_NODES_MAX_CONNECTED_SEGMENTS - 1) {
-      // `findContinuationSegmentId` compares the best candidate to the
-      // runner-up regardless of candidate count (2 to 5).
-      resolvedOtherId = findContinuationSegmentId(segment, nodeId, otherSegmentIds);
-      if (resolvedOtherId === null) {
-        phShowToast(
-          L(`Nod cu ${otherSegmentIds.length + 1} drumuri conectate, fără o continuare clară (unghiuri prea apropiate) - "Mutare noduri" nu poate alege automat drumul de continuitate.`, `Node with ${otherSegmentIds.length + 1} connected roads and no clear continuation (angles too close) - "Move nodes" cannot pick the continuing road automatically.`),
-          true,
-          moveNodesToastAnchor()
-        );
-        return;
-      }
-    } else if (otherSegmentIds.length > MOVE_NODES_MAX_CONNECTED_SEGMENTS - 1) {
+    const cands = mnCandidates(segment, nodeId, otherSegmentIds);
+    if (!cands) {
       phShowToast(
-        L(`"Mutare noduri" nu e suportat la noduri cu peste ${MOVE_NODES_MAX_CONNECTED_SEGMENTS} drumuri conectate.`, `"Move nodes" is not supported at nodes with more than ${MOVE_NODES_MAX_CONNECTED_SEGMENTS} connected roads.`),
+        L(`Nu toate drumurile conectate la Nod ${whichEnd} sunt încărcate - mută / micșorează harta ca WME să le încarce, apoi încearcă din nou.`, `Not all roads connected to node ${whichEnd} are loaded - pan / zoom out so WME loads them, then try again.`),
         true,
-        moveNodesToastAnchor()
+        anchor
       );
       return;
     }
-    const isDeadEnd = otherSegmentIds.length === 0;
 
     // IMPORTANT: sdk.DataModel.Nodes.moveNode(...) must be called BEFORE any
     // updateSegment that rewrites the coordinate array of a segment
@@ -10313,110 +11204,102 @@
     // node (negative ID) at that point instead - the original shared node
     // ends up orphaned (empty connectedSegmentIds) while each segment gets
     // its own phantom node, silently corrupting the topology with no error.
-    //
-    // moveNode(id, newPosition) alone correctly moves the shared vertex for
-    // both connected segments (preserving fromNodeId/toNodeId), but only
-    // moves that one vertex - it does not walk along the geometry. Correct
-    // order: (1) moveNode to the final computed position, then (2)
-    // updateSegment on each affected segment with full geometry whose end
-    // coordinate already matches the node's new position, so updateSegment
-    // sees no displacement and doesn't break the link.
+    // moveNode alone moves the shared vertex of every connected segment
+    // (keeping fromNodeId/toNodeId) but does not walk along the geometry,
+    // so: (1) moveNode to the final position, (2) updateSegment on each
+    // rewritten segment with an end that already matches it. All
+    // geometries are read and computed before (1) (`mnApply`).
+    const done = (removed) => {
+      if (removed > 0) {
+        phShowToast(
+          L(`Nod ${whichEnd} mutat; am scos ${removed} ${removed === 1 ? 'punct de geometrie inutil' : 'puncte de geometrie inutile'} de lângă nod.`, `Node ${whichEnd} moved; removed ${removed} unneeded geometry ${removed === 1 ? 'point' : 'points'} near the node.`),
+          false,
+          anchor
+        );
+      }
+      rebuildMoveNodesLengthBadges();
+    };
+
     if (direction === 'in') {
       const { working, reversed } = orientCoordsForEnd(segment.geometry.coordinates, whichEnd);
       const result = walkAlongFromStart(working, distanceMeters);
       if (!result) {
-        phShowToast(L(`Segmentul selectat e prea scurt pentru a muta Nod ${whichEnd} cu ${distanceMeters} m spre interior.`, `The selected segment is too short to move node ${whichEnd} ${distanceMeters} m inward.`), true, moveNodesToastAnchor());
+        phShowToast(L(`Segmentul selectat e prea scurt pentru a muta Nod ${whichEnd} cu ${distanceMeters} m spre interior.`, `The selected segment is too short to move node ${whichEnd} ${distanceMeters} m inward.`), true, anchor);
         return;
       }
-
-      let otherSegment = null;
-      if (!isDeadEnd) {
-        try {
-          otherSegment = sdk.DataModel.Segments.getById({ segmentId: resolvedOtherId });
-        } catch (e) {
-          otherSegment = null;
-        }
+      // the continuation (if clear) takes the vacated path; every other
+      // road keeps its angle
+      let cont = null;
+      if (cands.length === 1) cont = cands[0];
+      else if (cands.length > 1) {
+        const pick = mnPickContinuation(segment, cands);
+        if (pick.id != null) cont = cands.find((c) => c.id === pick.id) || null;
       }
-
-      try {
-        sdk.DataModel.Nodes.moveNode({ id: nodeId, geometry: { type: 'Point', coordinates: result.point } });
-      } catch (e) {
-        console.error(`${SCRIPT_NAME}: mutare noduri - eșec la moveNode.`, e);
-      }
-
-      const newOwnCoords = restoreOrientation(result.keptCoords, reversed);
-      updateSegmentSafe(segmentId, { geometry: { type: 'LineString', coordinates: newOwnCoords } });
-
-      if (otherSegment) {
-        const newOtherCoords = spliceIntoOtherSegment(otherSegment, nodeId, result.removedCoords, result.point);
-        updateSegmentSafe(otherSegment.id, { geometry: { type: 'LineString', coordinates: newOtherCoords } });
-      }
-      rebuildMoveNodesLengthBadges();
+      const parts = [{ seg: segment, w: mnNodeFirst(segment, nodeId, restoreOrientation(result.keptCoords, reversed)) }];
+      if (cont) parts.push({ seg: cont.seg, w: mnNodeFirst(cont.seg, nodeId, spliceIntoOtherSegment(cont.seg, nodeId, result.removedCoords, result.point)) });
+      parts.push(...mnKeepAngleParts(cands, cont ? [cont] : [], nodeId, result.point));
+      const removed = mnApply(nodeId, result.point, parts, distanceMeters);
+      if (removed >= 0) done(removed);
       return;
     }
 
     // direction === 'out'
-    if (isDeadEnd) {
+    if (!cands.length) {
       const { working, reversed } = orientCoordsForEnd(segment.geometry.coordinates, whichEnd);
       if (working.length < 2) return;
       const bearing = bearingDeg(working[1][0], working[1][1], working[0][0], working[0][1]);
       const newPoint = destinationPoint(working[0][0], working[0][1], bearing, distanceMeters);
-      const newWorking = [newPoint, ...working];
-      const newOwnCoords = restoreOrientation(newWorking, reversed);
-
-      try {
-        sdk.DataModel.Nodes.moveNode({ id: nodeId, geometry: { type: 'Point', coordinates: newPoint } });
-      } catch (e) {
-        console.error(`${SCRIPT_NAME}: mutare noduri - eșec la moveNode.`, e);
-      }
-      updateSegmentSafe(segmentId, { geometry: { type: 'LineString', coordinates: newOwnCoords } });
-
+      const removed = mnApply(nodeId, newPoint, [{ seg: segment, w: mnNodeFirst(segment, nodeId, restoreOrientation([newPoint, ...working], reversed)) }], distanceMeters);
+      if (removed < 0) return;
       phShowToast(
         L(`Nod ${whichEnd} extins ${distanceMeters} m dincolo de capătul drumului (extrapolare liniară - nu exista geometrie acolo).`, `Node ${whichEnd} extended ${distanceMeters} m beyond the end of the road (linear extrapolation - there was no geometry there).`),
         false,
-        moveNodesToastAnchor()
+        anchor
       );
       rebuildMoveNodesLengthBadges();
       return;
     }
 
-    // Node with 1 other connected segment (or a resolved continuation in
-    // `resolvedOtherId`) - "out" for the selected segment means "in" for
-    // the other segment.
-    let otherSegment;
-    try {
-      otherSegment = sdk.DataModel.Segments.getById({ segmentId: resolvedOtherId });
-    } catch (e) {
-      otherSegment = null;
+    const ch = moveNodesState.continuationChoice;
+    let contId = null;
+    if (ch && ch.segmentId === segmentId && ch.nodeId === nodeId && cands.some((c) => c.id === ch.contId)) {
+      contId = ch.contId;
+    } else {
+      const pick = mnPickContinuation(segment, cands);
+      if (pick.ambiguous) {
+        mnShowChoice(segmentId, whichEnd, nodeId, pick.ambiguous);
+        phShowToast(L(`Nod ${whichEnd}: alege în panou drumul pe care se mută nodul.`, `Node ${whichEnd}: pick in the panel the road to move the node along.`), false, anchor);
+        return;
+      }
+      if (pick.none) {
+        phShowToast(
+          L(`Nod ${whichEnd}: niciun drum nu continuă în linie (toate sunt la peste ${NODE_CONTINUITY_MAX_DEG}°) - nu am de-a lungul cărui drum să mut nodul spre exterior.`, `Node ${whichEnd}: no road continues straight on (all are over ${NODE_CONTINUITY_MAX_DEG}°) - there is no road to move the node along.`),
+          true,
+          anchor
+        );
+        return;
+      }
+      contId = pick.id;
     }
-    if (!otherSegment) {
-      phShowToast(L('Nu am putut citi celălalt segment conectat la acest nod.', 'Could not read the other segment connected to this node.'), true, moveNodesToastAnchor());
-      return;
-    }
-    const otherWhichEnd = otherSegment.fromNodeId === nodeId ? 'A' : 'B';
-    const { working: otherWorking, reversed: otherReversed } = orientCoordsForEnd(otherSegment.geometry.coordinates, otherWhichEnd);
+    const cont = cands.find((c) => c.id === contId);
+    const otherWhichEnd = cont.seg.fromNodeId === nodeId ? 'A' : 'B';
+    const { working: otherWorking, reversed: otherReversed } = orientCoordsForEnd(cont.seg.geometry.coordinates, otherWhichEnd);
     const result = walkAlongFromStart(otherWorking, distanceMeters);
     if (!result) {
       phShowToast(
         L(`Nu există suficientă geometrie pe segmentul conectat pentru a muta Nod ${whichEnd} cu ${distanceMeters} m spre exterior.`, `Not enough geometry on the connected segment to move node ${whichEnd} ${distanceMeters} m outward.`),
         true,
-        moveNodesToastAnchor()
+        anchor
       );
       return;
     }
-
-    try {
-      sdk.DataModel.Nodes.moveNode({ id: nodeId, geometry: { type: 'Point', coordinates: result.point } });
-    } catch (e) {
-      console.error(`${SCRIPT_NAME}: mutare noduri - eșec la moveNode.`, e);
-    }
-
-    const newOtherCoords = restoreOrientation(result.keptCoords, otherReversed);
-    updateSegmentSafe(otherSegment.id, { geometry: { type: 'LineString', coordinates: newOtherCoords } });
-
-    const newOwnCoords = spliceIntoOtherSegment(segment, nodeId, result.removedCoords, result.point);
-    updateSegmentSafe(segmentId, { geometry: { type: 'LineString', coordinates: newOwnCoords } });
-    rebuildMoveNodesLengthBadges();
+    const parts = [
+      { seg: cont.seg, w: mnNodeFirst(cont.seg, nodeId, restoreOrientation(result.keptCoords, otherReversed)) },
+      { seg: segment, w: mnNodeFirst(segment, nodeId, spliceIntoOtherSegment(segment, nodeId, result.removedCoords, result.point)) },
+      ...mnKeepAngleParts(cands, [cont], nodeId, result.point),
+    ];
+    const removed = mnApply(nodeId, result.point, parts, distanceMeters);
+    if (removed >= 0) done(removed);
   }
 
   // ---------------------------------------------------------------------
@@ -11780,19 +12663,12 @@
   // Segment") when this registers - failure (InvalidStateError, key
   // already bound) is only logged, not fatal. Shortcuts register once at
   // script startup; there's no "key freed" event to retry on live.
+  // v0.69.0: keys kept by the script (`scSavedKeys`, X by default); if
+  // they are taken the action is still listed, with "None".
   function registerCutShortcut() {
-    try {
-      sdk.Shortcuts.createShortcut({
-        shortcutId: `${SCRIPT_ID}-cut-segment`,
-        shortcutKeys: 'X',
-        description: L('Taie orice segment (armează modul de tăiere ✂️, fără să fie nevoie de selecție)', 'Cut any segment (arms cut mode ✂️, no selection needed)'),
-        callback: cutToggleGlobal,
-      });
-    } catch (e) {
-      console.warn(
-        `${SCRIPT_NAME}: nu am putut înregistra scurtătura "X" pentru Taie segmentul (probabil încă ocupată de alt script) - ${e.message}`
-      );
-    }
+    const id = `${SCRIPT_ID}-cut-segment`;
+    if (scState.ids.has(id)) return;
+    scCreate(id, scSavedKeys(id, 'X'), L('Taie orice segment (armează modul de tăiere ✂️, fără să fie nevoie de selecție)', 'Cut any segment (arms cut mode ✂️, no selection needed)'), cutToggleGlobal);
   }
 
   // ---------------------------------------------------------------------
@@ -16919,6 +17795,12 @@
   // Decimal: two numbers with >= 3 decimals, separated by comma/semicolon/
   // space or (v0.46.1) a short word / sign: "44.305 si 26.178", "44.3 & 26.1".
   const COORD_DEC_RE = /(-?\d{1,3}\.\d{3,})\s*(?:[,;&/|+]|\s(?:si|și|şi|and|et|y|-)\s)?\s*(-?\d{1,3}\.\d{3,})/i;
+  // v0.64.2 - decimal COMMA (Paul: Google Maps on a phone in Romanian
+  // shares "46,4098013, 22,4830233"): two numbers with a comma and >= 4
+  // decimals each (4+ so prose like "1,500, 2,000" is not taken), separated
+  // by "," (with or without spaces) / ";" / "/" / spaces / a short word. Not preceded or followed
+  // by more digits / decimal marks.
+  const COORD_DEC_COMMA_RE = /(?<![\d.,])(-?\d{1,3}),(\d{4,})(?:\s*[;/|&+]\s*|\s*,\s*|\s+(?:si|și|şi|and|et|y|-)\s+|\s+)(-?\d{1,3}),(\d{4,})(?![\d])/i;
   // DMS: 45°03'19.8"N 26°25'37.8"E. Also (v0.46.1, Paul: "44*18'18.0'N si
   // 26*10'41.6''E"): * º ˚ for degrees, ' ′ ’ ` ´ for minutes, the seconds
   // mark may be " ″ ” '' or a single ', decimal minutes (44°18.305'N),
@@ -16950,7 +17832,8 @@
         found.push({ index: dms.index, length: dms[0].length, lat, lon });
       }
     }
-    const dec = COORD_DEC_RE.exec(text);
+    const decComma = COORD_DEC_COMMA_RE.exec(text);
+    const dec = COORD_DEC_RE.exec(text) || (decComma && Object.assign([decComma[0], `${decComma[1]}.${decComma[2]}`, `${decComma[3]}.${decComma[4]}`], { index: decComma.index }));
     if (dec) {
       let a = Number(dec[1] ?? dec[3]);
       let b = Number(dec[2] ?? dec[4]);
@@ -19711,6 +20594,8 @@
     await buildSettingsTab();
     attachSegmentAutomation();
     registerCutShortcut();
+    phRegisterShortcuts();
+    scStartSync();
     if (settings.forceSidebarOpen) startForceSidebarOpenWatchdog();
     if (settings.unpublishedSegmentsWarning) startUnpublishedWarnWatchdog();
     if (settings.lock1Badges) startLock1Badges();
@@ -19751,6 +20636,8 @@
     gTrafficInit();
     emPoll();
     setInterval(perfFn('emPoll', emPoll), EM_POLL_MS);
+    setInterval(perfFn('lvbPoll', lvbPoll), LVB_POLL_MS);
+    setInterval(perfFn('lvaPoll', lvaPoll), LVA_POLL_MS);
     setInterval(perfFn('rsPoll', rsPoll), RS_POLL_MS);
     srPoll();
     setInterval(perfFn('srPoll', srPoll), 2000);

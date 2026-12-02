@@ -23,6 +23,106 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-11-30 - v0.69.1 - Confirmare la tastă ocupată în meniul ⚠️PH
+
+- Când aloci din meniul „⚠️PH” o tastă deja folosită, apare aceeași
+  fereastră ca în Scurtături Tastatură: ce comandă (și din ce grup) o
+  folosește, cu „Anulează” / „Înlocuiește”. „Înlocuiește” mută tasta la
+  pericol, iar comanda veche rămâne fără scurtătură.
+
+## 2026-11-30 - v0.69.0 - Grupul „WME RO Tools” în Scurtături Tastatură
+
+- Toate pericolele active fără tastă în WME apar de la pornire în
+  Scurtături Tastatură, în grupul „WME RO Tools” (cu „None” până le dai o
+  tastă), alături de „Taie segmentul”. Tasta se poate aloca direct din
+  dialog sau din meniul „⚠️PH”.
+- Scriptul ține minte tastele alese (WME nu le salvează pentru scripturi),
+  inclusiv o tastă schimbată la „Taie segmentul”. Dacă la pornire tasta e
+  ocupată de alt script, comanda apare cu „None”, iar tasta aleasă se
+  încearcă din nou la următoarea pornire.
+
+## 2026-11-30 - v0.68.0 - Scurtături pentru pericolele fără tastă
+
+- În meniul „⚠️PH”, lângă pericolele care n-au comandă de tastatură în
+  WME (Curbe periculoase, Intersecție periculoasă, Drumuri convergente,
+  Stație taxare, Trecere cale ferată, Zonă școlară, camerele în afară de
+  cea de viteză) apare „⌨”: click, apoi apeși combinația dorită (Esc =
+  renunță, Del = șterge). Scurtătura pornește plasarea direct, apare și în
+  Scurtături Tastatură (la WME RO Tools) și e ținută minte de script.
+- La „Pod îngust” (comandă WME fără tastă), „⌨” deschide Scurtături
+  Tastatură direct la ea.
+
+## 2026-11-30 - v0.67.0 - „Mutare noduri”: unghiuri păstrate + curățarea geometriei
+
+- Drumurile care pleacă din nodul mutat (în afară de cel pe care se
+  mută nodul) își păstrează unghiul de plecare: primul punct de geometrie
+  se mută odată cu nodul (la un drum drept fără puncte se adaugă unul,
+  doar dacă unghiul s-ar schimba cu peste 1°).
+- La „In”, doar drumul de continuare (dacă e clar) preia traseul eliberat
+  - nu mai apar suprapuneri.
+- După fiecare mutare se scot automat punctele de geometrie inutile de
+  lângă nod (până la ~25 m): aproape în linie (cot ≤ 2°, abatere ≤ 0,5 m)
+  sau dublate. Bifă nouă în panou; restul drumului nu e atins.
+
+## 2026-11-30 - v0.66.0 - „Mutare noduri” la intersecții și bifurcații
+
+- „In” nu mai e refuzat la intersecții: drumurile care continuă în linie
+  (sub 45°) preiau traseul eliberat (se pot suprapune pe acea distanță),
+  celelalte doar urmează nodul.
+- „Out”: drumul de continuare se alege după unghi, apoi după același nume
+  de stradă, același tip de drum sau singurul care nu e bretea (ex.
+  ieșirea de pe A1); dacă tot nu e clar, panoul arată drumurile și alegi
+  tu (alegerea se ține minte cât e panoul deschis).
+- Fără limita de 6 drumuri la nod. Dacă un drum conectat nu e încărcat,
+  mutarea e refuzată cu un mesaj (nu se mai poate strica legătura).
+- Drumurile care doar urmează nodul pierd vârfurile rămase în urma lui
+  (fără „ac de păr”).
+
+## 2026-11-30 - v0.65.0 - Meniul ⚠️PH = meniul WME „Pericol”
+
+- Butonul „⚠️PH” din bara rapidă deschide o copie a meniului WME „+” >
+  Pericol: toate tipurile (acum active pentru România), cu aceleași grupe
+  (Semafoare, Camere), separatoare, iconițe și scurtături; tipurile
+  dezactivate în WME apar estompate.
+- Alegerea pornește plasarea direct, prin funcția WME a intrării, și
+  pentru tipurile fără scurtătură (ex. Pod îngust, Zonă școlară, camerele).
+  Nu se mai simulează clickuri sau taste în meniul nativ.
+
+## 2026-11-30 - v0.64.3 - Iconițele WME în bara rapidă
+
+- Butoanele Neasfaltat, Faruri obligatorii, Lângă bandă HOV / autobuz,
+  nivelul de blocare și direcția din bara rapidă folosesc acum iconițele
+  WME din panoul segmentului („Detalii privind drumul”, direcție), în
+  locul celor desenate de mână.
+
+## 2026-11-29 - v0.64.2 - Coordonate cu virgulă zecimală
+
+- Coordonatele scrise cu virgulă zecimală, cum le dă Google Maps pe
+  telefonul în română („46,4098013, 22,4830233”), sunt recunoscute în
+  „🔗 Deschide un link”, în căutarea WME (apare „📍 Mergi la
+  46.4098013, 22.4830233”) și în conversațiile UR / MP.
+
+## 2026-11-29 - v0.64.1 - Voce la benzi în toată zona vizibilă
+
+- Iconița difuzorului apare acum și fără nicio selecție, pentru toate
+  virajele din zona vizibilă care au la „Voce” altceva decât „Implicit
+  Waze” (de la zoom 16): pe segmentul de intrare, puțin înainte de
+  intersecție, în dreapta drumului. La selectarea segmentului trece lângă
+  săgeata verde. Folosește doar datele pe care WME le-a încărcat deja.
+
+## 2026-11-29 - v0.64.0 - Voce la benzi lângă săgețile de viraj
+
+- Când selectezi un segment sau un nod, lângă săgeata verde a unui viraj
+  apare iconița difuzorului dacă benzile lui au la „Voce” altceva decât
+  „Implicit Waze”: difuzor tăiat pentru „Fără voce”, difuzor pentru „Cu
+  voce”. Opțiune nouă, activă implicit.
+
+## 2026-11-27 - v0.63.2 - Fix: ștergerea unei închideri rămânea nesalvată
+
+- „🗑 Șterge” din fereastra unui drum închis lăsa ștergerea ca modificare
+  nesalvată („Acțiune”). Acum rulează „Șterge” din meniul închiderii, ca în
+  WME: WME cere confirmarea și o salvează imediat.
+
 ## 2026-11-27 - v0.63.1 - Logouri la hărțile externe
 
 - Iconițele de deasupra siglei Google arată acum logoul fiecărei hărți
