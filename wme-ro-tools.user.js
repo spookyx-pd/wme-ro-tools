@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.69.1
+// @version      0.76.0
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.69.1';
+  const SCRIPT_VERSION = '0.76.0';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,25 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.76', items: [
+      L('Linkuri Google Maps în conversațiile UR / MP: lângă link apare un buton 📍 care centrează harta pe punctul GPS din link (pinul locului, sau centrul vizualizării). Nu merge la linkurile scurte maps.app.goo.gl, care nu conțin coordonate.', 'Google Maps links in UR / MP conversations: a 📍 button next to the link centers the map on the GPS point from the link (the place pin, or the view center). Short maps.app.goo.gl links carry no coordinates, so they get none.'),
+    ] },
+    { v: '0.75', items: [
+      L('Previzualizare poze din linkuri: butonul 🖼 apare doar la linkurile către site-uri de poze (ibb.co / imgbb.com, imgur, postimg.cc etc.), nu și la Google Maps sau alte linkuri. Linkurile foarte lungi se afișează scurtat, cu adresa întreagă în tooltip, iar click deschide tot linkul (și când WME l-a tăiat în bucăți).', 'Image link preview: the 🖼 button appears only on links to picture sites (ibb.co / imgbb.com, imgur, postimg.cc etc.), not on Google Maps or other links. Very long links are shown shortened, with the full address in the tooltip, and a click opens the whole link (also when WME cut it into pieces).'),
+    ] },
+    { v: '0.74', items: [
+      L('Meniul „⚠️PH” (pericole permanente) e acum o bară proprie, mereu pe ecran: o muți trăgând de „⋮”, își ține minte poziția (dublu click pe „⋮” = poziția implicită) și, dacă micșorezi fereastra și ar ieși din hartă, se mută singură în zona vizibilă, apoi revine la loc când fereastra se mărește. Nu mai apare în bara rapidă a segmentului; se poate opri din setări.', 'The "⚠️PH" (permanent hazards) menu is now its own toolbar, always on screen: drag "⋮" to move it, it remembers its position (double-click "⋮" = default position) and, if you shrink the window and it would fall off the map, it moves into the visible area by itself, then returns when the window grows back. It is no longer in the segment quick bar; can be turned off in settings.'),
+    ] },
+    { v: '0.72', items: [
+      L('Închidere pe sensul de circulație: la 2+ segmente selectate apare butonul „🚧 Închidere pe sens”, care adaugă (nesalvat) câte o închidere pe sensul în care circulă fiecare segment - sensurile unice B → A nu mai rămân neînchise. Comandă și în Scurtături Tastatură.', 'Closure on the driving direction: with 2+ segments selected the "🚧 Closure by direction" button adds (unsaved) one closure on the direction each segment is driven - one-way B → A segments no longer stay open. Also a command in Keyboard Shortcuts.'),
+      L('Tăiere segment (X): lângă punctul de tăiere apar două pastile cu lungimea segmentelor care ar rezulta, spre A și spre B - nu mai tragi de nod după tăiere ca să nimerești lungimea.', 'Cut segment (X): two pills next to the cut point show the length of the segments that would result, towards A and towards B - no more dragging the node after the cut to hit the length.'),
+    ] },
+    { v: '0.71', items: [
+      L('Inversare automată a nodurilor: când treci un segment cu dublu sens pe sens unic B → A, apare întrebarea „Inversez nodurile?” (A → B, același sens de circulație). Bifa „Aplică automat în această sesiune de editare” face inversarea fără să mai întrebe, până reîncarci WME. Se poate opri din setări.', 'Automatic node reversal: when you turn a two-way segment into a one-way B → A, a question "Reverse the nodes?" appears (A → B, same driving direction). The "Apply automatically for this editing session" tick does it without asking until WME is reloaded. Can be turned off in settings.'),
+    ] },
+    { v: '0.70', items: [
+      L('Noduri inversate: lângă fiecare segment sens unic B → A vizibil apare o pastilă; cu mouse-ul deasupra, butonul „↔ Inversează nodurile” îl face A → B păstrând sensul de circulație, vitezele, virajele și numerele de imobil. Dacă nu se poate (închideri, Boxă de Intersecție, benzi...), pastila e gri și spune de ce. Scurtătură opțională în Scurtături Tastatură.', 'Reversed nodes: a pill next to every visible one-way B → A segment; hover it and "↔ Reverse nodes" makes it A → B keeping the driving direction, speed limits, turns and house numbers. If it cannot be done (closures, Junction Box, lanes...) the pill is grey and says why. Optional shortcut in Keyboard Shortcuts.'),
+    ] },
     { v: '0.69', items: [
       L('Scurtături Tastatură: grupul „WME RO Tools” are acum toate pericolele fără tastă în WME (cu „None” până le dai o tastă) - le poți aloca direct din dialog sau din meniul „⚠️PH”. Scriptul ține minte tastele, inclusiv pentru „Taie segmentul”.', 'Keyboard Shortcuts: the "WME RO Tools" group now lists every hazard without a key in WME ("None" until you give it one) - assign them right in the dialog or from the "⚠️PH" menu. The script remembers the keys, also for "Cut segment".'),
     ] },
@@ -349,6 +368,11 @@
     unpublishedWarnRescan: L('Pastile publicare - căutare', 'Publish pills - scan'),
     lock1Raf: L('Pastile nivel 1 - poziționare', 'Level 1 pills - positioning'),
     lock1Rescan: L('Pastile nivel 1 - căutare', 'Level 1 pills - scan'),
+    rvnRaf: L('Pastile noduri inversate - poziționare', 'Reversed nodes pills - positioning'),
+    rvnRescan: L('Pastile noduri inversate - căutare', 'Reversed nodes pills - scan'),
+    rcdPoll: L('Închidere pe sens - selecție', 'Closure by direction - selection'),
+    phBarPoll: L('Bara ⚠️PH - poziție', 'PH toolbar - position'),
+    rvaSnap: L('Inversare automată noduri - instantaneu', 'Automatic node reversal - snapshot'),
     segmentRafLoop: L('Segment selectat - insignă lungime', 'Selected segment - length badge'),
     multiSegmentRafLoop: L('Segmente selectate - lungimi', 'Selected segments - lengths'),
     rafLoop: L('Nod selectat - unghiuri / lungimi', 'Selected node - angles / lengths'),
@@ -1178,6 +1202,18 @@
     unpublishedSegmentsWarning: true,
     // v0.47.1: orange lock-1 pill next to every visible level 1 segment.
     lock1Badges: true,
+    // v0.70.0: pill + "reverse nodes" card on one-way B -> A segments.
+    reverseNodesBadges: true,
+    // v0.71.0: ask (or, per session, just do it) to reverse the nodes when a
+    // two-way segment is turned into a one-way B -> A.
+    reverseNodesAuto: true,
+    // v0.72.0: lengths of the two pieces in the "Cut segment" preview.
+    cutLengths: true,
+    // v0.72.0: "closure by direction" button when 2+ segments are selected.
+    closureByDirection: true,
+    // v0.74.0: the permanent hazard (⚠️PH) menu as its own floating toolbar,
+    // always on screen, draggable, position remembered.
+    phToolbar: true,
     // v0.58.0: map notes (map comments) - title on the map, like place
     // names, and an info window when the pointer rests on the note.
     mapNoteTitles: true,
@@ -1622,6 +1658,26 @@
           else stopLock1Badges();
           return;
         }
+        if (key === 'reverseNodesBadges') {
+          if (checkbox.checked) startRvnBadges();
+          else stopRvnBadges();
+          return;
+        }
+        if (key === 'closureByDirection') {
+          if (checkbox.checked) startRcd();
+          else stopRcd();
+          return;
+        }
+        if (key === 'phToolbar') {
+          if (checkbox.checked) startPhBar();
+          else stopPhBar();
+          return;
+        }
+        if (key === 'reverseNodesAuto') {
+          if (checkbox.checked) startRva();
+          else stopRva();
+          return;
+        }
         if (key === 'mapNoteTitles' || key === 'mapNoteHover') {
           mapNotesSync();
           return;
@@ -1814,8 +1870,8 @@
     addToggle(
       'urImagePreview',
       L('Previzualizare poze din linkuri (UR / MP)', 'Image link preview (UR / MP)'),
-      L('Buton 🖼 lângă linkurile din conversație; poza se deschide într-o fereastră în editor, cu zoom și mutare.', '🖼 button next to links in the conversation; the picture opens in a window inside the editor, with zoom and pan.'),
-      L('În conversația UR / MP, după fiecare link apare 🖼. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation, a 🖼 appears after every link. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. For the first link from a new site, Tampermonkey may ask for access permission.')
+      L('Buton 🖼 lângă linkurile către site-uri de poze din conversație; poza se deschide într-o fereastră în editor, cu zoom și mutare. Linkurile foarte lungi sunt scurtate.', '🖼 button next to links to picture sites in the conversation; the picture opens in a window inside the editor, with zoom and pan. Very long links are shortened.'),
+      L('În conversația UR / MP, după fiecare link către un site de poze (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) apare 🖼; la celelalte linkuri (Google Maps, știri etc.) nu apare. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă e în tooltip, iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți). La linkurile Google Maps cu coordonate apare 📍: click = harta se centrează pe punctul din link. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation, a 🖼 appears after every link to a picture site (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time); other links (Google Maps, news...) get none. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. Links longer than ~70 characters are shown shortened (the full address is in the tooltip and a click opens the whole link, also when WME cut it into pieces). Google Maps links with coordinates get a 📍: click = the map centers on the point from the link. For the first link from a new site, Tampermonkey may ask for access permission.')
     );
     addToggle(
       'urCoordLinks',
@@ -1966,6 +2022,36 @@
       L('Indicator segmente blocate la nivel 1', 'Level 1 locked segments indicator'),
       L('Pastilă portocalie mică (lacăt + 1) lângă fiecare segment vizibil blocat la nivelul 1.', 'Small orange pill (lock + 1) next to every visible segment locked at level 1.'),
       L('O pastilă portocalie discretă, cu un lacăt și cifra 1, apare lângă FIECARE segment vizibil pe hartă care are nivelul de blocare 1 (cel mai mic). Stă pe partea opusă a segmentului față de pastila de publicare, ca să nu se suprapună. Cel mult 150 de pastile simultan. Cu mouse-ul deasupra apare un meniu cu nivelurile de blocare: un click blochează segmentul la nivelul ales. Doar nivelurile până la al tău și doar dacă ai drept să editezi segmentul; modificarea e nesalvată, se anulează cu Ctrl+Z. Cât ții apăsat mouse-ul sau Shift / Ctrl, pastilele lasă click-urile să treacă spre hartă.', 'A discreet orange pill, with a lock and the number 1, appears next to EVERY segment visible on the map with lock level 1 (the lowest). It sits on the opposite side of the segment from the publish pill, so they do not overlap. At most 150 pills at once. Hovering it opens a menu with the lock levels: one click locks the segment at the chosen level. Only levels up to yours and only if you may edit the segment; the change is unsaved, Ctrl+Z undoes it. While the mouse button or Shift / Ctrl is held, the pills let clicks through to the map.')
+    );
+    addToggle(
+      'reverseNodesBadges',
+      L('Indicator noduri inversate (sens unic B → A)', 'Reversed nodes indicator (one-way B → A)'),
+      L('Pastilă lângă fiecare segment sens unic B → A vizibil; cu mouse-ul deasupra poți inversa nodurile (devine A → B, același sens de circulație).', 'A pill next to every visible one-way B → A segment; hover it to reverse the nodes (it becomes A → B, same driving direction).'),
+      L('Un segment sens unic cu traficul de la nodul B spre nodul A are nodurile „inversate”: de ex. la o închidere pe mai multe segmente, WME arată capetele A → B ale primului segment și segmentul B → A rămâne pe dinafară. O pastilă albastră cu două săgeți apare lângă fiecare astfel de segment vizibil (cel mult 120). Cu mouse-ul deasupra (după o scurtă pauză) apare un card cu butonul „↔ Inversează nodurile”: segmentul devine A → B, cu același sens de circulație, iar vitezele, virajele (permise / interzise, restricții), numărul de benzi și numerele de imobil rămân la fel; capetele rămân legate de aceleași noduri. Dacă nu se poate păstra ceva (închideri pe segment sau pe un segment conectat, Boxă de Intersecție sau sens giratoriu, ghidare pe benzi, pericole permanente sau camere pe segment, restricții pe segment, segmente conectate neîncărcate, lipsă de drepturi), pastila e gri, butonul e dezactivat, iar cardul spune de ce. Modificarea e nesalvată (Ctrl+Z o anulează, în câțiva pași); dacă ceva nu iese la verificare, totul se anulează singur. În Scurtături Tastatură apare și o comandă („Inversează nodurile segmentului selectat”), fără tastă implicită.', 'A one-way segment with traffic from node B to node A has "reversed" nodes: e.g. for a closure on several segments WME shows the A → B ends of the first segment and the B → A one is left out. A blue pill with two arrows appears next to every such visible segment (at most 120). Hover it (after a short rest) for a card with the "↔ Reverse nodes" button: the segment becomes A → B with the same driving direction, and speed limits, turns (allowed / disallowed, restrictions), lane counts and house numbers stay the same; the ends stay tied to the same nodes. If something cannot be kept (closures on the segment or a connected one, Junction Box or roundabout, lane guidance, permanent hazards or cameras on the segment, segment restrictions, connected segments not loaded, missing rights) the pill is grey, the button disabled, and the card says why. The change is unsaved (Ctrl+Z undoes it, in a few steps); if a check fails afterwards, everything is undone automatically. A command ("Reverse the nodes of the selected segment") is also listed in Keyboard Shortcuts, with no default key.')
+    );
+    addToggle(
+      'closureByDirection',
+      L('Închidere pe sensul de circulație (selecție multiplă)', 'Closure on the driving direction (multi-selection)'),
+      L('La 2+ segmente selectate apare un buton care adaugă câte o închidere pe sensul în care circulă fiecare segment (nu pe A → B la toate).', 'With 2+ segments selected a button appears that adds one closure on the direction each segment is driven (not A → B on all of them).'),
+      L('Când selectezi două sau mai multe segmente, WME aplică direcția aleasă în formular (implicit A → B) tuturor, deci un sens unic B → A primește închidere pe sensul pe care nu circulă nimeni. Butonul „🚧 Închidere pe sens” (jos, la mijlocul hărții) deschide o fereastră cu motiv, început, sfârșit și „Dezactivează detecția traficului”, apoi adaugă câte o închidere pe sensul de circulație al fiecărui segment: sens unic A → B = înainte, sens unic B → A = înapoi, două sensuri = ambele (două închideri). Închiderile se adaugă NESALVATE (le vezi în panou, salvezi tu; Ctrl+Z le anulează); dacă ceva nu merge, totul se anulează. Există și o comandă în Scurtături Tastatură („Închidere pe sensul de circulație”), fără tastă implicită, care merge și pe un singur segment selectat.', 'When you select two or more segments, WME applies the direction chosen in the form (A → B by default) to all of them, so a one-way B → A gets a closure on the direction nobody drives. The "🚧 Closure by direction" button (bottom, middle of the map) opens a window with reason, start, end and "Disable traffic detection", then adds one closure on the driving direction of each segment: one-way A → B = forward, one-way B → A = reverse, two-way = both (two closures). The closures are added UNSAVED (you see them in the panel and save yourself; Ctrl+Z undoes them); if anything fails, everything is undone. A command is also listed in Keyboard Shortcuts ("Closure on the driving direction"), with no default key, which also works on a single selected segment.')
+    );
+    addToggle(
+      'phToolbar',
+      L('Bară „⚠️PH” permanentă (pericole permanente)', 'Permanent "⚠️PH" toolbar (permanent hazards)'),
+      L('Meniul de pericole permanente într-o bară mică mereu pe ecran, pe care o muți unde vrei; poziția se ține minte.', 'The permanent hazards menu in a small toolbar always on screen, which you can move anywhere; its position is remembered.'),
+      L('Meniul „⚠️PH” (copia meniului WME „+” > Pericol) nu mai e în bara rapidă a segmentului: e o bară proprie, mereu vizibilă, care nu depinde de ce ai selectat. Se mută trăgând de „⋮” (dublu click pe „⋮” o readuce la poziția implicită, jos în stânga hărții) și își ține minte poziția între sesiuni. Dacă micșorezi fereastra browserului sau schimbi mărimea panoului lateral și bara ar ieși din partea vizibilă a hărții, se mută singură în zona vizibilă; când fereastra se mărește la loc, revine unde o pusesei. Pericolele se plasează la fel ca din „+” > Pericol: alegi tipul, apoi dai click pe drum; scurtăturile lor („⌨”) se pot seta tot din acest meniu.', 'The "⚠️PH" menu (a copy of WME\'s "+" > Hazard menu) is no longer in the segment quick bar: it is its own toolbar, always visible, independent of what is selected. Move it by dragging "⋮" (double-click "⋮" returns it to the default position, bottom-left of the map) and its position is remembered between sessions. If you shrink the browser window or resize the side panel and the toolbar would end up outside the visible part of the map, it moves into the visible area by itself; when the window grows back it returns where you put it. Hazards are placed as from "+" > Hazard: pick the type, then click the road; their shortcuts ("⌨") can still be set from this menu.')
+    );
+    addToggle(
+      'cutLengths',
+      L('Tăiere segment: lungimea celor două bucăți', 'Cut segment: length of the two pieces'),
+      L('În timpul tăierii (X), două pastile arată lungimea segmentelor care ar rezulta de o parte și de alta a punctului de tăiere.', 'While cutting (X), two pills show the length of the segments that would result on either side of the cut point.'),
+      L('Cu unealta „Taie segmentul” armată (tasta X sau butonul din bară), lângă punctul alb de pe segment apar două pastile cu lungimea celor două segmente care ar rezulta: una spre capătul A și una spre capătul B al segmentului tăiat (aceeași lungime calculată ca la pastilele de lungime ale segmentului). Tăierea în sine nu se schimbă.', 'With the "Cut segment" tool armed (X key or the bar button), two pills next to the white dot on the segment show the length of the two segments that would result: one towards end A and one towards end B of the segment being cut (the same length calculation as the segment length pills). The cut itself is unchanged.')
+    );
+    addToggle(
+      'reverseNodesAuto',
+      L('Inversare automată la sens unic B → A', 'Automatic reversal on one-way B → A'),
+      L('Când treci un segment cu dublu sens pe sens unic B → A, scriptul întreabă dacă inversează nodurile (devine A → B, același sens de circulație).', 'When you turn a two-way segment into a one-way B → A, the script asks whether to reverse the nodes (it becomes A → B, same driving direction).'),
+      L('Când schimbi un segment cu dublu sens în sens unic B → A, apare un card „Inversez nodurile?”. „Inversează” face segmentul A → B păstrând sensul de circulație, vitezele, virajele și numerele de imobil (aceleași reguli ca la pastila „Noduri inversate”). „Nu acum” lasă segmentul cum e. Bifa „Aplică automat în această sesiune de editare” face inversarea direct, fără întrebare, pentru toate schimbările următoare până reîncarci WME (nu se ține minte între sesiuni). Dacă nodurile nu se pot inversa (închideri pe segment sau pe vecini, Boxă de Intersecție, sens giratoriu, benzi...), segmentul rămâne cum l-ai făcut și un mesaj spune de ce. Modificarea e nesalvată (Ctrl+Z o anulează).', 'When you change a two-way segment into a one-way B → A, a card "Reverse the nodes?" appears. "Reverse" makes the segment A → B keeping the driving direction, speed limits, turns and house numbers (same rules as the "Reversed nodes" pill). "Not now" leaves the segment as it is. The "Apply automatically for this editing session" tick reverses directly, without asking, for all following changes until WME is reloaded (not remembered between sessions). If the nodes cannot be reversed (closures on the segment or neighbours, Junction Box, roundabout, lanes...) the segment stays as you made it and a message says why. The change is unsaved (Ctrl+Z undoes it).')
     );
     addToggle(
       'mapNoteTitles',
@@ -3827,6 +3913,7 @@
     }
     pcHide();
     lock1HideMenu();
+    rvnHideMenu();
     let segment;
     try {
       segment = sdk.DataModel.Segments.getById({ segmentId });
@@ -4282,6 +4369,7 @@
     if (on) {
       pcHide();
       lock1HideMenu();
+      rvnHideMenu();
     }
   }
 
@@ -4302,7 +4390,10 @@
         // Same for the lock-1 quick menu (v0.49.2) - otherwise the
         // passthrough kicks in between mousedown and mouseup and the click
         // on a level button never happens.
-        if (ev.target && ev.target.closest && ev.target.closest('.wme-nal-unpublished-warn-pill, .wme-ro-tools-lock1-menu, .wme-ro-tools-pill-card, .wme-ro-tools-dvg-card')) return;
+        // v0.72.2: the reversed-nodes menu (`RVN_MENU_CLASS`) and the auto
+        // card were missing here, so a real mousedown on "Reverse nodes"
+        // removed the menu before the click happened (nothing was done).
+        if (ev.target && ev.target.closest && ev.target.closest(`.wme-nal-unpublished-warn-pill, .wme-ro-tools-lock1-menu, .wme-ro-tools-pill-card, .wme-ro-tools-dvg-card, .${RVN_MENU_CLASS}, #wme-ro-tools-rva-card`)) return;
         unpublishedWarnModKeys = ev.shiftKey || ev.ctrlKey || ev.metaKey;
         unpublishedWarnMouseDown = true;
         unpublishedWarnApplyPassthrough();
@@ -4798,6 +4889,7 @@
       return;
     }
     lock1HideMenu();
+    rvnHideMenu();
     pcHide();
     const max = lock1MaxLevel();
     const levels = [];
@@ -4918,6 +5010,1306 @@
     lock1State.badges.forEach((el) => el.remove());
     lock1State.badges.clear();
     lock1HideMenu();
+  }
+
+  // ---------------------------------------------------------------------
+  // Reverse nodes (A <-> B) of one-way B -> A segments (v0.70.0).
+  // Paul: "un script cu care puteam inversa nodurile unui segment sens
+  // unic care avea sensul unic de la nodul B la nodul A [...] Rezultatul va
+  // trebui să fie un segment sens unic cu sensul unic dinspre nodul A
+  // înspre nodul B păstrând toate caracteristicile segmentului B-A: limite
+  // de viteză, poziția numerelor de imobil [...] Atunci când un segment nu
+  // i se pot inversa nodurile, rămâne disabled [...] cu info de ce nu se
+  // poate inversa". Why: the closure form (and everything else keyed on
+  // A/B) shows the ends A -> B of the first segment; a one-way B -> A
+  // segment in a street of A -> B ones needs the opposite direction.
+  //
+  // How (SDK only, no private WME classes; checked live in the sandbox):
+  //  - `Segments.updateSegment` with the REVERSED geometry + the opposite
+  //    direction (+ lanes info and speed limits swapped): WME cuts both
+  //    ends loose (new negative-id nodes, no neighbours, no turns);
+  //  - `Segments.connectSegments({ segmentIds, point })` (WME >= 2.382)
+  //    glues each end back to a neighbour at that end: the existing node is
+  //    kept (the neighbours' own turns stay), the new node disappears;
+  //  - reconnecting creates DEFAULT turns, so the turns into / out of the
+  //    segment are captured first and restored with `Turns.updateTurn`
+  //    (the turn id is `<from seg><f|r><to seg><f|r>`; only the letter of
+  //    this segment flips: the physical turn is the same);
+  //  - everything is checked afterwards (neighbours of both nodes, turns,
+  //    house numbers); on any mismatch or error the whole thing is undone
+  //    (`actionManager._undoStack` depth) and nothing is left half done.
+  // It refuses (and the card says why) when it could not keep a property:
+  // closures on the segment or a neighbour, Junction Box / roundabout,
+  // lane guidance, permanent hazards on the segment (the SDK cannot update
+  // their direction), segment restrictions, speed cameras, rank / node
+  // permissions, neighbours not loaded.
+  // ---------------------------------------------------------------------
+  const RVN_PILL_CLASS = 'wme-ro-tools-rvn-pill';
+  const RVN_MENU_CLASS = 'wme-ro-tools-rvn-menu';
+  const RVN_RESCAN_MS = 1000;
+  const RVN_MAX_BADGES = 120;
+  const RVN_ANALYSIS_TTL_MS = 4000;
+  const RVN_MAX_ANALYSES_PER_TICK = 25;
+  // Pedestrian road types get no pill (v0.72.3): Walking Trail 5, Pedestrian
+  // Boardwalk 10, Stairway 16 (ids confirmed with `Segments.getRoadTypes()`).
+  const RVN_NO_PILL_ROAD_TYPES = new Set([5, 10, 16]);
+  const RVN_ICON_SVG =
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg>';
+  const rvnState = { active: false, badges: new Map(), cache: new Map(), rafId: null, intervalId: null, styled: false, menu: null, menuSeg: null, hideT: null, busy: false, hz: null, dirty: false, lastSig: '' };
+
+  function rvnStyle() {
+    if (rvnState.styled) return;
+    rvnState.styled = true;
+    const st = document.createElement('style');
+    st.textContent = `.${UNPUBLISHED_WARN_PASSTHROUGH_CLASS} .${RVN_PILL_CLASS} { pointer-events: none !important; }`;
+    document.head.appendChild(st);
+  }
+
+  function rvnSeg(id) {
+    try {
+      return sdk.DataModel.Segments.getById({ segmentId: id });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function rvnNode(id) {
+    try {
+      return sdk.DataModel.Nodes.getById({ nodeId: id });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Segment ids that carry a permanent hazard (SDK: read-only, so a
+  // hazard's direction cannot be flipped with the segment).
+  function rvnHazardSegs() {
+    if (!rvnState.hz) {
+      const set = new Set();
+      try {
+        sdk.DataModel.PermanentHazards.getAll().forEach((h) => {
+          if (h.segmentId != null) set.add(h.segmentId);
+        });
+      } catch (e) {
+        // ignore - treated as "none"
+      }
+      rvnState.hz = set;
+    }
+    return rvnState.hz;
+  }
+
+  function rvnIdList(ids) {
+    return ids.slice(0, 3).join(', ') + (ids.length > 3 ? '…' : '');
+  }
+
+  // Why a segment cannot be reversed. `deep` also looks at the turns
+  // (lane guidance) - used by the card and by the action itself.
+  // Returns { seg, reasons: [text], ends: { from: { nodeId, neighbours }, to: {...} } }.
+  function rvnAnalyze(id, deep) {
+    const S = sdk.DataModel.Segments;
+    const reasons = [];
+    const R = (ro, en) => reasons.push(L(ro, en));
+    const seg = rvnSeg(id);
+    if (!seg) return { seg: null, reasons: [L('Segmentul nu e încărcat.', 'The segment is not loaded.')], ends: null };
+    if (seg.fromNodeId === seg.toNodeId) R('Segmentul începe și se termină în același nod.', 'The segment starts and ends at the same node.');
+    if (seg.hasClosures) R('Segmentul are închideri.', 'The segment has closures.');
+    if (seg.junctionId != null) R('Face parte dintr-un sens giratoriu.', 'It is part of a roundabout.');
+    try {
+      if (S.connectsToBigJunction({ segmentId: id }) || S.isContainedInBigJunction({ segmentId: id })) R('Face parte dintr-o Boxă de Intersecție.', 'It is part of a Junction Box.');
+    } catch (e) {
+      // ignore
+    }
+    const missing = ['EDIT_GEOMETRY', 'EDIT_PROPERTIES', 'EDIT_DIRECTIONS', 'EDIT_CONNECTIONS'].filter((p) => {
+      try {
+        return S.hasPermissions({ segmentId: id, permission: p }) === false;
+      } catch (e) {
+        return false;
+      }
+    });
+    if (missing.length) R('Nu ai dreptul să editezi segmentul (blocat peste rangul tău).', 'You may not edit the segment (locked above your rank).');
+    // Live-confirmed (sandbox, SDK 2.382): on a NEW (unsaved, negative id)
+    // segment, `moveHouseNumberFractionPoint` re-homes the house number to
+    // the segment it was split from, so the numbers cannot be kept in place.
+    // (`hasHouseNumbers` stays false for a number added after the split, so
+    // the loaded numbers are looked at too.)
+    if (id < 0 && (seg.hasHouseNumbers || rvnHouseNumbers(id).length)) {
+      R('Segment nou (nesalvat) cu numere de imobil: salvează întâi, apoi inversează nodurile.', 'New (unsaved) segment with house numbers: save first, then reverse the nodes.');
+    }
+    if (seg.hasRestrictions) R('Segmentul are restricții (nu le pot păstra la inversare).', 'The segment has restrictions (they cannot be kept).');
+    if (seg.fromNodeLanesCount > 0 || seg.toNodeLanesCount > 0 || seg.flagAttributes.fwdLanesEnabled || seg.flagAttributes.revLanesEnabled) {
+      R('Are ghidare pe benzi (nu o pot păstra la inversare).', 'It has lane guidance (it cannot be kept).');
+    }
+    if (seg.flagAttributes.fwdSpeedCamera || seg.flagAttributes.revSpeedCamera) R('Are cameră de viteză.', 'It has a speed camera.');
+    if (rvnHazardSegs().has(id)) R('Are un pericol permanent (semafor, cameră...): direcția lui nu poate fi mutată de script.', 'It has a permanent hazard (traffic light, camera...): the script cannot move its direction.');
+    if (seg.fwdSpeedLimit !== seg.revSpeedLimit && seg.isFwdSpeedLimitVerified !== seg.isRevSpeedLimitVerified) {
+      R('Vitezele celor două sensuri au stări de verificare diferite (nu le pot păstra).', 'The two speed limits have different verified states (they cannot be kept).');
+    }
+    const ends = {};
+    const notLoaded = [];
+    const closed = [];
+    const locked = [];
+    [
+      ['from', seg.fromNodeId],
+      ['to', seg.toNodeId],
+    ].forEach(([key, nodeId]) => {
+      const nd = rvnNode(nodeId);
+      ends[key] = { nodeId, neighbours: [] };
+      if (!nd) {
+        notLoaded.push(`nod ${nodeId}`);
+        return;
+      }
+      try {
+        if (!sdk.DataModel.Nodes.canEdit({ nodeId })) R('Nu ai dreptul să editezi un nod de la capătul segmentului.', 'You may not edit a node at an end of the segment.');
+      } catch (e) {
+        // ignore
+      }
+      nd.connectedSegmentIds
+        .filter((x) => x !== id)
+        .forEach((nbId) => {
+          ends[key].neighbours.push(nbId);
+          const nb = rvnSeg(nbId);
+          if (!nb) {
+            notLoaded.push(nbId);
+            return;
+          }
+          if (nb.hasClosures) closed.push(nbId);
+          try {
+            if (S.hasPermissions({ segmentId: nbId, permission: 'EDIT_CONNECTIONS' }) === false) locked.push(nbId);
+          } catch (e) {
+            // ignore
+          }
+        });
+    });
+    if (notLoaded.length) R(`Segmente conectate neîncărcate (${rvnIdList(notLoaded)}) - mută harta ca să se încarce.`, `Connected segments not loaded (${rvnIdList(notLoaded)}) - pan the map to load them.`);
+    if (closed.length) R(`Segmentul conectat ${rvnIdList(closed)} are închideri${closed.length > 1 ? ' (alte segmente conectate au și ele)' : ''}.`, `The connected segment ${rvnIdList(closed)} has closures${closed.length > 1 ? ' (other connected segments too)' : ''}.`);
+    if (locked.length) R(`Segmentul conectat ${rvnIdList(locked)} e blocat peste rangul tău.`, `The connected segment ${rvnIdList(locked)} is locked above your rank.`);
+    if (deep && !reasons.length) {
+      try {
+        const T = sdk.DataModel.Turns;
+        const any = [...T.getTurnsFromSegment({ segmentId: id }), ...T.getTurnsToSegment({ segmentId: id })].some((t) => t.lanes);
+        if (any) R('Virajele au ghidare pe benzi (nu o pot păstra la inversare).', 'The turns have lane guidance (it cannot be kept).');
+      } catch (e) {
+        R('Nu pot citi virajele segmentului.', 'Cannot read the segment turns.');
+      }
+    }
+    return { seg, reasons, ends };
+  }
+
+  function rvnCachedOk(id, budget) {
+    const c = rvnState.cache.get(id);
+    const now = Date.now();
+    if (c && now - c.at < RVN_ANALYSIS_TTL_MS) return c.ok;
+    if (budget.left <= 0) return c ? c.ok : true;
+    budget.left--;
+    const r = rvnAnalyze(id, false);
+    rvnState.cache.set(id, { at: now, ok: r.reasons.length === 0 });
+    return r.reasons.length === 0;
+  }
+
+  // --- the reversal -------------------------------------------------------
+
+  function rvnUndoDepth() {
+    const am = window.W && window.W.model && window.W.model.actionManager;
+    const st = am && am._undoStack;
+    return st && typeof st.length === 'number' ? st.length : null;
+  }
+
+  function rvnRollback(depth) {
+    let n = 0;
+    while (rvnUndoDepth() > depth && n < 60) {
+      sdk.Editing.undo();
+      n++;
+    }
+    return rvnUndoDepth() === depth;
+  }
+
+  const rvnFlip = (c) => (c === 'f' ? 'r' : 'f');
+  const rvnDir = (fwd) => (fwd ? 'f' : 'r');
+  // Turn id after the segment `sid` swapped its A / B: only its own letter flips.
+  function rvnNewTurnId(t, sid) {
+    const a = rvnDir(t.fromSegmentFwd);
+    const b = rvnDir(t.toSegmentFwd);
+    return `${t.fromSegmentId}${t.fromSegmentId === sid ? rvnFlip(a) : a}${t.toSegmentId}${t.toSegmentId === sid ? rvnFlip(b) : b}`;
+  }
+
+  function rvnTurnsOf(sid) {
+    const T = sdk.DataModel.Turns;
+    const m = new Map();
+    [...T.getTurnsFromSegment({ segmentId: sid }), ...T.getTurnsToSegment({ segmentId: sid })].forEach((t) => m.set(t.id, t));
+    return [...m.values()];
+  }
+
+  const rvnTurnState = (t) => JSON.stringify({ a: !!t.isAllowed, r: t.restrictions || [], g: t.turnGuidance || null });
+
+  function rvnDirOk(segId, fwd) {
+    const s = rvnSeg(segId);
+    return !!s && (s.isTwoWay || (fwd ? s.isAtoB : s.isBtoA));
+  }
+
+  function rvnHouseNumbers(id) {
+    try {
+      return window.W.model.segmentHouseNumbers
+        .getObjectArray()
+        .filter((h) => h.attributes.segID === id)
+        .map((h) => ({ id: h.attributes.id, num: h.attributes.number, fp: JSON.stringify(h.attributes.fractionPoint), gj: JSON.stringify(h.attributes.geoJSONGeometry), fpRaw: h.attributes.fractionPoint }));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  const rvnSameIds = (a, b) => a.length === b.length && [...a].sort().join(',') === [...b].sort().join(',');
+
+  // WME Bug fix (v0.72.4): when a segment's geometry is reversed (same
+  // points, opposite order), WME's segment layer (`updateWazeFeatures`)
+  // sees "same geometry" and keeps the old OpenLayers geometry, so the A / B
+  // markers stay on the old ends (the side panel, built from the data
+  // model, already says A -> B) until the map is reloaded. Live-confirmed:
+  // data first point = bottom end, OL first vertex = top end. Here the OL
+  // geometry is reversed when its first vertex is clearly closer to the data
+  // model's LAST point, then the feature is redrawn and, if it is selected,
+  // the selection is set again so the A / B markers follow.
+  function rvnSyncOlGeometry(id) {
+    try {
+      const OL = window.OpenLayers;
+      const W = window.W;
+      const layer = W && W.map && W.map.segmentLayer;
+      const seg = rvnSeg(id);
+      if (!OL || !layer || !Array.isArray(layer.features) || !seg || !seg.geometry) return false;
+      const f = layer.features.find((x) => x.attributes && x.attributes.wazeFeature && x.attributes.wazeFeature.id === id);
+      if (!f || !f.geometry || typeof f.geometry.getVertices !== 'function') return false;
+      const c = seg.geometry.coordinates;
+      const v = f.geometry.getVertices();
+      if (c.length < 2 || v.length !== c.length) return false;
+      const fm = OL.Layer.SphericalMercator.forwardMercator;
+      const p0 = fm(c[0][0], c[0][1]);
+      const pn = fm(c[c.length - 1][0], c[c.length - 1][1]);
+      const dStart = Math.hypot(v[0].x - p0.lon, v[0].y - p0.lat);
+      const dEnd = Math.hypot(v[0].x - pn.lon, v[0].y - pn.lat);
+      if (!(dEnd + 0.5 < dStart)) return false; // already in step (or too short to tell)
+      const oldId = f.geometry.id;
+      const g = new OL.Geometry.LineString(v.slice().reverse().map((p) => new OL.Geometry.Point(p.x, p.y)));
+      g.id = oldId;
+      f.geometry = g;
+      layer.drawFeature(f);
+      try {
+        const sel = sdk.Editing.getSelection();
+        if (sel && sel.objectType === 'segment' && Array.isArray(sel.ids) && sel.ids.includes(id)) sdk.Editing.setSelection({ selection: { objectType: 'segment', ids: sel.ids.slice() } });
+      } catch (e) {
+        // markers refresh on the next selection
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // WME may update its layer a moment after the model: try a few times
+  // (the check above makes a repeat harmless).
+  function rvnScheduleOlSync(id) {
+    [150, 600, 1500, 3500].forEach((ms) => setTimeout(() => rvnSyncOlGeometry(id), ms));
+  }
+
+  // Selected segments (Undo/Redo and saves can leave the same mismatch).
+  function rvnSyncOlSelected() {
+    let sel = null;
+    try {
+      sel = sdk.Editing.getSelection();
+    } catch (e) {
+      return;
+    }
+    if (!sel || sel.objectType !== 'segment' || !Array.isArray(sel.ids) || sel.ids.length > 5) return;
+    sel.ids.forEach((id) => rvnSyncOlGeometry(id));
+  }
+
+  // Returns { ok: true, steps } or { ok: false, error }.
+  async function rvnReverse(id) {
+    const S = sdk.DataModel.Segments;
+    const T = sdk.DataModel.Turns;
+    const N = sdk.DataModel.Nodes;
+    if (rvnState.busy) return { ok: false, error: L('Altă inversare e în curs.', 'Another reversal is running.') };
+    rvnState.busy = true;
+    rvnState.hz = null;
+    let depth = null;
+    try {
+      if (!sdk.Editing.isEditingAllowed()) return { ok: false, error: L('Editarea nu e permisă acum.', 'Editing is not allowed right now.') };
+      depth = rvnUndoDepth();
+      if (depth == null) return { ok: false, error: L('Nu pot garanta anularea (istoricul WME nu e accesibil) - nu modific nimic.', 'Cannot guarantee the undo (WME history unavailable) - nothing changed.') };
+      let a = rvnAnalyze(id, true);
+      if (a.reasons.length) return { ok: false, error: a.reasons.join(' ') };
+      const seg0 = a.seg;
+      if (!(seg0.isBtoA && !seg0.isTwoWay)) return { ok: false, error: L('Segmentul nu mai e sens unic B → A.', 'The segment is no longer one-way B → A.') };
+      if (seg0.hasHouseNumbers) {
+        try {
+          await sdk.DataModel.HouseNumbers.fetchHouseNumbers({ segmentIds: [id] });
+        } catch (e) {
+          return { ok: false, error: L('Nu am putut încărca numerele de imobil ale segmentului.', 'Could not load the segment house numbers.') };
+        }
+        a = rvnAnalyze(id, true); // the world may have changed while waiting
+        if (a.reasons.length) return { ok: false, error: a.reasons.join(' ') };
+      }
+      const seg = a.seg;
+      const oldFrom = a.ends.from;
+      const oldTo = a.ends.to;
+      const coords = seg.geometry.coordinates.map((c) => c.slice());
+      const reversed = coords.slice().reverse();
+      // Snapshots (plain values, taken before anything changes).
+      const turnsBefore = rvnTurnsOf(id).map((t) => ({
+        nid: rvnNewTurnId(t, id),
+        id: t.id,
+        allowed: !!t.isAllowed,
+        restrictions: JSON.parse(JSON.stringify(t.restrictions || [])),
+        guidance: t.turnGuidance ? JSON.parse(JSON.stringify(t.turnGuidance)) : null,
+        state: rvnTurnState(t),
+        relevant: rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd),
+      }));
+      const hnBefore = rvnHouseNumbers(id);
+      const throughNode = (nodeId) => {
+        try {
+          return T.getTurnsThroughNode({ nodeId })
+            .filter((t) => t.fromSegmentId !== id && t.toSegmentId !== id)
+            .map((t) => `${t.id}${rvnTurnState(t)}`)
+            .sort()
+            .join('|');
+        } catch (e) {
+          return '?';
+        }
+      };
+      // New A takes old B's place and the other way round.
+      const thrBefore = { a: throughNode(oldTo.nodeId), b: throughNode(oldFrom.nodeId) };
+      const fwdTurnsVerified = !!seg.areFwdTurnsVerified;
+      const revTurnsVerified = !!seg.areRevTurnsVerified;
+      const lanesChanged = seg.fromLanesInfo != null || seg.toLanesInfo != null;
+      const update = { segmentId: id, geometry: { type: 'LineString', coordinates: reversed }, direction: 'A_TO_B' };
+      if (lanesChanged) {
+        update.fromLanesInfo = seg.toLanesInfo;
+        update.toLanesInfo = seg.fromLanesInfo;
+      }
+      if (seg.fwdSpeedLimit !== seg.revSpeedLimit) {
+        update.fwdSpeedLimit = seg.revSpeedLimit;
+        update.revSpeedLimit = seg.fwdSpeedLimit;
+      }
+
+      const fail = (msg) => {
+        const undone = rvnRollback(depth);
+        return { ok: false, error: `${msg} ${undone ? L('Nimic nu a fost schimbat.', 'Nothing was changed.') : L('Atenție: anularea nu s-a putut face complet - folosește Ctrl+Z.', 'Warning: the undo could not complete - use Ctrl+Z.')}` };
+      };
+
+      try {
+        S.updateSegment(update);
+        // New A = old B's place, new B = old A's place.
+        const joins = [
+          { point: coords[coords.length - 1], neighbours: oldTo.neighbours },
+          { point: coords[0], neighbours: oldFrom.neighbours },
+        ];
+        joins.forEach((j) => {
+          if (j.neighbours.length) S.connectSegments({ segmentIds: [id, j.neighbours[0]], point: { type: 'Point', coordinates: j.point } });
+        });
+        const seg2 = rvnSeg(id);
+        if (!seg2 || !seg2.isAtoB || seg2.isTwoWay) return fail(L('Direcția segmentului nu s-a schimbat ca să fie A → B.', 'The segment direction did not become A → B.'));
+        // Neighbour sets of both ends.
+        const checkEnd = (nodeId, expected, label) => {
+          const nd = rvnNode(nodeId);
+          if (!nd) return L(`Nodul de la ${label} lipsește după inversare.`, `The node at ${label} is missing after the reversal.`);
+          if (!rvnSameIds(nd.connectedSegmentIds, [id, ...expected])) return L(`Nodul de la ${label} nu are aceleași segmente conectate.`, `The node at ${label} does not have the same connected segments.`);
+          return '';
+        };
+        const e1 = checkEnd(seg2.fromNodeId, oldTo.neighbours, 'A');
+        if (e1) return fail(e1);
+        const e2 = checkEnd(seg2.toNodeId, oldFrom.neighbours, 'B');
+        if (e2) return fail(e2);
+        // Nodes may get new ids (unsaved ones), so what counts is that the
+        // turns between the OTHER segments at each node did not change.
+        if (throughNode(seg2.fromNodeId) !== thrBefore.a) return fail(L('Virajele dintre segmentele vecine de la capătul A s-au schimbat.', 'The turns between the neighbouring segments at end A changed.'));
+        if (throughNode(seg2.toNodeId) !== thrBefore.b) return fail(L('Virajele dintre segmentele vecine de la capătul B s-au schimbat.', 'The turns between the neighbouring segments at end B changed.'));
+        // Turns: connecting created default ones; put every drivable turn back.
+        for (const tb of turnsBefore) {
+          if (!tb.relevant) continue;
+          const cur = T.getById({ turnId: tb.nid });
+          if (!cur) return fail(L(`Virajul ${tb.id} nu mai există după inversare.`, `Turn ${tb.id} no longer exists after the reversal.`));
+          if (rvnTurnState(cur) !== tb.state) T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, turnGuidance: tb.guidance });
+        }
+        for (const tb of turnsBefore) {
+          if (!tb.relevant) continue;
+          const cur = T.getById({ turnId: tb.nid });
+          if (!cur || rvnTurnState(cur) !== tb.state) return fail(L(`Virajul ${tb.id} nu a putut fi refăcut identic.`, `Turn ${tb.id} could not be restored identically.`));
+        }
+        // "Turns verified" flags follow the direction: old rev -> new fwd.
+        const s3 = rvnSeg(id);
+        try {
+          if (revTurnsVerified && !s3.areFwdTurnsVerified) S.verifyTurns({ segmentId: id, isForward: true });
+          if (fwdTurnsVerified && !s3.areRevTurnsVerified) S.verifyTurns({ segmentId: id, isForward: false });
+        } catch (e) {
+          // best effort - the flag only says "someone checked the turns"
+        }
+        // House numbers must not have moved.
+        const hnAfter = rvnHouseNumbers(id);
+        let hnOk = hnAfter.length === hnBefore.length && hnBefore.every((h) => hnAfter.some((x) => x.id === h.id && x.fp === h.fp && x.gj === h.gj));
+        if (!hnOk) {
+          hnBefore.forEach((h) => {
+            try {
+              sdk.DataModel.HouseNumbers.moveHouseNumberFractionPoint({ houseNumberId: String(h.id), fractionPoint: h.fpRaw });
+            } catch (e) {
+              // checked below
+            }
+          });
+          const again = rvnHouseNumbers(id);
+          hnOk = again.length === hnBefore.length && hnBefore.every((h) => again.some((x) => x.id === h.id && x.fp === h.fp && x.gj === h.gj));
+        }
+        if (!hnOk) return fail(L('Numerele de imobil s-ar fi mutat.', 'The house numbers would have moved.'));
+        // Last look at the geometry.
+        const g2 = seg2.geometry.coordinates;
+        if (g2.length !== coords.length || g2[0][0] !== reversed[0][0] || g2[0][1] !== reversed[0][1]) return fail(L('Geometria nu are forma așteptată.', 'The geometry does not have the expected shape.'));
+        rvnScheduleOlSync(id);
+        return { ok: true, steps: rvnUndoDepth() - depth };
+      } catch (e) {
+        console.warn(`${SCRIPT_NAME}: inversarea nodurilor segmentului ${id} a eșuat`, e);
+        return fail(L(`Eroare: ${e && e.message ? e.message : e}.`, `Error: ${e && e.message ? e.message : e}.`));
+      }
+    } finally {
+      rvnState.busy = false;
+    }
+  }
+
+  async function rvnApply(id) {
+    rvnHideMenu();
+    const res = await rvnReverse(id);
+    rvnState.cache.delete(id);
+    rvnRescan();
+    if (res.ok) {
+      phShowToast(
+        L(
+          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație. Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
+          `Segment ${id}: nodes reversed - it is now A → B, same driving direction. Not saved - Ctrl+Z undoes it (${res.steps} steps).`
+        ),
+        false
+      );
+    } else {
+      phShowToast(L(`Nu am inversat nodurile segmentului ${id}: ${res.error}`, `Could not reverse the nodes of segment ${id}: ${res.error}`), true);
+    }
+    return res;
+  }
+
+  // Gate for the bulk reversal (SDK rank is 0-based). Unknown rank = off.
+  function rvnBulkAllowed() {
+    try {
+      return sdk.State.getUserInfo().rank + 1 >= 6;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Segments that currently carry a pill (= one-way B -> A, in view) split
+  // into those the reversal accepts (dry run: same checks as the real run)
+  // and those it refuses.
+  function rvnVisiblePlan() {
+    const ok = [];
+    const skipped = [];
+    rvnState.badges.forEach((el, id) => {
+      const a = rvnAnalyze(id, true);
+      (a.reasons.length === 0 ? ok : skipped).push(id);
+    });
+    return { ok, skipped };
+  }
+
+  // v0.73.0: reverse the nodes of every pill segment in view, one after the
+  // other (each `rvnReverse` re-checks the segment and rolls itself back on
+  // failure; the result stays unsaved, Ctrl+Z walks it back step by step).
+  async function rvnApplyAll() {
+    rvnHideMenu();
+    if (!rvnBulkAllowed()) return;
+    if (rvnState.busy) {
+      phShowToast(L('Altă inversare e în curs.', 'Another reversal is running.'), true);
+      return;
+    }
+    const plan = rvnVisiblePlan();
+    if (!plan.ok.length) {
+      phShowToast(L('Nu e niciun segment de pe hartă la care să se poată inversa nodurile.', 'No segment in view can have its nodes reversed.'), true);
+      return;
+    }
+    let done = 0;
+    let steps = 0;
+    const failed = [];
+    for (const id of plan.ok) {
+      const res = await rvnReverse(id);
+      rvnState.cache.delete(id);
+      if (res.ok) {
+        done++;
+        steps += res.steps;
+      } else {
+        failed.push(id);
+      }
+      // let WME process the model change before the next segment
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    rvnRescan();
+    const skippedN = plan.skipped.length + failed.length;
+    phShowToast(
+      L(
+        `Noduri inversate la ${done} segmente din ${plan.ok.length + plan.skipped.length} (${steps} pași)${skippedN ? `; ${skippedN} nu s-au putut inversa: ${rvnIdList([...plan.skipped, ...failed])}` : ''}. Nesalvat - Ctrl+Z anulează pas cu pas.`,
+        `Nodes reversed on ${done} of ${plan.ok.length + plan.skipped.length} segments (${steps} steps)${skippedN ? `; ${skippedN} could not be reversed: ${rvnIdList([...plan.skipped, ...failed])}` : ''}. Not saved - Ctrl+Z undoes it step by step.`
+      ),
+      failed.length > 0 && done === 0
+    );
+  }
+
+  // Shortcut / command: the selected segment.
+  function rvnReverseSelected() {
+    let sel = null;
+    try {
+      sel = sdk.Editing.getSelection();
+    } catch (e) {
+      sel = null;
+    }
+    if (!sel || sel.objectType !== 'segment' || !sel.ids || sel.ids.length !== 1) {
+      phShowToast(L('Selectează un singur segment sens unic B → A ca să-i inversezi nodurile.', 'Select a single one-way B → A segment to reverse its nodes.'), true);
+      return;
+    }
+    const seg = rvnSeg(sel.ids[0]);
+    if (!seg || !(seg.isBtoA && !seg.isTwoWay)) {
+      phShowToast(L('Segmentul selectat nu e sens unic B → A.', 'The selected segment is not one-way B → A.'), true);
+      return;
+    }
+    rvnApply(seg.id);
+  }
+
+  function registerReverseNodesShortcut() {
+    const id = `${SCRIPT_ID}-reverse-nodes`;
+    if (scState.ids.has(id)) return;
+    scCreate(id, scSavedKeys(id, ''), L('Inversează nodurile segmentului selectat (sens unic B → A)', 'Reverse the nodes of the selected segment (one-way B → A)'), rvnReverseSelected);
+  }
+
+  // --- the pill + hover card ----------------------------------------------
+
+  function rvnCreatePill(segmentId) {
+    const el = document.createElement('div');
+    el.className = RVN_PILL_CLASS;
+    el.style.cssText = `position:fixed; left:0; top:0; transform:translate(-50%,-50%); height:22px; width:26px; padding:0; border-radius:11px; border-width:2px; border-style:solid; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:default; z-index:${OWN_UI_Z_INDEX}; box-shadow:0 1px 4px rgba(0,0,0,0.35); pointer-events:auto;`;
+    applyBadgeTheme(el);
+    const icon = document.createElement('span');
+    icon.style.cssText = `display:inline-flex; align-items:center; color:${IC_ACCENT};`;
+    icon.innerHTML = RVN_ICON_SVG;
+    el.appendChild(icon);
+    el.dataset.seg = String(segmentId);
+    let dwellT = null;
+    el.addEventListener('mouseenter', (ev) => {
+      if (ev.shiftKey || ev.ctrlKey || ev.metaKey || ev.buttons) return;
+      if (rvnState.menu && rvnState.menuSeg === segmentId) clearTimeout(rvnState.hideT);
+      clearTimeout(dwellT);
+      dwellT = setTimeout(() => {
+        dwellT = null;
+        if (!el.isConnected || !el.matches(':hover') || pillHoverBlocked()) return;
+        rvnShowMenu(el, segmentId);
+      }, PILL_HOVER_DELAY_MS);
+    });
+    el.addEventListener('mouseleave', () => {
+      clearTimeout(dwellT);
+      dwellT = null;
+      rvnScheduleHideMenu();
+    });
+    getMapOverlayContainer().appendChild(el);
+    return el;
+  }
+
+  // Same side as the level 1 pill (opposite to the publish pill), moved
+  // along the segment so the two never overlap.
+  function rvnPosition(coords) {
+    const base = computeSegmentBadgePosition(coords);
+    if (!base || base.rawX == null) return null;
+    const len = Math.hypot(base.dx, base.dy) || 1;
+    const ux = base.dx / len;
+    const uy = base.dy / len;
+    const off = SEGMENT_LENGTH_BADGE_SIDE_OFFSET_PX;
+    const along = 30;
+    const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+    return clampToViewport({ x: base.rawX + uy * off + ux * along, y: base.rawY - ux * off + uy * along }, vw, vh, VIEWPORT_CLAMP_MARGIN_PX, vx0, vy0);
+  }
+
+  function rvnRescan() {
+    if (!rvnState.active) return;
+    rvnState.dirty = true;
+    rvnState.hz = null;
+    const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+    let segments;
+    try {
+      segments = segAllShared();
+    } catch (e) {
+      segments = [];
+    }
+    const wanted = new Set();
+    const budget = { left: RVN_MAX_ANALYSES_PER_TICK };
+    for (const seg of segments) {
+      if (wanted.size >= RVN_MAX_BADGES) break;
+      if (!seg.isBtoA || seg.isTwoWay || RVN_NO_PILL_ROAD_TYPES.has(seg.roadType)) continue;
+      const c = seg.geometry && seg.geometry.coordinates;
+      if (!c || c.length < 2 || !isSegmentPathInViewport(c, vw, vh, vx0, vy0)) continue;
+      wanted.add(seg.id);
+      let el = rvnState.badges.get(seg.id);
+      if (!el) {
+        el = rvnCreatePill(seg.id);
+        rvnState.badges.set(seg.id, el);
+      }
+      const ok = rvnCachedOk(seg.id, budget);
+      el.style.opacity = ok ? '1' : '0.55';
+      el.firstChild.style.color = ok ? IC_ACCENT : '#8a8f98';
+    }
+    rvnState.badges.forEach((el, id) => {
+      if (!wanted.has(id)) {
+        el.remove();
+        rvnState.badges.delete(id);
+        rvnState.cache.delete(id);
+      }
+    });
+    if (rvnState.menu && !rvnState.badges.has(rvnState.menuSeg)) rvnHideMenu();
+    rvnSyncOlSelected();
+  }
+
+  function rvnHideMenu() {
+    clearTimeout(rvnState.hideT);
+    rvnState.hideT = null;
+    if (rvnState.menu) rvnState.menu.remove();
+    rvnState.menu = null;
+    rvnState.menuSeg = null;
+  }
+
+  function rvnScheduleHideMenu() {
+    clearTimeout(rvnState.hideT);
+    rvnState.hideT = setTimeout(rvnHideMenu, 300);
+  }
+
+  function rvnShowMenu(pill, segmentId) {
+    if (rvnState.menu && rvnState.menuSeg === segmentId) {
+      clearTimeout(rvnState.hideT);
+      return;
+    }
+    rvnHideMenu();
+    lock1HideMenu();
+    pcHide();
+    const a = rvnAnalyze(segmentId, true);
+    const ok = a.reasons.length === 0;
+    const card = icCard({
+      className: RVN_MENU_CLASS,
+      width: 300,
+      compact: true,
+      inlineChips: true,
+      interactive: true,
+      accent: ok ? IC_ACCENT : '#8a8f98',
+      title: L('Noduri inversate', 'Reversed nodes'),
+      chips: [{ text: 'B → A', color: ok ? IC_ACCENT : '#8a8f98' }],
+    });
+    const menu = card.box;
+    menu.addEventListener('mouseenter', () => clearTimeout(rvnState.hideT));
+    menu.addEventListener('mouseleave', rvnScheduleHideMenu);
+    ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => menu.addEventListener(n, (ev) => ev.stopPropagation()));
+    card.row('ℹ️', '', L('Sens unic cu nodurile inversate: A e capătul din care nu pleacă traficul. Inversarea îl face A → B, cu același sens de circulație, vitezele, virajele și numerele de imobil păstrate.', 'One-way with the nodes reversed: traffic does not start at A. Reversing makes it A → B, same driving direction, with speed limits, turns and house numbers kept.'));
+    if (!ok) {
+      const list = icEl('div', 'display:flex; flex-direction:column; gap:3px;');
+      a.reasons.forEach((r) => list.appendChild(icEl('div', '', `• ${r}`)));
+      card.row('⛔', L('Nu se poate inversa', 'Cannot be reversed'), list);
+    }
+    const foot = card.footer();
+    const btn = icButton(L('↔ Inversează nodurile', '↔ Reverse nodes'), ok ? L('Face segmentul A → B păstrând sensul de circulație (nesalvat, Ctrl+Z anulează)', 'Makes the segment A → B keeping the driving direction (unsaved, Ctrl+Z undoes)') : L('Nu se poate inversa - vezi motivele de mai sus', 'Cannot be reversed - see the reasons above'), () => {
+      if (ok) rvnApply(segmentId);
+    }, 'primary');
+    if (!ok) {
+      btn.disabled = true;
+      btn.style.opacity = '0.45';
+      btn.style.cursor = 'not-allowed';
+      btn.style.background = 'transparent';
+      btn.style.color = 'inherit';
+      btn.style.borderColor = 'currentColor';
+      btn.onmouseenter = null;
+    }
+    foot.appendChild(btn);
+    // v0.73.0: the same for every pill segment in view (dry run in the label).
+    if (rvnState.badges.size > 1 && rvnBulkAllowed()) {
+      const plan = rvnVisiblePlan();
+      const all = icButton(
+        L(`↔ Toate de pe hartă (${plan.ok.length})`, `↔ All in view (${plan.ok.length})`),
+        plan.ok.length
+          ? L(
+              `Inversează nodurile la ${plan.ok.length} segmente B → A de pe hartă${plan.skipped.length ? ` (${plan.skipped.length} nu se pot: ${rvnIdList(plan.skipped)})` : ''}. Nesalvat, Ctrl+Z anulează.`,
+              `Reverses the nodes of ${plan.ok.length} B → A segments in view${plan.skipped.length ? ` (${plan.skipped.length} cannot: ${rvnIdList(plan.skipped)})` : ''}. Unsaved, Ctrl+Z undoes it.`
+            )
+          : L('Niciun segment de pe hartă nu se poate inversa', 'No segment in view can be reversed'),
+        () => {
+          if (plan.ok.length) rvnApplyAll();
+        },
+        'secondary'
+      );
+      if (!plan.ok.length) {
+        all.disabled = true;
+        all.style.opacity = '0.45';
+        all.style.cursor = 'not-allowed';
+        all.onmouseenter = null;
+      }
+      foot.appendChild(all);
+    }
+    getMapOverlayContainer().appendChild(menu);
+    pcPlace(menu, pill);
+    rvnState.menu = menu;
+    rvnState.menuSeg = segmentId;
+  }
+
+  function rvnRaf() {
+    if (!rvnState.active) {
+      rvnState.rafId = null;
+      return;
+    }
+    const sig = rvnState.badges.size ? mapViewSig() : '';
+    if (sig === rvnState.lastSig && !rvnState.dirty) {
+      rvnState.rafId = perfRaf('rvnRaf', rvnRaf);
+      return;
+    }
+    rvnState.lastSig = sig;
+    rvnState.dirty = false;
+    if (rvnState.badges.size) getMapOverlayContainer();
+    rvnState.badges.forEach((el, id) => {
+      const seg = rvnSeg(id);
+      const c = seg && seg.geometry && seg.geometry.coordinates;
+      const pos = c && c.length >= 2 ? rvnPosition(c) : null;
+      if (!pos) {
+        hideOverlay(el);
+        return;
+      }
+      setOverlayPos(el, pos.x, pos.y);
+    });
+    rvnState.rafId = perfRaf('rvnRaf', rvnRaf);
+  }
+
+  function startRvnBadges() {
+    if (rvnState.active) return;
+    rvnStyle();
+    rvnState.active = true;
+    rvnRescan();
+    if (!rvnState.rafId) rvnState.rafId = perfRaf('rvnRaf', rvnRaf);
+    if (!rvnState.intervalId) rvnState.intervalId = setInterval(perfFn('rvnRescan', rvnRescan), RVN_RESCAN_MS);
+  }
+
+  function stopRvnBadges() {
+    rvnState.active = false;
+    if (rvnState.intervalId) clearInterval(rvnState.intervalId);
+    rvnState.intervalId = null;
+    if (rvnState.rafId) cancelAnimationFrame(rvnState.rafId);
+    rvnState.rafId = null;
+    rvnState.badges.forEach((el) => el.remove());
+    rvnState.badges.clear();
+    rvnState.cache.clear();
+    rvnHideMenu();
+  }
+
+  // ---------------------------------------------------------------------
+  // Automatic reversal (v0.71.0). Paul: when he draws a roundabout and cuts
+  // the existing street with the scissors, the new one-way pieces often come
+  // out B -> A; "când [...] apăs să-l fac sens unic de la B la A, atunci să
+  // fiu întrebat dacă vreau să inversez nodul [...] și o bifă dacă să aplice
+  // automat pentru sesiunea curentă de editare".
+  // Trigger = a segment that WAS two-way (last known state, kept in `snap`)
+  // and now is one-way B -> A, seen through the low-level data model event
+  // `wme-data-model-objects-changed` (`{ dataModelName: 'segments',
+  // objectIds }`, live-confirmed on SDK 2.382 after `trackDataModelEvents`;
+  // `wme-data-model-objects-added` gives new segments, e.g. split pieces).
+  // The singular `wme-data-model-object-changed` is NOT a valid event name.
+  // `autoSession` lives only in memory: it is reset by reloading WME.
+  // ---------------------------------------------------------------------
+  const RVA_CARD_ID = 'wme-ro-tools-rva-card';
+  const RVA_SNAP_MS = 3000;
+  const RVA_DEBOUNCE_MS = 350;
+  const RVA_HIST_MS = 250;
+  const RVA_HIST_WINDOW_MS = 2000;
+  const rvaState = { active: false, snap: new Map(), pending: new Set(), asked: new Set(), timer: null, autoSession: false, running: false, tracked: false, onChanged: null, onAdded: null, onRemoved: null, intervalId: null, histId: null };
+
+  // What the last change of WME's history was: 'undo' (undo stack shrank,
+  // redo stack grew), 'redo' (undo +n, redo -n) or 'edit' (anything else that
+  // grew the undo stack). Sampled every RVA_HIST_MS and once more at flush.
+  const rvaHist = { u: null, r: null, kind: '', at: 0 };
+
+  function rvaHistTick() {
+    let u;
+    let r;
+    try {
+      const am = window.W.model.actionManager;
+      u = am._undoStack.length;
+      r = am._redoStack.length;
+    } catch (e) {
+      return;
+    }
+    if (rvaHist.u != null) {
+      const du = u - rvaHist.u;
+      const dr = r - rvaHist.r;
+      if (du || dr) {
+        rvaHist.kind = dr > 0 && du < 0 ? 'undo' : du > 0 && dr < 0 && du === -dr ? 'redo' : 'edit';
+        rvaHist.at = Date.now();
+      }
+    }
+    rvaHist.u = u;
+    rvaHist.r = r;
+  }
+
+  function rvaSnapshot() {
+    let all;
+    try {
+      all = sdk.DataModel.Segments.getAll();
+    } catch (e) {
+      return;
+    }
+    if (rvaState.snap.size > 60000) rvaState.snap.clear();
+    for (const s of all) if (!rvaState.snap.has(s.id)) rvaState.snap.set(s.id, !!s.isTwoWay);
+  }
+
+  function rvaOnChanged(p) {
+    if (!rvaState.active || !p || p.dataModelName !== 'segments' || !Array.isArray(p.objectIds)) return;
+    p.objectIds.forEach((id) => {
+      const s = rvnSeg(id);
+      if (!s) {
+        rvaState.snap.delete(id);
+        return;
+      }
+      const was = rvaState.snap.get(id);
+      const now = !!s.isTwoWay;
+      rvaState.snap.set(id, now);
+      if (was === true && !now && s.isBtoA && !rvnState.busy && !rvaState.running) rvaState.pending.add(id);
+    });
+    if (rvaState.pending.size && !rvaState.timer) rvaState.timer = setTimeout(rvaFlush, RVA_DEBOUNCE_MS);
+  }
+
+  function rvaOnAdded(p) {
+    if (!rvaState.active || !p || p.dataModelName !== 'segments' || !Array.isArray(p.objectIds)) return;
+    p.objectIds.forEach((id) => {
+      const s = rvnSeg(id);
+      if (s && !rvaState.snap.has(id)) rvaState.snap.set(id, !!s.isTwoWay);
+    });
+  }
+
+  function rvaOnRemoved(p) {
+    if (!rvaState.active || !p || p.dataModelName !== 'segments' || !Array.isArray(p.objectIds)) return;
+    p.objectIds.forEach((id) => rvaState.snap.delete(id));
+  }
+
+  function rvaStillOneWayBtoA(id) {
+    const s = rvnSeg(id);
+    return !!(s && s.isBtoA && !s.isTwoWay);
+  }
+
+  function rvaFlush() {
+    rvaState.timer = null;
+    if (!rvaState.active) return;
+    const ids = [...rvaState.pending].filter(rvaStillOneWayBtoA);
+    rvaState.pending.clear();
+    if (!ids.length) return;
+    // A change that came from Undo/Redo is not a new decision. Judged here,
+    // after the debounce, because the stacks may be updated slightly after
+    // the data model event. (v0.72.1: a fresh edit does NOT empty WME's redo
+    // stack - live-checked - so "redo stack not empty" cannot be the test;
+    // it blocked the question for the rest of the session after one Ctrl+Z.)
+    rvaHistTick();
+    if ((rvaHist.kind === 'undo' || rvaHist.kind === 'redo') && Date.now() - rvaHist.at < RVA_HIST_WINDOW_MS) return;
+    if (rvnState.busy || rvaState.running) {
+      ids.forEach((id) => rvaState.pending.add(id));
+      rvaState.timer = setTimeout(rvaFlush, RVA_DEBOUNCE_MS * 2);
+      return;
+    }
+    if (rvaState.autoSession) {
+      rvaRun(ids);
+      return;
+    }
+    ids.forEach((id) => rvaState.asked.add(id));
+    rvaShowCard();
+  }
+
+  function rvaCloseCard() {
+    const c = document.getElementById(RVA_CARD_ID);
+    if (c) c.remove();
+    rvaState.asked.clear();
+  }
+
+  function rvaShowCard() {
+    const existing = document.getElementById(RVA_CARD_ID);
+    const wasChecked = existing ? !!existing.querySelector('input[type="checkbox"]')?.checked : false;
+    if (existing) existing.remove();
+    const ids = [...rvaState.asked].filter(rvaStillOneWayBtoA);
+    rvaState.asked = new Set(ids);
+    if (!ids.length) return;
+    const okIds = [];
+    const blocked = [];
+    ids.forEach((id) => {
+      const a = rvnAnalyze(id, true);
+      if (a.reasons.length) blocked.push({ id, reasons: a.reasons });
+      else okIds.push(id);
+    });
+    if (!okIds.length) {
+      rvaState.asked.clear();
+      phShowToast(
+        L(
+          `Segmentul ${rvnIdList(ids)} e acum sens unic B → A, dar nodurile nu se pot inversa: ${blocked[0].reasons.join(' ')}`,
+          `Segment ${rvnIdList(ids)} is now one-way B → A, but the nodes cannot be reversed: ${blocked[0].reasons.join(' ')}`
+        ),
+        false
+      );
+      return;
+    }
+    const card = icCard({
+      id: RVA_CARD_ID,
+      width: 360,
+      interactive: true,
+      accent: IC_ACCENT,
+      title: L('Inversez nodurile?', 'Reverse the nodes?'),
+      chips: [{ text: 'B → A', color: IC_ACCENT }],
+      inlineChips: true,
+      onClose: rvaCloseCard,
+    });
+    const box = card.box;
+    ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
+    card.row(
+      '↔',
+      '',
+      L(
+        `Ai făcut ${okIds.length === 1 ? `segmentul ${okIds[0]}` : `${okIds.length} segmente (${rvnIdList(okIds)})`} sens unic de la B la A. Inversez nodurile ca să devină A → B, cu același sens de circulație, vitezele, virajele și numerele de imobil păstrate?`,
+        `You made ${okIds.length === 1 ? `segment ${okIds[0]}` : `${okIds.length} segments (${rvnIdList(okIds)})`} one-way from B to A. Reverse the nodes so it becomes A → B, same driving direction, with speed limits, turns and house numbers kept?`
+      )
+    );
+    if (blocked.length) {
+      const list = icEl('div', 'display:flex; flex-direction:column; gap:3px;');
+      blocked.forEach((b) => list.appendChild(icEl('div', '', `• ${b.id}: ${b.reasons.join(' ')}`)));
+      card.row('⛔', L('Nu se pot inversa', 'Cannot be reversed'), list);
+    }
+    const sec = card.section('');
+    const label = icEl('label', 'display:flex; align-items:center; gap:8px; cursor:pointer;');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = wasChecked;
+    cb.style.cssText = 'margin:0; cursor:pointer;';
+    label.append(cb, icEl('span', '', L('Aplică automat în această sesiune de editare', 'Apply automatically for this editing session')));
+    sec.appendChild(label);
+    const foot = card.footer();
+    foot.appendChild(
+      icButton(
+        L('↔ Inversează', '↔ Reverse'),
+        L('Inversează nodurile (nesalvat, Ctrl+Z anulează)', 'Reverse the nodes (unsaved, Ctrl+Z undoes)'),
+        () => {
+          if (cb.checked) rvaState.autoSession = true;
+          rvaCloseCard();
+          rvaRun(okIds);
+        },
+        'primary'
+      )
+    );
+    foot.appendChild(icButton(L('Nu acum', 'Not now'), L('Lasă segmentul B → A', 'Leave the segment B → A'), rvaCloseCard, 'secondary'));
+    box.style.left = '50%';
+    box.style.top = 'auto';
+    box.style.bottom = '72px';
+    box.style.transform = 'translateX(-50%)';
+    document.body.appendChild(box);
+  }
+
+  async function rvaRun(ids) {
+    if (rvaState.running) return;
+    rvaState.running = true;
+    const done = [];
+    const failed = [];
+    try {
+      for (const id of ids) {
+        if (!rvaStillOneWayBtoA(id)) continue;
+        const res = await rvnReverse(id);
+        rvnState.cache.delete(id);
+        if (res.ok) done.push(id);
+        else failed.push({ id, error: res.error });
+      }
+    } finally {
+      rvaState.running = false;
+    }
+    try {
+      rvnRescan();
+    } catch (e) {
+      // pills may be off
+    }
+    if (done.length) {
+      phShowToast(
+        L(
+          `Nodurile au fost inversate (${done.length === 1 ? `segmentul ${done[0]}` : `${done.length} segmente`}): acum A → B, cu același sens de circulație. Nesalvat - Ctrl+Z anulează.`,
+          `Nodes reversed (${done.length === 1 ? `segment ${done[0]}` : `${done.length} segments`}): now A → B, same driving direction. Not saved - Ctrl+Z undoes it.`
+        ),
+        false
+      );
+    }
+    if (failed.length) {
+      phShowToast(
+        L(
+          `Nu am inversat nodurile pentru ${rvnIdList(failed.map((f) => f.id))}: ${failed[0].error}`,
+          `Could not reverse the nodes for ${rvnIdList(failed.map((f) => f.id))}: ${failed[0].error}`
+        ),
+        true
+      );
+    }
+  }
+
+  function startRva() {
+    if (rvaState.active) return;
+    try {
+      sdk.Events.trackDataModelEvents({ dataModelName: 'segments' });
+      rvaState.tracked = true;
+    } catch (e) {
+      console.error(`${SCRIPT_NAME}: inversare automată - eșec la trackDataModelEvents.`, e);
+      return;
+    }
+    rvaState.active = true;
+    rvaSnapshot();
+    rvaState.onChanged = perfFn('rvaSnap', rvaOnChanged);
+    rvaState.onAdded = rvaOnAdded;
+    rvaState.onRemoved = rvaOnRemoved;
+    sdk.Events.on({ eventName: 'wme-data-model-objects-changed', eventHandler: rvaState.onChanged });
+    sdk.Events.on({ eventName: 'wme-data-model-objects-added', eventHandler: rvaState.onAdded });
+    sdk.Events.on({ eventName: 'wme-data-model-objects-removed', eventHandler: rvaState.onRemoved });
+    rvaState.intervalId = setInterval(perfFn('rvaSnap', rvaSnapshot), RVA_SNAP_MS);
+    rvaHist.u = rvaHist.r = null;
+    rvaHist.kind = '';
+    rvaHistTick();
+    rvaState.histId = setInterval(perfFn('rvaSnap', rvaHistTick), RVA_HIST_MS);
+  }
+
+  function stopRva() {
+    rvaState.active = false;
+    if (rvaState.intervalId) clearInterval(rvaState.intervalId);
+    rvaState.intervalId = null;
+    if (rvaState.histId) clearInterval(rvaState.histId);
+    rvaState.histId = null;
+    clearTimeout(rvaState.timer);
+    rvaState.timer = null;
+    try {
+      if (rvaState.onChanged) sdk.Events.off({ eventName: 'wme-data-model-objects-changed', eventHandler: rvaState.onChanged });
+      if (rvaState.onAdded) sdk.Events.off({ eventName: 'wme-data-model-objects-added', eventHandler: rvaState.onAdded });
+      if (rvaState.onRemoved) sdk.Events.off({ eventName: 'wme-data-model-objects-removed', eventHandler: rvaState.onRemoved });
+    } catch (e) {
+      // ignore
+    }
+    rvaState.onChanged = rvaState.onAdded = rvaState.onRemoved = null;
+    rvaState.pending.clear();
+    rvaState.snap.clear();
+    rvaCloseCard();
+  }
+
+  // ---------------------------------------------------------------------
+  // Closures by driving direction (v0.72.0). Paul: with several segments
+  // selected, WME applies the form's direction ("A → B") to every segment,
+  // so a one-way B → A segment gets a closure on the direction nobody
+  // drives, and the only way out is "both directions". Here one closure is
+  // made per segment on ITS driving direction (one-way A → B: forward,
+  // one-way B → A: reverse, two-way: both). Live (SDK 2.382):
+  // `RoadClosures.addClosure` needs { segmentId, isForward, startDate (ms),
+  // endDate (ms), description, isPermanent, fromNodeClosed,
+  // trafficEventId }; it adds ONE unsaved, undoable action (Ctrl+Z removes
+  // it) - nothing is sent to the server, Paul saves.
+  // ---------------------------------------------------------------------
+  const RCD_CHIP_ID = 'wme-ro-tools-rcd-chip';
+  const RCD_CARD_ID = 'wme-ro-tools-rcd-card';
+  const RCD_POLL_MS = 700;
+  const rcdState = { active: false, intervalId: null, sig: '' };
+
+  function rcdSelectedSegments() {
+    try {
+      const sel = sdk.Editing.getSelection();
+      if (!sel || sel.objectType !== 'segment' || !Array.isArray(sel.ids)) return [];
+      return sel.ids.map(rvnSeg).filter(Boolean);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // [{ segmentId, isForward }] - the closures to make.
+  function rcdPlan(segments) {
+    const plan = [];
+    segments.forEach((s) => {
+      if (s.isTwoWay) {
+        plan.push({ segmentId: s.id, isForward: true });
+        plan.push({ segmentId: s.id, isForward: false });
+      } else if (s.isAtoB) plan.push({ segmentId: s.id, isForward: true });
+      else if (s.isBtoA) plan.push({ segmentId: s.id, isForward: false });
+    });
+    return plan;
+  }
+
+  function rcdCloseCard() {
+    const c = document.getElementById(RCD_CARD_ID);
+    if (c) c.remove();
+  }
+
+  function rcdRemoveChip() {
+    const c = document.getElementById(RCD_CHIP_ID);
+    if (c) c.remove();
+  }
+
+  const rcdPad2 = (n) => String(n).padStart(2, '0');
+  const rcdLocalInput = (d) => `${d.getFullYear()}-${rcdPad2(d.getMonth() + 1)}-${rcdPad2(d.getDate())}T${rcdPad2(d.getHours())}:${rcdPad2(d.getMinutes())}`;
+
+  function rcdApply(plan, o) {
+    const RC = sdk.DataModel.RoadClosures;
+    const depth = rvnUndoDepth();
+    if (depth == null) return { ok: false, error: L('Nu pot garanta anularea (istoricul WME nu e accesibil) - nu modific nimic.', 'Cannot guarantee the undo (WME history unavailable) - nothing changed.') };
+    if (!sdk.Editing.isEditingAllowed()) return { ok: false, error: L('Editarea nu e permisă acum.', 'Editing is not allowed right now.') };
+    let countBefore = null;
+    try {
+      countBefore = window.W.model.roadClosures.getObjectArray().length;
+    } catch (e) {
+      countBefore = null;
+    }
+    let added = 0;
+    try {
+      plan.forEach((p) => {
+        RC.addClosure({ segmentId: p.segmentId, isForward: p.isForward, startDate: o.startMs, endDate: o.endMs, description: o.reason, isPermanent: !!o.permanent, fromNodeClosed: false, trafficEventId: null });
+        added++;
+      });
+    } catch (e) {
+      rvnRollback(depth);
+      return { ok: false, error: L(`Eroare la adăugarea închiderii: ${e && e.message ? e.message : e}. Totul a fost anulat.`, `Error adding the closure: ${e && e.message ? e.message : e}. Everything was undone.`) };
+    }
+    if (countBefore != null) {
+      let countAfter = countBefore;
+      try {
+        countAfter = window.W.model.roadClosures.getObjectArray().length;
+      } catch (e) {
+        countAfter = countBefore;
+      }
+      if (countAfter - countBefore !== added) {
+        rvnRollback(depth);
+        return { ok: false, error: L('Numărul de închideri nu se potrivește după adăugare. Totul a fost anulat.', 'The closure count does not match after adding. Everything was undone.') };
+      }
+    }
+    return { ok: true, added };
+  }
+
+  function rcdOpenCard() {
+    rcdCloseCard();
+    const segs = rcdSelectedSegments();
+    const plan = rcdPlan(segs);
+    if (!segs.length || !plan.length) {
+      phShowToast(L('Selectează unul sau mai multe segmente pe care să adaug închideri.', 'Select one or more segments to add closures to.'), true);
+      return;
+    }
+    const nA = segs.filter((s) => !s.isTwoWay && s.isAtoB).length;
+    const nB = segs.filter((s) => !s.isTwoWay && s.isBtoA).length;
+    const n2 = segs.filter((s) => s.isTwoWay).length;
+    const withClosures = segs.filter((s) => s.hasClosures).length;
+    const card = icCard({
+      id: RCD_CARD_ID,
+      width: 380,
+      interactive: true,
+      accent: '#d9822b',
+      title: L('Închidere pe sensul de circulație', 'Closure on the driving direction'),
+      chips: [{ text: `${segs.length} ${L(segs.length === 1 ? 'segment' : 'segmente', segs.length === 1 ? 'segment' : 'segments')}`, color: '#d9822b' }],
+      inlineChips: false,
+      onClose: rcdCloseCard,
+    });
+    const box = card.box;
+    ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel', 'keydown', 'keyup', 'keypress'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
+    card.row(
+      '↔',
+      '',
+      L(
+        `Câte o închidere pe sensul în care circulă fiecare segment: ${nA} sens unic A → B, ${nB} sens unic B → A, ${n2} cu două sensuri (la acestea două închideri, câte una pe sens) = ${plan.length} închideri.`,
+        `One closure on the direction each segment is driven: ${nA} one-way A → B, ${nB} one-way B → A, ${n2} two-way (two closures each, one per direction) = ${plan.length} closures.`
+      )
+    );
+    if (withClosures) card.row('⚠️', '', L(`${withClosures} segment(e) au deja închideri; se adaugă pe lângă ele.`, `${withClosures} segment(s) already have closures; these are added on top.`));
+    const sec = card.section('display:flex; flex-direction:column; gap:6px;');
+    const fieldCss = 'width:100%; box-sizing:border-box; padding:4px 6px; border-radius:6px; border:1px solid var(--hairline, rgba(128,128,128,0.5)); background:var(--background_default, #fff); color:var(--content_default, #202124); font:12px/16px Rubik, Arial, sans-serif;';
+    const mk = (label, input) => {
+      const w = icEl('label', 'display:flex; flex-direction:column; gap:2px;');
+      w.append(icEl('span', 'opacity:0.8;', label), input);
+      sec.appendChild(w);
+      return input;
+    };
+    const reason = mk(L('Motiv', 'Reason'), icEl('input', fieldCss));
+    reason.type = 'text';
+    reason.setAttribute('autocomplete', 'off');
+    const now = new Date();
+    now.setSeconds(0, 0);
+    const start = mk(L('Început', 'Start'), icEl('input', fieldCss));
+    start.type = 'datetime-local';
+    start.value = rcdLocalInput(now);
+    const end = mk(L('Sfârșit', 'End'), icEl('input', fieldCss));
+    end.type = 'datetime-local';
+    end.value = rcdLocalInput(new Date(now.getTime() + 3600000));
+    const permLabel = icEl('label', 'display:flex; align-items:center; gap:8px; cursor:pointer;');
+    const perm = document.createElement('input');
+    perm.type = 'checkbox';
+    perm.style.cssText = 'margin:0; cursor:pointer;';
+    permLabel.append(perm, icEl('span', '', L('Dezactivează detecția traficului', 'Disable traffic detection')));
+    sec.appendChild(permLabel);
+    sec.appendChild(icEl('div', 'opacity:0.7;', L('Se adaugă nesalvat: le vezi în panou, salvezi tu; Ctrl+Z le anulează.', 'Added unsaved: you see them in the panel and save yourself; Ctrl+Z undoes them.')));
+    const foot = card.footer();
+    foot.appendChild(
+      icButton(
+        L('🚧 Adaugă închiderile', '🚧 Add the closures'),
+        L('Adaugă închiderile (nesalvate)', 'Add the closures (unsaved)'),
+        () => {
+          const startMs = new Date(start.value).getTime();
+          const endMs = new Date(end.value).getTime();
+          if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+            phShowToast(L('Data de sfârșit trebuie să fie după cea de început.', 'The end date must be after the start date.'), true);
+            return;
+          }
+          // The selection may have changed while the card was open.
+          const nowPlan = rcdPlan(rcdSelectedSegments());
+          if (nowPlan.length !== plan.length || nowPlan.some((p, i) => p.segmentId !== plan[i].segmentId || p.isForward !== plan[i].isForward)) {
+            rcdCloseCard();
+            phShowToast(L('Selecția s-a schimbat - deschide din nou fereastra.', 'The selection changed - open the window again.'), true);
+            return;
+          }
+          const res = rcdApply(plan, { startMs, endMs, reason: reason.value.trim(), permanent: perm.checked });
+          rcdCloseCard();
+          if (res.ok) {
+            phShowToast(L(`${res.added} închideri adăugate (nesalvate), câte una pe sensul de circulație al fiecărui segment. Salvează-le tu; Ctrl+Z le anulează.`, `${res.added} closures added (unsaved), one on each segment's driving direction. Save them yourself; Ctrl+Z undoes them.`), false);
+          } else {
+            phShowToast(res.error, true);
+          }
+        },
+        'primary'
+      )
+    );
+    foot.appendChild(icButton(L('Anulează', 'Cancel'), '', rcdCloseCard, 'secondary'));
+    box.style.left = '50%';
+    box.style.top = 'auto';
+    box.style.bottom = '72px';
+    box.style.transform = 'translateX(-50%)';
+    document.body.appendChild(box);
+  }
+
+  // A small button at the bottom of the map while 2+ segments are selected.
+  function rcdPoll() {
+    if (!rcdState.active) return;
+    const segs = rcdSelectedSegments();
+    const sig = segs.length >= 2 ? segs.map((s) => s.id).join(',') : '';
+    if (sig === rcdState.sig) return;
+    rcdState.sig = sig;
+    rcdRemoveChip();
+    rcdCloseCard();
+    if (!sig) return;
+    const wrap = icEl('div', `position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:${OWN_UI_MENU_Z_INDEX - 1}; pointer-events:auto;`);
+    wrap.id = RCD_CHIP_ID;
+    ['mousedown', 'mouseup', 'dblclick', 'wheel'].forEach((n) => wrap.addEventListener(n, (ev) => ev.stopPropagation()));
+    wrap.appendChild(icButton(L(`🚧 Închidere pe sens (${segs.length})`, `🚧 Closure by direction (${segs.length})`), L('Adaugă câte o închidere pe sensul de circulație al fiecărui segment selectat', "Add one closure on the driving direction of each selected segment"), rcdOpenCard, 'secondary'));
+    document.body.appendChild(wrap);
+  }
+
+  function startRcd() {
+    if (rcdState.active) return;
+    rcdState.active = true;
+    rcdState.sig = '';
+    rcdState.intervalId = setInterval(perfFn('rcdPoll', rcdPoll), RCD_POLL_MS);
+  }
+
+  function stopRcd() {
+    rcdState.active = false;
+    if (rcdState.intervalId) clearInterval(rcdState.intervalId);
+    rcdState.intervalId = null;
+    rcdState.sig = '';
+    rcdRemoveChip();
+    rcdCloseCard();
+  }
+
+  function registerClosureByDirectionShortcut() {
+    const id = `${SCRIPT_ID}-closure-by-direction`;
+    if (scState.ids.has(id)) return;
+    scCreate(id, scSavedKeys(id, ''), L('Închidere pe sensul de circulație (segmentele selectate)', 'Closure on the driving direction (selected segments)'), rcdOpenCard);
   }
 
   // ---------------------------------------------------------------------
@@ -10193,7 +11585,7 @@
     });
   }
 
-  function quickBarOpenPhMenu(ev, anchorEl) {
+  function quickBarOpenPhMenu(ev, anchorEl, barEl) {
     ev.stopPropagation();
     const native = phNativeMenu();
     const tree = native ? phReadNative(native) : [];
@@ -10235,7 +11627,7 @@
     document.body.appendChild(wrap);
 
     // Above the toolbar when it fits, else below, else as high as needed.
-    const bar = (segmentState.badge || anchorEl).getBoundingClientRect();
+    const bar = (barEl || segmentState.badge || anchorEl).getBoundingClientRect();
     const ar = anchorEl.getBoundingClientRect();
     const mr = main.getBoundingClientRect();
     const vh = window.innerHeight;
@@ -10251,6 +11643,216 @@
     segmentState.openDropdown = wrap;
     // a tick later, so the click that opened the menu does not close it
     setTimeout(() => document.addEventListener('click', handleQuickBarOutsideClick, true), 0);
+  }
+
+  // ---------------------------------------------------------------------
+  // "⚠️PH" toolbar (v0.74.0). Paul: "scoate-mi meniul de pericole
+  // permanente [...] și fă-l un nou toolbar care să fie permanent pe ecran,
+  // cu reamintirea poziției [...] dacă micșorez fereastra [...] el să se
+  // ducă undeva mai sus, să rămână în partea vizibilă a hărții".
+  // A small fixed toolbar (drag handle + "⚠️PH" button opening the same menu
+  // as before, `quickBarOpenPhMenu`). The wanted position is kept relative
+  // to the map viewport's top-left (localStorage) and is NEVER overwritten
+  // by the automatic move: the shown position is the wanted one clamped into
+  // the visible map area, so after a shrink -> grow the toolbar goes back
+  // where the user put it. Double-click on the handle = default position.
+  // ---------------------------------------------------------------------
+  const PH_BAR_ID = 'wme-ro-tools-ph-toolbar';
+  const PH_BAR_POS_KEY = 'wme-ro-tools-ph-toolbar-pos';
+  const PH_BAR_MARGIN_PX = 6;
+  const PH_BAR_POLL_MS = 500;
+  const phBarState = { active: false, el: null, handle: null, btn: null, desired: null, sig: '', w: 0, h: 0, dragging: false, menuWasOpen: false, intervalId: null, dark: null };
+
+  function phBarLoadPos() {
+    try {
+      const p = JSON.parse(window.localStorage.getItem(PH_BAR_POS_KEY) || 'null');
+      if (p && Number.isFinite(p.dx) && Number.isFinite(p.dy)) return { dx: p.dx, dy: p.dy };
+    } catch (e) {
+      // no saved position
+    }
+    return null;
+  }
+
+  function phBarSavePos(pos) {
+    try {
+      if (pos) window.localStorage.setItem(PH_BAR_POS_KEY, JSON.stringify(pos));
+      else window.localStorage.removeItem(PH_BAR_POS_KEY);
+    } catch (e) {
+      // not remembered this time
+    }
+  }
+
+  function phBarTheme() {
+    const s = phBarState;
+    if (!s.el) return;
+    const t = currentTheme();
+    applyBadgeTheme(s.el);
+    s.btn.style.color = t.barText;
+    s.handle.style.color = t.barText;
+    s.dark = detectDarkMode();
+  }
+
+  // Position the toolbar: wanted position (or the default) clamped into the
+  // visible map area. `force` re-measures the toolbar and skips the
+  // "nothing changed" shortcut.
+  function phBarFit(force) {
+    const s = phBarState;
+    if (!s.active || !s.el || s.dragging) return;
+    const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+    if (!(vw > 0 && vh > 0)) return;
+    if (force || !s.w) {
+      s.w = s.el.offsetWidth;
+      s.h = s.el.offsetHeight;
+    }
+    const sig = `${vw}|${vh}|${vx0}|${vy0}|${s.w}|${s.h}|${s.desired ? `${s.desired.dx},${s.desired.dy}` : ''}`;
+    if (!force && sig === s.sig) return;
+    s.sig = sig;
+    const M = PH_BAR_MARGIN_PX;
+    let x;
+    let y;
+    if (s.desired) {
+      x = vx0 + s.desired.dx;
+      y = vy0 + s.desired.dy;
+    } else {
+      x = vx0 + 12;
+      y = vy0 + vh - s.h - 56; // above WME's bottom strip
+    }
+    x = Math.max(vx0 + M, Math.min(vx0 + vw - s.w - M, x));
+    y = Math.max(vy0 + M, Math.min(vy0 + vh - s.h - M, y));
+    const l = `${Math.round(x)}px`;
+    const t = `${Math.round(y)}px`;
+    if (s.el.style.left !== l) s.el.style.left = l;
+    if (s.el.style.top !== t) s.el.style.top = t;
+  }
+
+  function phBarPoll() {
+    const s = phBarState;
+    if (!s.active || !s.el) return;
+    if (s.dark !== detectDarkMode()) phBarTheme();
+    phBarFit(false);
+  }
+
+  function phBarOnResize() {
+    phBarFit(true);
+  }
+
+  function phBarWireDrag(handle) {
+    const s = phBarState;
+    handle.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeQuickBarDropdown();
+      const r = s.el.getBoundingClientRect();
+      const ox = ev.clientX - r.left;
+      const oy = ev.clientY - r.top;
+      s.dragging = true;
+      handle.style.cursor = 'grabbing';
+      try {
+        handle.setPointerCapture(ev.pointerId);
+      } catch (e) {
+        // the document listeners below still work
+      }
+      const place = (e) => {
+        const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+        const M = PH_BAR_MARGIN_PX;
+        const x = Math.max(vx0 + M, Math.min(vx0 + vw - s.w - M, e.clientX - ox));
+        const y = Math.max(vy0 + M, Math.min(vy0 + vh - s.h - M, e.clientY - oy));
+        s.el.style.left = `${Math.round(x)}px`;
+        s.el.style.top = `${Math.round(y)}px`;
+        return { dx: Math.round(x - vx0), dy: Math.round(y - vy0) };
+      };
+      let last = null;
+      const onMove = (e) => {
+        last = place(e);
+      };
+      const onUp = (e) => {
+        handle.removeEventListener('pointermove', onMove);
+        handle.removeEventListener('pointerup', onUp);
+        handle.removeEventListener('pointercancel', onUp);
+        try {
+          handle.releasePointerCapture(ev.pointerId);
+        } catch (err) {
+          // already released
+        }
+        handle.style.cursor = 'grab';
+        s.dragging = false;
+        if (e && e.type === 'pointerup' && last) {
+          s.desired = last;
+          phBarSavePos(last);
+        }
+        phBarFit(true);
+      };
+      handle.addEventListener('pointermove', onMove);
+      handle.addEventListener('pointerup', onUp);
+      handle.addEventListener('pointercancel', onUp);
+    });
+    handle.addEventListener('dblclick', (ev) => {
+      ev.stopPropagation();
+      s.desired = null;
+      phBarSavePos(null);
+      phBarFit(true);
+    });
+  }
+
+  function startPhBar() {
+    const s = phBarState;
+    if (s.active) return;
+    s.active = true;
+    s.desired = phBarLoadPos();
+    s.sig = '';
+    s.w = 0;
+    const el = document.createElement('div');
+    el.id = PH_BAR_ID;
+    el.style.cssText = `position:fixed; left:0; top:0; display:flex; align-items:center; gap:2px; padding:2px 6px 2px 2px; border-radius:14px; border-width:2px; border-style:solid; box-shadow:0 1px 4px rgba(0,0,0,0.35); font:700 12px/1 Arial, sans-serif; z-index:${OWN_UI_Z_INDEX}; pointer-events:auto; user-select:none;`;
+    ['mousedown', 'mouseup', 'dblclick', 'wheel', 'contextmenu'].forEach((n) => el.addEventListener(n, (ev) => ev.stopPropagation()));
+    const handle = createDragHandle();
+    handle.title = L('Trage pentru a muta bara (dublu click: poziția implicită)', 'Drag to move the toolbar (double-click: default position)');
+    handle.style.marginRight = '0';
+    handle.style.width = '16px';
+    handle.style.height = '24px';
+    const btn = makeQuickBarButton('<span>⚠️PH</span>', L('Adaugă Pericol Permanent', 'Add Permanent Hazard'));
+    el.appendChild(handle);
+    el.appendChild(btn);
+    // a click on the button while its menu is open closes the menu (the
+    // document handler does it first), it must not reopen it
+    btn.addEventListener(
+      'pointerdown',
+      () => {
+        s.menuWasOpen = !!(segmentState.openDropdown && segmentState.openDropdown.classList.contains(PH_MENU_CLASS));
+      },
+      true
+    );
+    btn.addEventListener('click', (ev) => {
+      if (s.menuWasOpen) {
+        s.menuWasOpen = false;
+        ev.stopPropagation();
+        return;
+      }
+      quickBarOpenPhMenu(ev, btn, el);
+    });
+    s.el = el;
+    s.handle = handle;
+    s.btn = btn;
+    phBarWireDrag(handle);
+    document.body.appendChild(el);
+    phBarTheme();
+    phBarFit(true);
+    window.addEventListener('resize', phBarOnResize);
+    s.intervalId = setInterval(perfFn('phBarPoll', phBarPoll), PH_BAR_POLL_MS);
+  }
+
+  function stopPhBar() {
+    const s = phBarState;
+    s.active = false;
+    if (s.intervalId) clearInterval(s.intervalId);
+    s.intervalId = null;
+    window.removeEventListener('resize', phBarOnResize);
+    if (segmentState.openDropdown && segmentState.openDropdown.classList.contains(PH_MENU_CLASS)) closeQuickBarDropdown();
+    if (s.el) s.el.remove();
+    s.el = null;
+    s.handle = null;
+    s.btn = null;
   }
 
   // Historical note: before v0.14.4, the "+HN" quick bar button used
@@ -10365,9 +11967,8 @@
       : null;
     const btnToll = makeQuickBarButton(QUICK_BAR_ICON_TOLL_SVG, L('Drum cu taxă (Toll) - click deschide fereastra de restricții', 'Toll road - click opens the restrictions window'));
     const btnRestrictions = makeQuickBarButton('<span>TBR</span>', L('Restricții (Time Based Restrictions)', 'Time Based Restrictions'));
-    // "⚠️ PH" (Permanent Hazard) button - opens a copy of WME's "+" >
-    // "Pericol" menu (see `quickBarOpenPhMenu`).
-    const btnPh = makeQuickBarButton('<span>⚠️PH</span>', L('Adaugă Pericol Permanent', 'Add Permanent Hazard'));
+    // (v0.74.0: the "⚠️PH" button moved to its own always-visible toolbar,
+    // see `startPhBar`.)
     const btnMoveNodes = settings.moveNodesTool
       ? makeQuickBarButton(QUICK_BAR_ICON_MOVE_NODES_SVG, L('Mutare noduri (de-a lungul geometriei existente)', 'Move nodes (along the existing geometry)'))
       : null;
@@ -10378,7 +11979,7 @@
       ? makeQuickBarButton('<span>✂️</span>', L('Taie orice segment (X) - click apoi click pe hartă, lângă orice segment, ca să-l tai (adaugă un nod nou)', 'Cut any segment (X) - click, then click on the map next to any segment to cut it (adds a new node)'))
       : null;
 
-    [btnUnpaved, btnHeadlights, btnHov, btnLock, btnDirection, btnHnRapid, btnToll, btnRestrictions, btnPh, btnMoveNodes, btnCut]
+    [btnUnpaved, btnHeadlights, btnHov, btnLock, btnDirection, btnHnRapid, btnToll, btnRestrictions, btnMoveNodes, btnCut]
       .filter(Boolean)
       .forEach((b) => bar.appendChild(b));
 
@@ -10392,7 +11993,6 @@
     // TBR.
     btnToll.addEventListener('click', () => quickBarClickNativeRestrictions());
     btnRestrictions.addEventListener('click', () => quickBarClickNativeRestrictions());
-    btnPh.addEventListener('click', (ev) => quickBarOpenPhMenu(ev, btnPh));
     if (btnMoveNodes) {
       btnMoveNodes.addEventListener('click', (ev) => quickBarToggleMoveNodesPanel(ev, segmentId, btnMoveNodes));
     }
@@ -10412,7 +12012,6 @@
       btnDirection,
       btnToll,
       btnRestrictions,
-      btnPh,
       btnMoveNodes,
       btnHnRapid,
       btnCut,
@@ -12417,6 +14016,8 @@
     indicatorEl: null,
     indicatorDot: null,
     indicatorLine: null,
+    lenA: null,
+    lenB: null,
   };
 
   // Finds the closest point among all currently loaded segments to pixel
@@ -12434,6 +14035,44 @@
     } catch (e) {
       return false;
     }
+  }
+
+  // Same as hnNearestPointOnPolylinePixels, but also returns which edge
+  // (`idx`: edge between points idx-1 and idx) and where on it (`t`, 0..1),
+  // so the cut preview can tell how long each resulting piece would be.
+  function cutNearestOnPolyline(px, py, pixPoints) {
+    let best = null;
+    let bestDist = Infinity;
+    for (let i = 1; i < pixPoints.length; i++) {
+      const a = pixPoints[i - 1];
+      const b = pixPoints[i];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const lenSq = dx * dx + dy * dy;
+      let t = lenSq > 0 ? ((px - a.x) * dx + (py - a.y) * dy) / lenSq : 0;
+      t = Math.max(0, Math.min(1, t));
+      const cx = a.x + t * dx;
+      const cy = a.y + t * dy;
+      const dist = Math.hypot(px - cx, py - cy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { x: cx, y: cy, idx: i, t };
+      }
+    }
+    return best;
+  }
+
+  // Lengths (m) of the two pieces a cut at `snap` would give: from the
+  // segment's A end to the cut, and from the cut to its B end. Same
+  // haversine path length the length badges use.
+  function cutPieceLengths(snap) {
+    const c = snap.coords;
+    let before = 0;
+    for (let i = 1; i < snap.idx; i++) before += haversineMeters(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1]);
+    const edge = haversineMeters(c[snap.idx - 1][0], c[snap.idx - 1][1], c[snap.idx][0], c[snap.idx][1]);
+    let after = (1 - snap.t) * edge;
+    for (let i = snap.idx + 1; i < c.length; i++) after += haversineMeters(c[i - 1][0], c[i - 1][1], c[i][0], c[i][1]);
+    return { a: before + snap.t * edge, b: after };
   }
 
   function cutFindNearestSegmentSnap(clientX, clientY) {
@@ -12456,12 +14095,12 @@
       } catch (e) {
         continue;
       }
-      const snap = hnNearestPointOnPolylinePixels(clientX, clientY, pixPoints);
+      const snap = cutNearestOnPolyline(clientX, clientY, pixPoints);
       if (!snap) continue;
       const dist = Math.hypot(snap.x - clientX, snap.y - clientY);
       if (dist > CUT_MAX_SNAP_DISTANCE_PX) continue;
       if (!best || dist < best.dist) {
-        best = { segmentId: segment.id, x: snap.x, y: snap.y, dist };
+        best = { segmentId: segment.id, x: snap.x, y: snap.y, dist, idx: snap.idx, t: snap.t, coords, pix: pixPoints };
       }
     }
     return best;
@@ -12498,13 +14137,52 @@
     cutState.indicatorEl = svg;
     cutState.indicatorLine = line;
     cutState.indicatorDot = dot;
+    // Length of the two pieces the cut would give (v0.72.0). Pill badges like
+    // the segment length ones; `a` sits towards the segment's A end.
+    if (settings.cutLengths) {
+      cutState.lenA = createLengthBadge();
+      cutState.lenB = createLengthBadge();
+      [cutState.lenA, cutState.lenB].forEach((b) => {
+        b.style.display = 'none';
+        b.style.zIndex = String(OWN_UI_MENU_Z_INDEX - 1);
+      });
+    }
   }
 
   function cutRemoveIndicator() {
     if (cutState.indicatorEl) cutState.indicatorEl.remove();
+    if (cutState.lenA) cutState.lenA.remove();
+    if (cutState.lenB) cutState.lenB.remove();
     cutState.indicatorEl = null;
     cutState.indicatorLine = null;
     cutState.indicatorDot = null;
+    cutState.lenA = null;
+    cutState.lenB = null;
+  }
+
+  // Places the two length pills on both sides of the cut point, along the
+  // segment direction there (edge from point idx-1 to idx), slightly off the
+  // line so they do not hide it.
+  function cutShowLengths(snap) {
+    if (!cutState.lenA || !cutState.lenB) return;
+    const a = snap.pix[snap.idx - 1];
+    const b = snap.pix[snap.idx];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const n = Math.hypot(dx, dy) || 1;
+    const ux = dx / n;
+    const uy = dy / n;
+    const len = cutPieceLengths(snap);
+    const ALONG = 42;
+    const OFF = 18;
+    const place = (el, m, sign) => {
+      el.textContent = formatLength(m);
+      el.style.display = 'flex';
+      el.style.left = `${snap.x + sign * ux * ALONG - uy * OFF}px`;
+      el.style.top = `${snap.y + sign * uy * ALONG + ux * OFF}px`;
+    };
+    place(cutState.lenA, len.a, -1);
+    place(cutState.lenB, len.b, 1);
   }
 
   function cutHandleMapMouseMove(ev) {
@@ -12514,8 +14192,11 @@
       // No segment close enough - hide the indicator to make clear a
       // click here would not cut anything.
       cutState.indicatorEl.style.display = 'none';
+      if (cutState.lenA) cutState.lenA.style.display = 'none';
+      if (cutState.lenB) cutState.lenB.style.display = 'none';
       return;
     }
+    cutShowLengths(snap);
     cutState.indicatorEl.style.display = '';
     cutState.indicatorLine.setAttribute('x1', String(ev.clientX));
     cutState.indicatorLine.setAttribute('y1', String(ev.clientY));
@@ -17970,7 +19651,35 @@
   const IMG_POLL_MS = 900;
   const IMG_URL_RE = /https?:\/\/[^\s<>"'`]+/g;
   const IMG_EXT_RE = /\.(jpe?g|png|gif|webp|bmp|avif|heic)(\?|#|$)/i;
+  // v0.75.0: the 🖼 button is added only for links to these picture hosts
+  // (a host or any of its subdomains: i.ibb.co, www.imgbb.com...). Paul: "să
+  // fie de pe site-uri specifice de poză [...] o să actualizăm constant
+  // lista" - add new hosts here. Any other link (Google Maps, news...) gets
+  // no button.
+  const IMG_HOSTS = ['ibb.co', 'imgbb.com', 'imgur.com', 'postimg.cc', 'postimages.org', 'imgbox.com', 'freeimage.host', 'iili.io', 'prnt.sc'];
+  // Links longer than this are shown shortened (full address in the tooltip,
+  // click opens the whole link).
+  const IMG_LONG_URL_CHARS = 70;
+  const IMG_SHORT_URL_CHARS = 56;
+  const IMG_HIDE_CLASS = 'wme-ro-tools-img-hidden';
+  // WME's own linkifier may cut a long link at "=" / "&" / "%"...: the rest
+  // then sits right after the link as plain text. These first characters
+  // mark such a continuation.
+  const IMG_CONT_START_RE = /^[=&?%!#/+~@;$*]/;
   const imgResolveCache = new Map(); // page url -> Promise<image url|null>
+
+  function imgHostOk(url) {
+    try {
+      const h = new URL(url).hostname.toLowerCase();
+      return IMG_HOSTS.some((x) => h === x || h.endsWith(`.${x}`));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function imgShortText(url) {
+    return url.length > IMG_LONG_URL_CHARS ? `${url.slice(0, IMG_SHORT_URL_CHARS)}…` : url;
+  }
 
   // "https://ibb.co/5xtrGBNs." -> "https://ibb.co/5xtrGBNs"
   function imgCleanUrl(u) {
@@ -18036,6 +19745,58 @@
     return p;
   }
 
+  // v0.76.0: GPS point of a Google Maps link -> { lat, lon } or null. Order:
+  // the place pin (!3d<lat>!4d<lon>), the view center (@lat,lon), then the
+  // lat,lon query params (q / ll / query / destination / center) and
+  // /maps/place|search/lat,lon. Short links (maps.app.goo.gl) carry no
+  // coordinates, so they get no button.
+  function gmapsCoords(url) {
+    let u;
+    try {
+      u = new URL(url);
+    } catch (e) {
+      return null;
+    }
+    const h = u.hostname.toLowerCase();
+    const isMaps = (/(^|\.)google\.[a-z.]+$/.test(h) && (u.pathname.startsWith('/maps') || h.startsWith('maps.'))) || h === 'maps.google.com';
+    if (!isMaps) return null;
+    let full = url;
+    try {
+      full = decodeURIComponent(url);
+    } catch (e) {
+      /* keep the raw text */
+    }
+    const NUM = '(-?\\d{1,3}(?:\\.\\d+)?)';
+    const tries = [
+      new RegExp(`!3d${NUM}!4d${NUM}`),
+      new RegExp(`@${NUM},${NUM}`),
+      new RegExp(`[?&](?:q|ll|query|destination|center|viewpoint|saddr|daddr)=\\s*${NUM}\\s*,\\s*${NUM}(?:[&#]|$)`),
+      new RegExp(`/maps/(?:place|search|dir)/(?:[^/]*/)*?${NUM},\\s*${NUM}(?:[/?#@]|$)`),
+    ];
+    for (const re of tries) {
+      const m = re.exec(full);
+      if (!m) continue;
+      const lat = Number(m[1]);
+      const lon = Number(m[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat !== 0 || lon !== 0)) return { lat, lon };
+    }
+    return null;
+  }
+
+  function imgMakeGpsButton(c) {
+    const b = document.createElement('span');
+    b.className = IMG_BTN_CLASS; // same class: skipped by the scans, removed with the other buttons
+    b.innerHTML = '<svg width="11" height="13" viewBox="0 0 12 15" fill="none" stroke="currentColor" stroke-width="1.6" style="display:block"><path d="M6 14C3 10 1.2 8 1.2 5.6a4.8 4.8 0 0 1 9.6 0C10.8 8 9 10 6 14z"/><circle cx="6" cy="5.6" r="1.7"/></svg>';
+    b.title = L(`Sari pe hartă la ${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}`, `Jump on the map to ${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}`);
+    b.style.cssText = 'cursor:pointer; margin:0 3px; padding:1px 3px; border-radius:4px; border:1px solid currentColor; display:inline-block; vertical-align:middle; opacity:0.85; color:var(--primary, #33ccff);';
+    b.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      coordGoTo(c.lat, c.lon);
+    });
+    return b;
+  }
+
   function imgMakeButton(url) {
     const b = document.createElement('span');
     b.className = IMG_BTN_CLASS;
@@ -18056,24 +19817,78 @@
     document.querySelectorAll('.problem-edit').forEach(imgScanPanel);
   }
 
+  // Text node right after link `a` (skipping our own 🖼 button), or null.
+  function imgAfterTextNode(a) {
+    let n = a.nextSibling;
+    while (n && n.nodeType === 1 && n.classList.contains(IMG_BTN_CLASS)) n = n.nextSibling;
+    if (!n) return null;
+    if (n.nodeType === 3) return n;
+    // v0.75.1: WME wraps each line of the text in a <span> ending with a <br>
+    // ([text node, <br>]), so the first child text node is what follows the
+    // link - not only a span with exactly one child.
+    if (n.nodeType === 1 && n.nodeName !== 'BR' && n.nodeName !== 'A' && n.firstChild && n.firstChild.nodeType === 3) return n.firstChild;
+    return null;
+  }
+
   function imgScanPanel(panel) {
     if (!/https?:\/\//.test(panel.textContent || '') && !panel.querySelector('a[href^="http"]')) return;
     // Anchors made by WME.
     panel.querySelectorAll('a[href^="http"]').forEach((a) => {
-      if (a.dataset.roImg || a.closest('form, wz-textarea, textarea')) return;
+      if (a.closest('form, wz-textarea, textarea')) return;
+      if (a.dataset.roImg) {
+        // React may redraw the text: keep the shortened text.
+        const sh = a.dataset.roShort;
+        if (sh && a.textContent !== sh) {
+          if (a.childNodes.length === 1 && a.firstChild.nodeType === 3) a.firstChild.data = sh;
+          else a.textContent = sh;
+        }
+        return;
+      }
       a.dataset.roImg = '1';
-      const url = imgCleanUrl(a.textContent && /^https?:\/\//.test(a.textContent.trim()) ? a.textContent.trim() : a.getAttribute('href'));
+      let url = imgCleanUrl(a.textContent && /^https?:\/\//.test(a.textContent.trim()) ? a.textContent.trim() : a.getAttribute('href'));
       if (!/^https?:\/\/[^/]+\.[^/]+/.test(url)) return;
       // A trailing dot typed by the user would break the native link too.
       if (a.getAttribute('href') !== url && imgCleanUrl(a.getAttribute('href')) === url) a.setAttribute('href', url);
-      a.parentNode.insertBefore(imgMakeButton(url), a.nextSibling);
+      // WME's linkifier can cut a long link (e.g. at "="): the rest sits
+      // right after the link as plain text. Join it, so a click opens the
+      // whole address, and hide that rest (the link shows a short text).
+      let joined = false;
+      const tn = imgAfterTextNode(a);
+      if (tn && IMG_CONT_START_RE.test(tn.data)) {
+        const m = /^[^\s<>"'`]+/.exec(tn.data);
+        const full = m ? imgCleanUrl(url + m[0]) : url;
+        const cont = full.startsWith(url) ? full.slice(url.length) : '';
+        if (cont) {
+          const hid = document.createElement('span');
+          hid.className = IMG_HIDE_CLASS;
+          hid.style.display = 'none';
+          hid.textContent = cont;
+          tn.data = tn.data.slice(cont.length);
+          tn.parentNode.insertBefore(hid, tn);
+          url = full;
+          joined = true;
+          a.setAttribute('href', url);
+        }
+      }
+      const short = imgShortText(url);
+      if (short !== url || joined) {
+        a.dataset.roFull = a.textContent;
+        a.dataset.roShort = short;
+        a.title = url;
+        if (a.childNodes.length === 1 && a.firstChild.nodeType === 3) a.firstChild.data = short;
+        else a.textContent = short;
+      }
+      if (imgHostOk(url)) a.parentNode.insertBefore(imgMakeButton(url), a.nextSibling);
+      const gps = gmapsCoords(url);
+      if (gps) a.parentNode.insertBefore(imgMakeGpsButton(gps), a.nextSibling);
     });
-    // Plain-text URLs.
+    // Plain-text URLs (links WME did not make): 🖼 for picture hosts, a
+    // short clickable link for very long ones.
     const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         if (!n.data || n.data.indexOf('http') < 0) return NodeFilter.FILTER_REJECT;
         const el = n.parentElement;
-        if (!el || el.closest(`form, textarea, input, wz-textarea, a, script, style, .${IMG_BTN_CLASS}`)) return NodeFilter.FILTER_REJECT;
+        if (!el || el.closest(`form, textarea, input, wz-textarea, a, script, style, .${IMG_BTN_CLASS}, .${IMG_HIDE_CLASS}`)) return NodeFilter.FILTER_REJECT;
         // Already handled: we split after the URL and put our button right
         // after this node (v0.46.2 - without this check every poll added
         // one more button after the same link).
@@ -18085,24 +19900,39 @@
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach((node) => {
-      // Keep React's text node (text before the URL + the URL), add our
-      // button and the rest after it.
-      let current = node;
-      let guard = 0;
-      while (current && guard++ < 10) {
-        IMG_URL_RE.lastIndex = 0;
-        const m = IMG_URL_RE.exec(current.data);
-        if (!m) return;
+      const todo = [];
+      for (const m of node.data.matchAll(IMG_URL_RE)) {
         const url = imgCleanUrl(m[0]);
-        const end = m.index + url.length;
-        const after = current.data.slice(end);
-        current.data = current.data.slice(0, end);
-        const btn = imgMakeButton(url);
-        current.parentNode.insertBefore(btn, current.nextSibling);
-        if (!after) return;
-        const rest = document.createTextNode(after);
-        btn.parentNode.insertBefore(rest, btn.nextSibling);
-        current = rest;
+        const long = url.length > IMG_LONG_URL_CHARS;
+        const host = imgHostOk(url);
+        const gps = gmapsCoords(url);
+        if (long || host || gps) todo.push({ start: m.index, end: m.index + url.length, url, long, host, gps });
+      }
+      // From the last match to the first, so earlier offsets stay valid.
+      for (let i = todo.length - 1; i >= 0; i--) {
+        const t = todo[i];
+        if (t.end < node.data.length) node.splitText(t.end); // keep React's node, the rest goes after our button
+        let after;
+        if (t.long) {
+          const mid = t.start > 0 ? node.splitText(t.start) : node;
+          const link = document.createElement('a');
+          link.href = t.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = imgShortText(t.url);
+          link.title = t.url;
+          link.dataset.roImg = '1';
+          link.dataset.roShort = link.textContent;
+          link.dataset.roFull = t.url;
+          mid.parentNode.insertBefore(link, mid);
+          mid.remove();
+          after = link;
+        } else {
+          after = node;
+        }
+        if (t.gps) after.parentNode.insertBefore(imgMakeGpsButton(t.gps), after.nextSibling);
+        if (t.host) after.parentNode.insertBefore(imgMakeButton(t.url), after.nextSibling);
+        if (!node.isConnected) break;
       }
     });
   }
@@ -18325,7 +20155,22 @@
 
   function imgRemoveAll() {
     document.querySelectorAll(`.${IMG_BTN_CLASS}`).forEach((b) => b.remove());
-    document.querySelectorAll('a[data-ro-img]').forEach((a) => delete a.dataset.roImg);
+    // give the cut-off rest of a joined link back to its text, restore texts
+    document.querySelectorAll(`.${IMG_HIDE_CLASS}`).forEach((h) => {
+      const nx = h.nextSibling;
+      if (nx && nx.nodeType === 3) nx.data = h.textContent + nx.data;
+      else h.replaceWith(document.createTextNode(h.textContent));
+    });
+    document.querySelectorAll('a[data-ro-img]').forEach((a) => {
+      if (a.dataset.roShort) {
+        if (a.childNodes.length === 1 && a.firstChild.nodeType === 3) a.firstChild.data = a.dataset.roFull;
+        else a.textContent = a.dataset.roFull;
+        a.removeAttribute('title');
+        delete a.dataset.roShort;
+        delete a.dataset.roFull;
+      }
+      delete a.dataset.roImg;
+    });
     imgCloseViewer();
   }
 
@@ -20594,11 +22439,17 @@
     await buildSettingsTab();
     attachSegmentAutomation();
     registerCutShortcut();
+    registerReverseNodesShortcut();
     phRegisterShortcuts();
     scStartSync();
     if (settings.forceSidebarOpen) startForceSidebarOpenWatchdog();
     if (settings.unpublishedSegmentsWarning) startUnpublishedWarnWatchdog();
     if (settings.lock1Badges) startLock1Badges();
+    if (settings.reverseNodesBadges) startRvnBadges();
+    if (settings.reverseNodesAuto) startRva();
+    if (settings.closureByDirection) startRcd();
+    if (settings.phToolbar) startPhBar();
+    registerClosureByDirectionShortcut();
     if (settings.mapNoteTitles || settings.mapNoteHover) startMapNotes();
     if (settings.dupVertexGuard) startDvg();
     if (settings.saveErrorTurns) startSve();

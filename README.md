@@ -37,6 +37,9 @@ Rest the mouse for a moment on the red symbol of a closure (just passing over it
 
 If the same closure is also set on other segments, the window says so ("🔗 The same closure is also on other segments"), and **Edit**, **Duplicate**, **Next day** and **Delete** first ask where to apply: **only this segment**, **the whole street**, **all with the same closure** (same description, period and event) or **the whole event**. For several segments WME's shared form from the "Road closures" tab is used; **Delete** removes them all at once after a confirmation (unsaved, Ctrl+Z undoes it). Only the closures in the area loaded on the map are taken into account.
 
+### Closure on the driving direction
+With two or more segments selected, a **🚧 Closure by direction** button adds (unsaved) one closure per segment on the direction it is driven: A → B forward, B → A backward, both directions for two-way segments. WME's own form applies one direction to all the selected segments, so a one-way segment would get a closure on the side with no traffic. You choose the reason, start, end and "Turn off traffic detection". Also a command in Keyboard Shortcuts.
+
 ### Road shield from the street name
 For a selected segment whose street has no road shield but whose name starts with the road code, a **🛡 Set the shield** button appears at the top of the panel: DC300 → Communal road "300", DJ / DN → County / National road with the number only, A1 → Motorway, E60 → European road, DEX… → Expressway. Alternate names are checked too. As with the WME dialog, the shield is set on the street, so on every segment that has it; it is an unsaved edit (Undo works).
 
@@ -54,6 +57,9 @@ When you select a segment or a node, a speaker icon appears next to the green ar
 
 ### Junction Box route warnings
 When you select, create or edit a Junction Box, a warning lists its routes that are **not allowed** (from which segment, to which segment, why), with the route drawn on the map. After saving, the warning stays if the saved JB still has such routes.
+
+### Reversed nodes (⇄)
+One-way segments drawn **B → A** show a blue pill with two arrows in the current view. Hover for a card with **↔ Reverse the nodes**: the segment becomes A → B with the **same driving direction** (same checks as the rest of the script). When you turn a two-way segment into a one-way B → A, a card "Reverse the nodes?" offers the same, with an "Apply automatically in this editing session" checkbox. Can be turned off in the settings. The pill is not shown on walking segments.
 
 ### Less crowded map
 - **Smaller map icons:** map problems at half size, permanent hazards a little smaller, the big old-style camera and railroad-crossing pins at the size of the other hazards.
@@ -73,10 +79,10 @@ The icons are the ones WME uses in its own segment panel.
 
 It also hosts the tools below.
 
-- **Cut segment (✂️, shortcut `X`).** Arms a global cut mode. You don't need to select a segment first. A dot and a dashed guide snap to the nearest loaded segment as you move the mouse, and one click splits that segment exactly there. The cut is an ordinary unsaved edit (Undo works). `Esc` cancels.
+- **Cut segment (✂️, shortcut `X`).** Arms a global cut mode. You don't need to select a segment first. A dot and a dashed guide snap to the nearest loaded segment as you move the mouse, and one click splits that segment exactly there. The cut is an ordinary unsaved edit (Undo works). `Esc` cancels. Two pills next to the cut point show the length of the two pieces that would result (towards A and towards B), so you don't have to drag the node afterwards to hit a length.
 - **Quick house numbers ("HN rapid").** Adds sequential house numbers with each map click: a free prefix plus an increasing or decreasing number or letter suffix. Each number goes on the nearest segment of the same street. It turns on the house-number layer and checks for duplicates along the whole street before each addition.
 - **Move nodes.** Moves node A or node B inwards or outwards along the existing geometry by a set distance in meters. It also works at junctions and forks: the roads that continue straight take over the freed path, the others keep their departure angle, and when it is not clear which road continues, the panel lets you pick it. Unneeded geometry points near the node are removed automatically (can be turned off).
-- **⚠️PH hazards menu.** A copy of WME's "+" > Hazard menu, always at hand: all the hazard types (with their groups, icons and shortcuts), a click starts placing the hazard. For the hazards that have no key in WME you can pick your own (click "⌨" next to them); if the key is already used, you see which command has it and can replace it.
+- **⚠️PH hazards toolbar.** Its own bar, always on screen (not tied to the selection): drag it by "⋮", it remembers its position and, if you shrink the window and it would fall off the map, moves by itself into the visible area. It can be turned off in the settings. It opens a copy of WME's "+" > Hazard menu, always at hand: all the hazard types (with their groups, icons and shortcuts), a click starts placing the hazard. For the hazards that have no key in WME you can pick your own (click "⌨" next to them); if the key is already used, you see which command has it and can replace it.
 - **Segment parameter automation.** When you press "Unpaved" or a road-type button, the script sets speed limits, lock level and headlights according to the community's rules.
 
 ### Livemap publish status
@@ -118,7 +124,8 @@ These extra controls appear in the native **Turn instructions** dialog. Nothing 
 - **Visible line breaks** (also only in the Update Request / Map Problem windows). The Waze app shows comments without line breaks. When you send, the script can replace paragraph and line breaks with visible separators, with a preview of what the user will see in the app. The preview has a "Don't show again this session" checkbox.
 - **Bigger reply box**: 12 lines.
 - **Time in the conversation.** The messages of an UR conversation show the date with hour and minute (e.g. "25 November 2026, 20:17"), so you can see when each one answered.
-- **Image link preview.** A 🖼 button after links in the conversation opens the picture in a window inside the editor (zoom with the wheel, drag to pan, rotate). Works with direct picture links and hosting pages like imgbb / ibb.co, imgur, postimg. A dot typed after the link is ignored.
+- **Image link preview.** A 🖼 button after links to picture sites (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time) opens the picture in a window inside the editor (zoom with the wheel, drag to pan, rotate). Other links (Google Maps, news…) get no button. Links longer than ~70 characters are shown shortened (full address in the tooltip) and a click opens the whole link, even when WME cut it into pieces. A dot typed after the link is ignored.
+- **Google Maps links: 📍 jump to the map.** Next to a Google Maps link with coordinates (place pin, view center, `q=` / `ll=` / `destination=`…), a 📍 button centers the map on that point. Short `maps.app.goo.gl` links carry no coordinates, so they get none.
 
 ---
 

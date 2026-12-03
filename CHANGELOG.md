@@ -23,6 +23,74 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-03 - v0.76.0 - Linkuri Google Maps: buton 📍 „sari pe hartă”
+
+- La linkurile Google Maps din conversațiile UR / MP apare un buton 📍 care centrează harta (zoom minim 17, cu cercul pulsatoriu de la coordonate) pe punctul GPS din link. Ordinea: pinul locului (`!3d…!4d…`), apoi centrul vizualizării (`@lat,lon`), apoi parametrii `q` / `ll` / `query` / `destination` și `/maps/place|search/lat,lon`. Linkurile scurte `maps.app.goo.gl` nu conțin coordonate, deci nu primesc buton. Ține de opțiunea „Previzualizare poze din linkuri”.
+
+## 2026-12-03 - v0.75.1 - Fix: alipirea linkurilor tăiate de WME
+
+- Pe MUR 27723034 (verificat live) restul linkului Google Maps, după „/data”, nu se alipea: WME îl pune într-un `<span>` cu text + `<br>` (linia se termină cu enter), iar scriptul accepta doar span cu un singur copil. Acum se ia primul text din span, iar linkul complet (396 de caractere în exemplu) se deschide la click.
+
+## 2026-12-03 - v0.75.0 - Previzualizare poze: doar site-uri de poze + linkuri lungi scurtate
+
+- Butonul 🖼 din conversațiile UR / MP apare doar la linkurile către site-uri de găzduire a pozelor: ibb.co, imgbb.com, imgur.com, postimg.cc, postimages.org, imgbox.com, freeimage.host, iili.io, prnt.sc (lista se completează în timp, `IMG_HOSTS` din script). Linkurile Google Maps sau alte site-uri nu mai primesc buton.
+- Linkurile mai lungi de ~70 de caractere se afișează scurtat (primele 56 + „…”), cu adresa întreagă în tooltip. Când WME taie un link lung în bucăți (ex. la „=” într-un link Google Maps), restul se alipește: click deschide linkul întreg.
+
+## 2026-12-03 - v0.74.0 - Bara „⚠️PH” permanentă, mutabilă
+
+- Meniul de pericole permanente „⚠️PH” iese din bara rapidă a segmentului și devine o bară proprie, mereu pe ecran (independentă de selecție). Același meniu ca înainte (copia lui „+” > Pericol, cu scurtăturile „⌨”).
+- Se mută trăgând de „⋮”; poziția se ține minte între sesiuni (relativ la harta vizibilă). Dublu click pe „⋮” o readuce la poziția implicită (jos în stânga hărții).
+- Dacă fereastra browserului se micșorează (sau panoul lateral se schimbă) și bara ar ieși din partea vizibilă a hărții, se mută singură în zona vizibilă; când fereastra se mărește la loc, revine unde fusese pusă.
+- Setare nouă: „Bară ⚠️PH permanentă” (activă implicit).
+
+## 2026-12-02 - v0.72.4 - După inversarea nodurilor, harta arată A / B corect (WME Bug fix)
+
+- Reparat: după „Inversează nodurile”, panoul din stânga spunea A → B, dar pe hartă marcajele A și B rămâneau pe capetele vechi (și după salvare), până la reîncărcarea hărții. WME nu redesenează un segment al cărui geometrie are aceleași puncte în ordine inversă; scriptul îi corectează acum desenul după inversare (și la Undo/Redo pe segmentul selectat).
+
+## 2026-12-02 - v0.72.3 - Fără pastila de noduri inversate pe segmente pietonale
+
+- Pastila ⇄ („noduri inversate”) nu mai apare pe segmentele de tip Traseu de mers pe jos, Promenadă pietonală și Scări.
+
+## 2026-12-02 - v0.72.2 - Butonul „Inversează nodurile” din pastilă nu mai e anulat de clic
+
+- Reparat: la clic real pe „↔ Inversează nodurile” din cardul pastilei ⇄ nu se întâmpla nimic - la apăsarea mouse-ului, protecția pentru selecția prin tragere (cea care ascunde cardurile pastilelor) ștergea cardul înainte să se termine clicul. Cardul pastilei de noduri inversate și cardul „Inversez nodurile?” sunt acum excepții, ca celelalte carduri ale scriptului.
+
+## 2026-12-02 - v0.72.1 - Inversare automată: întrebarea nu mai dispare după un Ctrl+Z
+
+- Reparat: după orice Ctrl+Z din sesiune, întrebarea „Inversez nodurile?” (v0.71) nu mai apărea până la reîncărcarea WME, pentru că scriptul credea că orice schimbare vine dintr-un Undo/Redo. Acum recunoaște Undo, Redo și editările noi după felul în care se schimbă istoricul WME.
+- Verificat în sandbox că inversarea merge și când segmentul B → A are un capăt neconectat (segment existent și segment nou, rezultat din tăiere, cu celălalt capăt la un giratoriu); nu s-a adăugat nicio blocare pentru capete neconectate.
+
+## 2026-12-02 - v0.72.0 - Lungimile bucăților la tăiere + închidere pe sensul de circulație
+
+- **Tăiere (X):** lângă punctul de tăiere apar două pastile cu lungimea segmentelor care ar rezulta (spre A și spre B). Setare nouă „Tăiere segment: lungimea celor două bucăți”.
+- **Închidere pe sens:** când sunt selectate 2+ segmente apare butonul „🚧 Închidere pe sens”; adaugă (nesalvat) câte o închidere pe sensul în care circulă fiecare segment (A→B înainte, B→A înapoi, două sensuri ambele), cu motiv, început, sfârșit și „Dezactivează detecția traficului”. Comandă și în Scurtături Tastatură. Setare nouă „Închidere pe sensul de circulație”.
+
+## 2026-12-02 - v0.71.0 - Inversare automată la sens unic B → A
+
+- Când treci un segment cu dublu sens pe sens unic **B → A**, apare un card „Inversez nodurile?”: „Inversează” îl face A → B cu același sens de circulație (aceleași reguli și verificări ca la pastila „Noduri inversate”), „Nu acum” îl lasă cum e.
+- Bifa „Aplică automat în această sesiune de editare” face inversarea direct, fără întrebare, până reîncarci WME (nu se ține minte între sesiuni).
+- Nu se declanșează la Undo (la Redo poate întreba din nou). Dacă nodurile nu se pot inversa, segmentul rămâne cum l-ai făcut și un mesaj spune de ce.
+- Setare nouă „Inversare automată la sens unic B → A” (activă implicit).
+
+## 2026-12-02 - v0.70.0 - „Noduri inversate”: indicator + inversare A↔B
+
+- Pe segmentele sens unic **B → A** din vizualizarea curentă apare o
+  pastilă albastră cu două săgeți. La hover se deschide un card cu
+  butonul „↔ Inversează nodurile”: segmentul devine A → B, cu **același
+  sens de circulație** (geometria se întoarce, direcția devine A → B).
+- Păstrează: viraje (permise/interzise), vitezele, numerele de imobil
+  (rămân exact unde erau), flagurile „viraje verificate”, conexiunile
+  la segmentele vecine.
+- Dacă nu se poate, pastila e gri și cardul spune de ce: segment într-o
+  Boxă de Intersecție / sens giratoriu, închideri pe segment sau pe
+  vecini, vecini blocați sau neîncărcați, lipsă de permisiuni, segmente noi (nesalvate) cu numere de imobil, restricții,
+  informații de benzi, flaguri de radar, pericole pe segment.
+- După operație, scriptul verifică topologia, virajele și numerele de
+  imobil; dacă ceva nu se potrivește, anulează tot automat. Nu salvează
+  nimic (Ctrl+Z anulează).
+- Setare nouă „Noduri inversate” (activă implicit) și scurtătură
+  opțională în „Scurtături Tastatură”.
+
 ## 2026-11-30 - v0.69.1 - Confirmare la tastă ocupată în meniul ⚠️PH
 
 - Când aloci din meniul „⚠️PH” o tastă deja folosită, apare aceeași

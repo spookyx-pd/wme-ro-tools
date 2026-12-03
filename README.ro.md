@@ -39,6 +39,9 @@ Lipești (sau iei din clipboard cu **📋 Lipește**) un permalink WME (www sau 
 
 Dacă aceeași închidere e pusă și pe alte segmente, fereastra o spune („🔗 Aceeași închidere e și pe alte segmente”), iar **Editează**, **Duplicat**, **Ziua următoare** și **Șterge** întreabă întâi unde se aplică: **doar segmentul acesta**, **pe toată strada**, **toate cu aceeași închidere** (aceeași descriere, același interval, același eveniment) sau **tot evenimentul**. Pentru mai multe segmente se folosește fișa comună a WME din tabul „Drumuri închise”; **Șterge** le șterge pe toate deodată, după confirmare (nesalvat, Ctrl+Z anulează). Se iau în calcul doar închiderile din zona încărcată pe hartă.
 
+### Închidere pe sensul de circulație
+Când sunt selectate 2 sau mai multe segmente, butonul **🚧 Închidere pe sens** adaugă (nesalvat) câte o închidere pe sensul în care circulă fiecare segment: A → B înainte, B → A înapoi, ambele sensuri la dublu sens. Formularul WME aplică o singură direcție tuturor segmentelor selectate, deci un sens unic ar primi o închidere pe sensul fără trafic. Alegi motivul, începutul, sfârșitul și „Dezactivează detecția traficului”. Comandă și în Scurtături Tastatură.
+
 ### Insigna de drum din numele străzii
 La un segment selectat a cărui stradă nu are insignă, dar numele începe cu codul drumului, sus în panou apare butonul **🛡 Setează insigna**: DC300 → Drum Comunal „300”, DJ / DN → Drum Județean / Național cu doar numărul, A1 → Autostradă, E60 → Drum European, DEX… → Drum Expres. Se iau în calcul și numele alternative. Ca în dialogul WME, insigna se aplică străzii, deci tuturor segmentelor care o au; e o modificare nesalvată (merge Undo).
 
@@ -56,6 +59,9 @@ Când selectezi un segment sau un nod, lângă săgeata verde a unui viraj ale c
 
 ### Avertizare rute nepermise în Junction Box
 Când selectezi, creezi sau modifici un Junction Box, o avertizare arată rutele **nepermise** (dinspre ce segment, spre ce segment, de ce), cu ruta desenată pe hartă. După salvare, avertizarea rămâne dacă JB-ul salvat mai are astfel de rute.
+
+### Noduri inversate (⇄)
+Pe segmentele sens unic **B → A** din vizualizarea curentă apare o pastilă albastră cu două săgeți. La hover se deschide un card cu **↔ Inversează nodurile**: segmentul devine A → B, cu **același sens de circulație** (aceleași verificări ca în restul scriptului). Când treci un segment cu dublu sens pe sens unic B → A, un card „Inversez nodurile?” oferă același lucru, cu bifa „Aplică automat în această sesiune de editare”. Se poate opri din setări. Pastila nu apare pe segmentele pietonale.
 
 ### Hartă mai aerisită
 - **Iconițe mai mici:** problemele de hartă la jumătate, pericolele permanente puțin mai mici, pinii mari în stil vechi ai camerelor și trecerilor CF la mărimea celorlalte pericole.
@@ -75,10 +81,10 @@ Iconițele sunt cele pe care WME le folosește în propriul panou al segmentului
 
 Tot aici sunt și uneltele de mai jos.
 
-- **Taie segmentul (✂️, scurtătura `X`).** Armează un mod de tăiere global, fără să fie nevoie de un segment selectat. Un punct și o linie punctată urmăresc mouse-ul și se prind de cel mai apropiat segment încărcat. Un click taie segmentul exact acolo. Tăierea e o modificare nesalvată obișnuită (merge Undo). `Esc` anulează.
+- **Taie segmentul (✂️, scurtătura `X`).** Armează un mod de tăiere global, fără să fie nevoie de un segment selectat. Un punct și o linie punctată urmăresc mouse-ul și se prind de cel mai apropiat segment încărcat. Un click taie segmentul exact acolo. Tăierea e o modificare nesalvată obișnuită (merge Undo). `Esc` anulează. Două pastile lângă punctul de tăiere arată lungimea celor două bucăți care ar rezulta (spre A și spre B), ca să nu mai tragi de nod după tăiere ca să nimerești lungimea.
 - **HN rapid (numere de imobil).** Adaugă numere de imobil secvențiale la fiecare click pe hartă: un prefix liber plus un sufix număr sau literă, crescător sau descrescător. Numărul ajunge pe cel mai apropiat segment al aceleiași străzi. Pornește singur stratul de numere și verifică dublurile pe toată strada înainte de fiecare adăugare.
 - **Mutare noduri.** Mută nodul A sau B spre interior sau exterior, de-a lungul geometriei existente, cu o distanță în metri. Merge și la intersecții și bifurcații: drumurile care continuă în linie preiau traseul eliberat, celelalte își păstrează unghiul de plecare, iar când nu e clar care drum continuă, panoul te lasă să alegi. Punctele de geometrie inutile de lângă nod se elimină automat (se poate opri).
-- **Meniul de pericole ⚠️PH.** O copie a meniului WME „+” > Pericol, mereu la îndemână: toate tipurile de pericole (cu grupele, iconițele și scurtăturile lor), iar un click începe plasarea pericolului. Pentru pericolele care n-au tastă în WME îți poți alege una (click pe „⌨” lângă ele); dacă tasta e deja folosită, vezi ce comandă o are și o poți înlocui.
+- **Bara de pericole ⚠️PH.** O bară proprie, mereu pe ecran (independentă de selecție): o muți trăgând de „⋮”, își ține minte poziția și, dacă micșorezi fereastra și ar ieși din hartă, se mută singură în zona vizibilă. Se poate opri din setări. Deschide o copie a meniului WME „+” > Pericol, mereu la îndemână: toate tipurile de pericole (cu grupele, iconițele și scurtăturile lor), iar un click începe plasarea pericolului. Pentru pericolele care n-au tastă în WME îți poți alege una (click pe „⌨” lângă ele); dacă tasta e deja folosită, vezi ce comandă o are și o poți înlocui.
 - **Automatizare parametri segment.** Când apeși „Neasfaltat” sau un buton de tip de drum, scriptul setează viteza, nivelul de blocare și farurile după regulile comunității.
 
 ### Stare publicare pe Livemap
@@ -120,7 +126,8 @@ Butoanele apar în fereastra nativă **Instrucțiuni viraje**. Nimic nu ajunge p
 - **Rânduri noi vizibile** (tot doar în ferestrele UR / MP). Aplicația Waze afișează comentariile fără rânduri noi. La trimitere, scriptul poate înlocui paragrafele și rândurile noi cu separatoare vizibile, cu o previzualizare a ce vede utilizatorul în aplicație. Previzualizarea are bifa „Nu mai arăta în această sesiune”.
 - **Casetă de răspuns mai mare:** 12 rânduri.
 - **Ora în conversație.** Mesajele din conversația unui UR au data cu ora și minutul (ex. „25 Noiembrie 2026, 20:17”), ca să se vadă când a răspuns fiecare.
-- **Previzualizare poze din linkuri.** Un buton 🖼 după linkurile din conversație deschide poza într-o fereastră în editor (zoom cu rotița, mutare prin tragere, rotire). Merge cu linkuri directe la poze și cu pagini ca imgbb / ibb.co, imgur, postimg. Punctul pus după link e ignorat.
+- **Previzualizare poze din linkuri.** Un buton 🖼 după linkurile către site-uri de poze (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) deschide poza într-o fereastră în editor (zoom cu rotița, mutare prin tragere, rotire). Celelalte linkuri (Google Maps, știri…) nu primesc buton. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă în tooltip), iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți. Punctul pus după link e ignorat.
+- **Linkuri Google Maps: 📍 sari pe hartă.** Lângă un link Google Maps cu coordonate (pinul locului, centrul vizualizării, `q=` / `ll=` / `destination=`…), un buton 📍 centrează harta pe acel punct. Linkurile scurte `maps.app.goo.gl` nu conțin coordonate, deci nu primesc buton.
 
 ---
 
