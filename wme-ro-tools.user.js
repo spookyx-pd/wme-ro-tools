@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.76.0
+// @version      0.76.3
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.76.0';
+  const SCRIPT_VERSION = '0.76.3';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -1865,7 +1865,7 @@
       'jbWarnings',
       L('Avertizare rute nepermise în Junction Box', 'Junction Box: routes not allowed warning'),
       L('Când selectezi, creezi sau modifici un JB, arată rutele lui nepermise (dinspre ce segment, spre ce segment, de ce).', 'When you select, create or edit a JB, shows its routes that are not allowed (from which segment, to which segment, why).'),
-      L('Doar cât timp e selectat un singur Junction Box (click pe el, imediat după ce îl creezi sau cât îl modifici): fereastra de sub bara de sus listează rutele nepermise - dinspre ce stradă / segment, spre ce stradă / segment, prin câte segmente și motivul (interzisă, viraj dificil, restricție după program sau pe vehicule). Mouse-ul pe un rând desenează ruta pe hartă. Nu apare dacă toate rutele sunt permise. ✕ o ascunde până se schimbă rutele. Utilă mai ales când un JB recreat apare cu ruta principală dezactivată (bug WME).', 'Only while a single Junction Box is selected (clicked, just created or being edited): the window under the top bar lists the routes that are not allowed - from which street / segment, to which street / segment, through how many segments and why (not allowed, difficult turn, scheduled or vehicle restriction). Hovering a row draws the route on the map. It does not appear if all routes are allowed. ✕ hides it until the routes change. Useful especially when a recreated JB comes with its main route disabled (WME bug).')
+      L('Doar cât timp e selectat un singur Junction Box (click pe el, imediat după ce îl creezi sau cât îl modifici): fereastra de sub bara de sus listează rutele nepermise - dinspre ce stradă / segment, spre ce stradă / segment, prin câte segmente și motivul (interzisă, viraj dificil, restricție după program sau pe vehicule). Mouse-ul pe un rând desenează ruta pe hartă. Se numără perechile intrare → ieșire, nu rutele: între aceeași intrare și ieșire pot exista mai multe rute prin JB („1 din 5 - Schimbă ruta”), iar doar una poate fi permisă; perechea e raportată doar dacă nicio rută a ei nu e permisă. Nu apare dacă fiecare pereche are o rută permisă. ✕ o ascunde până se schimbă rutele. Utilă mai ales când un JB recreat apare cu ruta principală dezactivată (bug WME).', 'Only while a single Junction Box is selected (clicked, just created or being edited): the window under the top bar lists the routes that are not allowed - from which street / segment, to which street / segment, through how many segments and why (not allowed, difficult turn, scheduled or vehicle restriction). Hovering a row draws the route on the map. Entry → exit pairs are counted, not routes: the same entry and exit can have several routes through the JB ("1 of 5 - Change route") and only one can be allowed; a pair is reported only when none of its routes is allowed. It does not appear if every pair has an allowed route. ✕ hides it until the routes change. Useful especially when a recreated JB comes with its main route disabled (WME bug).')
     );
     addToggle(
       'urImagePreview',
@@ -5498,32 +5498,52 @@
     }
   }
 
-  // Segments that currently carry a pill (= one-way B -> A, in view) split
-  // into those the reversal accepts (dry run: same checks as the real run)
-  // and those it refuses.
-  function rvnVisiblePlan() {
+  // Named street of a segment, or null. An unnamed "street" is one id shared
+  // by every unnamed segment of a city, so it never counts as one street.
+  function rvnStreetId(segmentId) {
+    try {
+      const seg = rvnSeg(segmentId);
+      if (!seg || seg.primaryStreetId == null) return null;
+      const st = sdk.DataModel.Streets.getById({ streetId: seg.primaryStreetId });
+      return st && String(st.name || '').trim() ? seg.primaryStreetId : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // The segments that currently carry a pill (= one-way B -> A, in view) and
+  // are on the same street as `segmentId`.
+  function rvnStreetPillIds(segmentId) {
+    const sid = rvnStreetId(segmentId);
+    if (sid == null) return [];
+    return [...rvnState.badges.keys()].filter((id) => rvnStreetId(id) === sid);
+  }
+
+  // The street's segments split into those the reversal accepts (dry run: same
+  // checks as the real run) and those it refuses.
+  function rvnStreetPlan(segmentId) {
     const ok = [];
     const skipped = [];
-    rvnState.badges.forEach((el, id) => {
+    rvnStreetPillIds(segmentId).forEach((id) => {
       const a = rvnAnalyze(id, true);
       (a.reasons.length === 0 ? ok : skipped).push(id);
     });
     return { ok, skipped };
   }
 
-  // v0.73.0: reverse the nodes of every pill segment in view, one after the
-  // other (each `rvnReverse` re-checks the segment and rolls itself back on
-  // failure; the result stays unsaved, Ctrl+Z walks it back step by step).
-  async function rvnApplyAll() {
+  // Reverse the nodes of the street's pill segments, one after the other (each
+  // `rvnReverse` re-checks the segment and rolls itself back on failure; the
+  // result stays unsaved, Ctrl+Z walks it back step by step).
+  async function rvnApplyStreet(segmentId) {
     rvnHideMenu();
     if (!rvnBulkAllowed()) return;
     if (rvnState.busy) {
       phShowToast(L('Altă inversare e în curs.', 'Another reversal is running.'), true);
       return;
     }
-    const plan = rvnVisiblePlan();
+    const plan = rvnStreetPlan(segmentId);
     if (!plan.ok.length) {
-      phShowToast(L('Nu e niciun segment de pe hartă la care să se poată inversa nodurile.', 'No segment in view can have its nodes reversed.'), true);
+      phShowToast(L('Niciun segment de pe această stradă nu se poate inversa.', 'No segment of this street can have its nodes reversed.'), true);
       return;
     }
     let done = 0;
@@ -5720,19 +5740,19 @@
       btn.onmouseenter = null;
     }
     foot.appendChild(btn);
-    // v0.73.0: the same for every pill segment in view (dry run in the label).
-    if (rvnState.badges.size > 1 && rvnBulkAllowed()) {
-      const plan = rvnVisiblePlan();
+    // The same for the other pill segments of this street (dry run in the label).
+    if (rvnBulkAllowed() && rvnStreetPillIds(segmentId).length > 1) {
+      const plan = rvnStreetPlan(segmentId);
       const all = icButton(
-        L(`↔ Toate de pe hartă (${plan.ok.length})`, `↔ All in view (${plan.ok.length})`),
+        L(`↔ Toată strada (${plan.ok.length})`, `↔ Whole street (${plan.ok.length})`),
         plan.ok.length
           ? L(
-              `Inversează nodurile la ${plan.ok.length} segmente B → A de pe hartă${plan.skipped.length ? ` (${plan.skipped.length} nu se pot: ${rvnIdList(plan.skipped)})` : ''}. Nesalvat, Ctrl+Z anulează.`,
-              `Reverses the nodes of ${plan.ok.length} B → A segments in view${plan.skipped.length ? ` (${plan.skipped.length} cannot: ${rvnIdList(plan.skipped)})` : ''}. Unsaved, Ctrl+Z undoes it.`
+              `Inversează nodurile la ${plan.ok.length} segmente B → A din această stradă, vizibile pe hartă${plan.skipped.length ? ` (${plan.skipped.length} nu se pot: ${rvnIdList(plan.skipped)})` : ''}. Nesalvat, Ctrl+Z anulează.`,
+              `Reverses the nodes of ${plan.ok.length} B → A segments of this street that are in view${plan.skipped.length ? ` (${plan.skipped.length} cannot: ${rvnIdList(plan.skipped)})` : ''}. Unsaved, Ctrl+Z undoes it.`
             )
-          : L('Niciun segment de pe hartă nu se poate inversa', 'No segment in view can be reversed'),
+          : L('Niciun segment de pe această stradă nu se poate inversa', 'No segment of this street can be reversed'),
         () => {
-          if (plan.ok.length) rvnApplyAll();
+          if (plan.ok.length) rvnApplyStreet(segmentId);
         },
         'secondary'
       );
@@ -20305,7 +20325,13 @@
     jbClearRoute();
   }
 
-  // Routes of a JB: { turns, bad } (bad = isAllowed === false).
+  // Routes of a JB, counted by entry → exit PAIR (v0.76.1). One pair can have
+  // several possible routes through the box ("1 of 5 - Change route") and
+  // only one of them can be allowed, so a pair is a problem only when NONE of
+  // its routes is allowed. Returns { turns, total (= pairs), bad, pairList }:
+  // `bad` holds one representative route (the shortest) per pair without an
+  // allowed route, with `alts` = how many routes that pair has; `pairList`
+  // has every pair ({ from, to, ok, rep }), for the entry → exit overview.
   function jbRoutes(id) {
     let turns = [];
     try {
@@ -20313,7 +20339,28 @@
     } catch (e) {
       turns = [];
     }
-    return { turns, bad: turns.filter((x) => x && x.isAllowed === false) };
+    const pairs = new Map();
+    turns.forEach((x) => {
+      if (!x) return;
+      const k = `${x.fromSegmentId}${x.fromSegmentFwd ? 'F' : 'R'}>${x.toSegmentId}${x.toSegmentFwd ? 'F' : 'R'}`;
+      if (!pairs.has(k)) pairs.set(k, []);
+      pairs.get(k).push(x);
+    });
+    const bad = [];
+    const pairList = [];
+    pairs.forEach((list) => {
+      const first = list[0];
+      const allowed = list.find((x) => x.isAllowed !== false);
+      if (allowed) {
+        pairList.push({ from: first.fromSegmentId, to: first.toSegmentId, ok: true, rep: Object.assign({}, allowed, { alts: list.length }) });
+        return;
+      }
+      const best = list.reduce((a, b) => ((b.segmentPath || []).length < (a.segmentPath || []).length ? b : a));
+      const rep = Object.assign({}, best, { alts: list.length });
+      bad.push(rep);
+      pairList.push({ from: first.fromSegmentId, to: first.toSegmentId, ok: false, rep });
+    });
+    return { turns, total: pairs.size, bad, pairList };
   }
 
   // JBs created / changed and not saved yet (legacy model: isNew / isUpdated).
@@ -20354,10 +20401,10 @@
     const at = document.createElement('span');
     at.setAttribute('slot', 'header');
     if (mode === 'saved') {
-      at.textContent = L(`Salvat: ${entries.length === 1 ? 'un Junction Box are' : `${entries.length} Junction Box-uri au`} ${nBad} ${nBad === 1 ? 'rută nepermisă' : 'rute nepermise'}`, `Saved: ${entries.length === 1 ? 'a Junction Box has' : `${entries.length} Junction Boxes have`} ${nBad} ${nBad === 1 ? 'route' : 'routes'} not allowed`);
+      at.textContent = L(`Salvat: ${entries.length === 1 ? 'un Junction Box are' : `${entries.length} Junction Box-uri au`} ${nBad} ${nBad === 1 ? 'pereche intrare → ieșire nepermisă' : 'perechi intrare → ieșire nepermise'}`, `Saved: ${entries.length === 1 ? 'a Junction Box has' : `${entries.length} Junction Boxes have`} ${nBad} entry → exit ${nBad === 1 ? 'pair' : 'pairs'} not allowed`);
     } else {
       const e0 = entries[0];
-      at.textContent = L(`Junction Box: ${e0.bad.length} din ${e0.total} ${e0.total === 1 ? 'rută' : 'rute'} ${e0.bad.length === 1 ? 'nepermisă' : 'nepermise'}`, `Junction Box: ${e0.bad.length} of ${e0.total} ${e0.total === 1 ? 'route' : 'routes'} not allowed`);
+      at.textContent = L(`Junction Box: ${e0.total - e0.bad.length} din ${e0.total} perechi intrare → ieșire permise`, `Junction Box: ${e0.total - e0.bad.length} of ${e0.total} entry → exit pairs allowed`);
     }
     alert.appendChild(at);
     head.appendChild(alert);
@@ -20386,7 +20433,7 @@
         const gh = document.createElement('div');
         gh.style.cssText = 'display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-weight:600;';
         const gt = document.createElement('span');
-        gt.textContent = L(`Junction Box ${e.id} - ${e.bad.length} din ${e.total} nepermise`, `Junction Box ${e.id} - ${e.bad.length} of ${e.total} not allowed`);
+        gt.textContent = L(`Junction Box ${e.id} - ${e.total - e.bad.length} din ${e.total} perechi permise`, `Junction Box ${e.id} - ${e.total - e.bad.length} of ${e.total} pairs allowed`);
         gh.appendChild(gt);
         gh.appendChild(
           savedWarnIconButton('w-icon-recenter', L('Selectează JB-ul', 'Select the JB'), () => {
@@ -20401,22 +20448,41 @@
         );
         box.appendChild(gh);
       }
-      e.bad.forEach((r) => {
+      // Overview by entry segment: one line per entry, the exits as chips
+      // (✓ allowed / ✕ no route allowed). Hovering a chip draws a route of
+      // that pair on the map.
+      const byFrom = new Map();
+      (e.pairList || []).forEach((p) => {
+        if (!byFrom.has(p.from)) byFrom.set(p.from, []);
+        byFrom.get(p.from).push(p);
+      });
+      byFrom.forEach((list, from) => {
         const row = document.createElement('div');
-        row.style.cssText = `display:flex; align-items:flex-start; gap:6px; border-top:1px solid ${t.menuBorder}; padding:6px 2px; margin-top:6px;`;
-        const c = document.createElement('div');
-        c.style.cssText = 'flex:1; min-width:0;';
+        row.style.cssText = `border-top:1px solid ${t.menuBorder}; padding:6px 2px; margin-top:6px;`;
         const l1 = document.createElement('div');
         l1.style.fontWeight = '600';
-        l1.textContent = L(`Dinspre ${jbSegName(r.fromSegmentId)}${side(r.fromSegmentId)} → spre ${jbSegName(r.toSegmentId)}${side(r.toSegmentId)}`, `From ${jbSegName(r.fromSegmentId)}${side(r.fromSegmentId)} → to ${jbSegName(r.toSegmentId)}${side(r.toSegmentId)}`);
-        const l2 = document.createElement('div');
-        l2.style.cssText = 'opacity:0.75;';
-        l2.textContent = L(`segment ${r.fromSegmentId} → ${r.toSegmentId} · prin ${(r.segmentPath || []).length} ${(r.segmentPath || []).length === 1 ? 'segment' : 'segmente'} · ${jbReason(r)}`, `segment ${r.fromSegmentId} → ${r.toSegmentId} · through ${(r.segmentPath || []).length} segment(s) · ${jbReason(r)}`);
-        c.append(l1, l2);
-        row.appendChild(c);
-        row.appendChild(savedWarnIconButton('w-icon-recenter', L('Arată ruta pe hartă (mouse deasupra)', 'Show the route on the map (hover)'), () => jbShowRoute(r)));
-        row.addEventListener('mouseenter', () => jbShowRoute(r));
-        row.addEventListener('mouseleave', jbClearRoute);
+        l1.textContent = L(`Dinspre ${jbSegName(from)}${side(from)} →`, `From ${jbSegName(from)}${side(from)} →`);
+        row.appendChild(l1);
+        const chips = document.createElement('div');
+        chips.style.cssText = 'display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;';
+        list.forEach((p) => {
+          const chip = document.createElement('span');
+          const r = p.rep;
+          // A U-turn goes back onto the entry segment itself: no street name
+          // (it only confuses), an explicit label instead.
+          const isU = !!r.isUTurn || p.from === p.to;
+          chip.textContent = `${p.ok ? '✓' : '✕'} ${isU ? L('↩ U-turn (către ea însăși)', '↩ U-turn (to itself)') : `${jbSegName(p.to)}${side(p.to)}`}`;
+          const alts = r.alts > 1 ? L(` · ${r.alts} rute posibile`, ` · ${r.alts} possible routes`) : '';
+          const info = L(`segment ${p.from} → ${p.to}${r.isUTurn ? ' · întoarcere (U-turn)' : ''}${alts}`, `segment ${p.from} → ${p.to}${r.isUTurn ? ' · U-turn' : ''}${alts}`);
+          chip.title = p.ok ? `${L('permis', 'allowed')} · ${info}` : `${jbReason(r)} · ${info}`;
+          chip.style.cssText = p.ok
+            ? 'padding:1px 8px; border-radius:10px; border:1px solid rgba(46,160,67,0.7); background:rgba(46,160,67,0.16); cursor:default;'
+            : 'padding:1px 8px; border-radius:10px; border:1px solid rgba(229,72,77,0.85); background:rgba(229,72,77,0.22); font-weight:600; cursor:default;';
+          chip.addEventListener('mouseenter', () => jbShowRoute(r));
+          chip.addEventListener('mouseleave', jbClearRoute);
+          chips.appendChild(chip);
+        });
+        row.appendChild(chips);
         box.appendChild(row);
       });
     });
@@ -20453,7 +20519,7 @@
     const entries = [];
     ids.forEach((id) => {
       const r = jbRoutes(id);
-      if (r.bad.length) entries.push({ id, bad: r.bad, total: r.turns.length });
+      if (r.bad.length) entries.push({ id, bad: r.bad, total: r.total, pairList: r.pairList });
     });
     const sig = entries.map((e) => `${e.id}|${e.total}|${e.bad.map((x) => `${x.id}:${(x.restrictions || []).length}`).join(',')}`).join(';');
     if (sig === jbState.sig && (document.getElementById(JB_WARN_ID) || !entries.length || sig === jbState.dismissedSig)) return;
@@ -20519,7 +20585,7 @@
       const entries = [];
       found.forEach((jb) => {
         const r = jbRoutes(jb.id);
-        if (r.bad.length) entries.push({ id: jb.id, bad: r.bad, total: r.turns.length });
+        if (r.bad.length) entries.push({ id: jb.id, bad: r.bad, total: r.total, pairList: r.pairList });
       });
       if (!entries.length) return;
       jbState.saved = entries;

@@ -56,7 +56,7 @@ A small orange pill (lock + 1) next to every visible segment locked at level 1. 
 When you select a segment or a node, a speaker icon appears next to the green arrow of a turn whose lanes have a *Voice* setting other than "Waze default": a crossed speaker for "No voice", a speaker for "With voice". With nothing selected, the icons are shown for every such turn in the visible area (from zoom 16), on the incoming segment, a little before the intersection. It only uses data WME has already loaded.
 
 ### Junction Box route warnings
-When you select, create or edit a Junction Box, a warning lists its routes that are **not allowed** (from which segment, to which segment, why), with the route drawn on the map. After saving, the warning stays if the saved JB still has such routes.
+When you select, create or edit a Junction Box and some entry → exit pair has **no allowed route**, a window shows all the pairs, grouped by entry segment: the exits are green ✓ (allowed) or red ✕ (not allowed) chips, a U-turn is labelled as such, and hovering a chip draws the route on the map. Pairs are counted, not routes: the same entry and exit can have several routes through the box and only one can be allowed. After saving, the warning stays if the saved JB still has such pairs.
 
 ### Reversed nodes (⇄)
 One-way segments drawn **B → A** show a blue pill with two arrows in the current view. Hover for a card with **↔ Reverse the nodes**: the segment becomes A → B with the **same driving direction** (same checks as the rest of the script). When you turn a two-way segment into a one-way B → A, a card "Reverse the nodes?" offers the same, with an "Apply automatically in this editing session" checkbox. Can be turned off in the settings. The pill is not shown on walking segments.

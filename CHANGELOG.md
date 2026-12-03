@@ -23,6 +23,18 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-03 - v0.76.3 - JB: pastila întoarcerii U-turn
+
+- La întoarceri, pastila nu mai afișează numele străzii (se citea ca o ieșire spre ea însăși și încurca), ci textul explicit „↩ U-turn (către ea însăși)” / „↩ U-turn (to itself)”, cu ✓ sau ✕ ca la celelalte.
+
+## 2026-12-03 - v0.76.2 - Junction Box: privire de ansamblu intrare → ieșire
+
+- Fereastra de avertizare arată acum **toate perechile intrare → ieșire** ale JB-ului, grupate pe segmentul de intrare: câte o linie „Dinspre …” și, dedesubt, ieșirile ca pastile (✓ permisă / ✕ nicio rută permisă, ↩ = întoarcere U-turn). Titlul: „Junction Box: 17 din 20 perechi intrare → ieșire permise”. Mouse-ul pe o pastilă desenează o rută a perechii pe hartă; tooltip-ul spune motivul și câte rute are perechea. Rutele interioare nu mai apar ca rânduri separate.
+
+## 2026-12-03 - v0.76.1 - Junction Box: se numără perechile intrare → ieșire, nu rutele
+
+- Reparat: avertizarea spunea "29 din 47 rute nepermise" pentru un JB în care între aceeași intrare și ieșire există mai multe rute ("1 din 5 - Schimbă ruta"), iar doar una poate fi permisă. Acum se grupează rutele pe pereche intrare → ieșire (segment + sens) și o pereche e raportată doar dacă **nicio** rută a ei nu e permisă. Verificat live pe JB 168427 (segment 387303849): 47 rute, 20 perechi, **3** fără nicio rută permisă (două sunt întoarceri U-turn, marcate ca atare; a treia: 242087835 → 179590636). Titlul: "Junction Box: 3 din 20 perechi intrare → ieșire nepermise"; pe rând apare câte rute posibile are perechea.
+
 ## 2026-12-03 - v0.76.0 - Linkuri Google Maps: buton 📍 „sari pe hartă”
 
 - La linkurile Google Maps din conversațiile UR / MP apare un buton 📍 care centrează harta (zoom minim 17, cu cercul pulsatoriu de la coordonate) pe punctul GPS din link. Ordinea: pinul locului (`!3d…!4d…`), apoi centrul vizualizării (`@lat,lon`), apoi parametrii `q` / `ll` / `query` / `destination` și `/maps/place|search/lat,lon`. Linkurile scurte `maps.app.goo.gl` nu conțin coordonate, deci nu primesc buton. Ține de opțiunea „Previzualizare poze din linkuri”.
