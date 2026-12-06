@@ -23,6 +23,47 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-06 - v0.80.2 - Butonul pentru nume compuse: „✂ Păstrează doar DN67”
+
+- Eticheta butonului (și opțiunea din setări, titlul confirmării, mențiunea din „Ce e nou”) s-a schimbat din „Reduce la DN67” în „Păstrează doar DN67” (alegerea lui Paul; „reduce” nu i-a plăcut). Comportamentul e neschimbat.
+
+## 2026-12-06 - v0.80.1 - Corecție „DN67”: câmpul arată numele scris, nu „Dn67”
+
+- După Enter / Tab, câmpul „Stradă” arăta „Dn67” (textul transformat de WME) până la „Aplică”, deși corecția de după „Aplică” funcționa. Acum câmpul readuce numele scris („DN67”) imediat după confirmare (doar afișaj; WME își păstrează starea internă, deci strada se înlocuiește tot după „Aplică”). Verificat în zona de test pe Enter și pe Tab.
+
+## 2026-12-06 - v0.80.0 - Buton „Păstrează doar DN67” pentru nume compuse + corecție „DN51” (Tab)
+
+- **Funcție nouă:** la un segment selectat cu numele principal „<cod de drum> - <nume local>” (ex. „DN67 - Str. Principală”; coduri DN / DJ / DC / A / E / DEx) apare sus în panoul de adresă butonul „✂ Păstrează doar DN67”. Numele principal devine doar „DN67” (în localitatea segmentului), „Str. Principală” trece în adresele alternative (adresele alternative existente, ex. „DN67” fără localitate, rămân), iar strada „DN67” primește insigna de drum dacă nu are una. Butonul cere confirmare, cu numărul de segmente: doar selecția sau toată localitatea (segmentele cu același cod și aceeași localitate, doar cele încărcate acum în editor). Scrie prin SDK (majusculele rămân), nesalvat, se anulează cu Undo. Opțiune în setări: „Buton „Păstrează doar DN67” pentru nume compuse”.
+- **Corecție la fixul 0.79.2** („DN51” → „Dn51” după actualizarea WME): fixul pornea doar dacă numele era confirmat cu Enter. Cu Tab (sau click în afara câmpului) WME schimba numele în „Dn67” și scriptul nu făcea nimic. Acum textul scris e reținut la fiecare tastă (`input`), deci merge pe orice cale de confirmare.
+
+## 2026-12-06 - v0.79.2 - WME Bug fix: nume de stradă scrise cu majuscule (DN51)
+
+- WME 2.382 transformă orice nume NOU de stradă scris numai cu majuscule în Title Case („DN51” → „Dn51”, „DJ245A” → „Dj245a”) înainte de „Aplică”. Opțiune nouă „Nume de stradă cu majuscule (DN51)” (activă implicit, etichetată „WME Bug fix”): scriptul reține ce ai scris în câmpul „Stradă” (după Enter) și, imediat după „Aplică”, înlocuiește strada pusă de WME cu una având numele scris de tine, la strada principală și la cele alternative. Merge și pentru a redenumi un nume deja stricat (scrii din nou, Enter, „Aplică”). Nu salvează nimic singur; Undo merge. Nu acoperă locurile (venues).
+
+## 2026-12-06 - v0.79.1 - WME Bug fix: automatizarea tipului de drum după actualizarea WME 2.382
+
+- WME 2.382 (6 dec. 2026) a scos clasa `cs-compact-button` de pe butoanele „Tip drum”, iar scriptul nu mai recunoștea click-ul pe ele: blocarea automată, viteza implicită și avertizarea U-turn la schimbarea tipului (PLR, PR, NS, 4x4, PS, mH…) nu mai porneau. Butoanele sunt acum recunoscute după containerul `wz-chip-select.road-type-chip-select`.
+
+## 2026-12-03 - v0.79.0 - Scurtături: tastatura devine editor
+
+- „🎹 Tastatură” e acum și editor: în dreapta toate comenzile, pe categorii colapsabile sau după tastă, cu căutare și ✕. Click pe o comandă (rămâne portocalie), apoi apeși combinația sau click pe o tastă din desen; ori click pe o tastă liberă și alegi comanda. Pe o tastă ocupată: confirmare, „Mută pe altă tastă” sau „Șterge”. Există „Anulează ultima schimbare”. La comenzile altor scripturi („alt script”) schimbarea merge, dar WME nu o salvează.
+- Meniul „⚠️PH”: click pe scurtătura oricărui pericol (și pe cele ale WME, ex. Z, Shift+K) ca s-o schimbi.
+- Pericolele apar în „Scurtături Tastatură” (grupul WME RO Tools) cu sau fără tastă; dacă adăugarea nu reușește la pornire, se reîncearcă, iar motivul apare în „🎹 Tastatură”.
+- Câmpul de căutare din „Scurtături Tastatură” are buton ✕.
+
+## 2026-12-03 - v0.78.0 - Noduri inversate: păstrează benzile virajelor vecine
+
+- Segmentele spre care un vecin are ghidare pe benzi (ex. o ieșire de pe drum rapid) nu mai sunt refuzate: benzile și numărul de benzi de la cele două noduri se memorează, se refac după inversare și se verifică; dacă nu ies identic, inversarea se anulează și mesajul spune ce nu s-a potrivit.
+- Rămân refuzate: segmentele cu benzi proprii și cele spre care benzile au voce, unghi forțat sau tip de instrucțiune setate manual (SDK-ul nu le poate scrie).
+
+## 2026-12-03 - v0.77.1 - Noduri inversate: fără pastile pe parcare și drum privat
+
+- Indicatorul de noduri inversate nu mai apare pe segmentele de tip „drum parcare” și „drum privat” (pietonalele erau deja excluse). Scurtătura de tastatură „Inversează nodurile segmentului selectat” funcționează în continuare și pe ele.
+
+## 2026-12-03 - v0.77.0 - Linkuri în nota sugestiilor de hartă
+
+- În fereastra „Sugestie hartă”, linkurile din nota utilizatorului devin clicabile (tab nou), cu 🖼 pentru site-urile de poze (poza se deschide în fereastra din editor) și 📍 pentru linkurile Google Maps cu coordonate; cele lungi se afișează scurtat, ca în conversațiile UR / MP. Ține de aceeași opțiune „Previzualizare poze din linkuri”.
+
 ## 2026-12-03 - v0.76.3 - JB: pastila întoarcerii U-turn
 
 - La întoarceri, pastila nu mai afișează numele străzii (se citea ca o ieșire spre ea însăși și încurca), ci textul explicit „↩ U-turn (către ea însăși)” / „↩ U-turn (to itself)”, cu ✓ sau ✕ ca la celelalte.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.76.3
+// @version      0.80.2
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.76.3';
+  const SCRIPT_VERSION = '0.80.2';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,20 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.80', items: [
+      L('Nume compuse de drum („DN67 - Str. Principală”): la un segment selectat apare butonul „✂ Păstrează doar DN67”. Numele principal rămâne doar „DN67” (cu insigna de drum pusă automat), iar „Str. Principală” trece în adresele alternative. Se aplică la selecție sau, cu confirmare, la toate segmentele din aceeași localitate cu același cod (cele încărcate în editor).', 'Compound road names ("DN67 - Str. Principală"): a "✂ Keep only DN67" button appears for a selected segment. The primary name becomes just "DN67" (the road shield is set automatically) and "Str. Principală" moves to the alternate names. It applies to the selection or, after confirmation, to all the segments of the same locality with the same code (those loaded in the editor).'),
+    ] },
+    { v: '0.79', items: [
+      L('Tastatura („🎹 Tastatură” din „Scurtături Tastatură”) e acum și editor: în dreapta ai toate comenzile pe categorii, cu căutare. Click pe o comandă (rămâne portocalie), apoi apeși combinația sau click pe o tastă din desen; ori click pe o tastă și apoi alegi comanda. Poți și șterge tasta și anula ultima schimbare. La comenzile altor scripturi („alt script”) schimbarea merge, dar WME nu o salvează.', 'The keyboard view ("🎹 Keyboard" in "Keyboard shortcuts") is now an editor too: on the right, every command by category, with search. Click a command (it stays orange), then press the combination or click a key on the drawing; or click a key and then pick the command. You can also remove a key and undo the last change. For other scripts’ commands ("other script") the change works, but WME does not store it.'),
+      L('Meniul „⚠️PH”: click pe orice scurtătură (și pe cele ale WME) ca s-o schimbi.', '"⚠️PH" menu: click any shortcut (WME’s own too) to change it.'),
+      L('Câmpurile de căutare din „Scurtături Tastatură” au buton ✕ de golire.', 'The search fields of "Keyboard shortcuts" have an ✕ clear button.'),
+    ] },
+    { v: '0.78', items: [
+      L('Noduri inversate: se pot inversa și segmentele spre care un vecin are ghidare pe benzi (ex. o ieșire de pe drum rapid) - benzile se refac după inversare și se verifică; dacă nu ies identic, totul se anulează.', 'Reversed nodes: segments with a neighbour’s lane guidance leading into them (e.g. a highway exit) can now be reversed - the lanes are restored and checked; if they do not come out identical, everything is undone.'),
+    ] },
+    { v: '0.77', items: [
+      L('Sugestii de hartă: linkurile din nota utilizatorului devin clicabile, cu 🖼 (poza într-o fereastră) pentru site-urile de poze și 📍 pentru linkurile Google Maps cu coordonate, ca în conversațiile UR.', 'Map suggestions: links in the user’s note are now clickable, with 🖼 (the picture in a window) for picture sites and 📍 for Google Maps links with coordinates, as in UR conversations.'),
+    ] },
     { v: '0.76', items: [
       L('Linkuri Google Maps în conversațiile UR / MP: lângă link apare un buton 📍 care centrează harta pe punctul GPS din link (pinul locului, sau centrul vizualizării). Nu merge la linkurile scurte maps.app.goo.gl, care nu conțin coordonate.', 'Google Maps links in UR / MP conversations: a 📍 button next to the link centers the map on the GPS point from the link (the place pin, or the view center). Short maps.app.goo.gl links carry no coordinates, so they get none.'),
     ] },
@@ -390,6 +404,7 @@
     plPoll: L('Buton „Deschide un link”', '"Open a link" button'),
     emPoll: L('Hărți externe (dreapta jos)', 'External maps (bottom right)'),
     rsPoll: L('Buton insignă de drum', 'Road shield button'),
+    csPoll: L('Buton nume compus', 'Compound name button'),
     srPoll: L('Căutare locație', 'Location search'),
     esPoll: L('Editare rapidă / sugestii', 'Quick edit / suggestions'),
     savedWarnPoll: L('Avertismente salvare', 'Save warnings'),
@@ -1228,6 +1243,9 @@
     // v0.62.2 "WME Bug fix": permanent hazards WME moves together with a
     // node / segment are sent on Save (otherwise refused: "too far").
     hazardMoveFix: true,
+    // v0.79.2 "WME Bug fix": WME 2.382 turns a new street name typed in ALL
+    // CAPS into Title Case ("DN51" -> "Dn51"); the typed name is put back.
+    streetCapsFix: true,
     // v0.47.5: live length pill while drawing a new segment.
     drawLengthBadge: true,
     // v0.51: Edit / Delete buttons when hovering a road closure marker.
@@ -1258,6 +1276,9 @@
     dateWithTime: true,
     // v0.54: button that sets the road shield from the street name.
     roadShieldButton: true,
+    // v0.80: button that reduces "DN67 - Str. Principală" to "DN67" (the local
+    // name goes to the alternate names), for the selection or the locality.
+    compoundNameButton: true,
     // v0.38: the map pills also show for 'fresh' (green, in the last
     // build) and 'recent' (blue) edits, not only for unpublished ones.
     publishPillsFreshRecent: true,
@@ -1304,7 +1325,7 @@
 
   // Options that work around WME bugs (badge "WME Bug fix" in the
   // settings tab, v0.42).
-  const WME_BUGFIX_KEYS = ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix'];
+  const WME_BUGFIX_KEYS = ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix', 'streetCapsFix'];
 
   function loadSettings() {
     try {
@@ -1697,6 +1718,11 @@
           else stopHmf();
           return;
         }
+        if (key === 'streetCapsFix') {
+          if (checkbox.checked) startCfx();
+          else stopCfx();
+          return;
+        }
         if (key === 'unpublishedSegmentsWarning') {
           if (checkbox.checked) {
             startUnpublishedWarnWatchdog();
@@ -1869,9 +1895,9 @@
     );
     addToggle(
       'urImagePreview',
-      L('Previzualizare poze din linkuri (UR / MP)', 'Image link preview (UR / MP)'),
+      L('Previzualizare poze din linkuri (UR / MP / sugestii)', 'Image link preview (UR / MP / suggestions)'),
       L('Buton 🖼 lângă linkurile către site-uri de poze din conversație; poza se deschide într-o fereastră în editor, cu zoom și mutare. Linkurile foarte lungi sunt scurtate.', '🖼 button next to links to picture sites in the conversation; the picture opens in a window inside the editor, with zoom and pan. Very long links are shortened.'),
-      L('În conversația UR / MP, după fiecare link către un site de poze (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) apare 🖼; la celelalte linkuri (Google Maps, știri etc.) nu apare. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă e în tooltip, iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți). La linkurile Google Maps cu coordonate apare 📍: click = harta se centrează pe punctul din link. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation, a 🖼 appears after every link to a picture site (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time); other links (Google Maps, news...) get none. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. Links longer than ~70 characters are shown shortened (the full address is in the tooltip and a click opens the whole link, also when WME cut it into pieces). Google Maps links with coordinates get a 📍: click = the map centers on the point from the link. For the first link from a new site, Tampermonkey may ask for access permission.')
+      L('În conversația UR / MP și în nota unei sugestii de hartă (unde linkurile devin și clicabile), după fiecare link către un site de poze (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) apare 🖼; la celelalte linkuri (Google Maps, știri etc.) nu apare. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă e în tooltip, iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți). La linkurile Google Maps cu coordonate apare 📍: click = harta se centrează pe punctul din link. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation and in the note of a map suggestion (where links also become clickable), a 🖼 appears after every link to a picture site (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time); other links (Google Maps, news...) get none. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. Links longer than ~70 characters are shown shortened (the full address is in the tooltip and a click opens the whole link, also when WME cut it into pieces). Google Maps links with coordinates get a 📍: click = the map centers on the point from the link. For the first link from a new site, Tampermonkey may ask for access permission.')
     );
     addToggle(
       'urCoordLinks',
@@ -1894,8 +1920,8 @@
     addToggle(
       'shortcutsHelper',
       L('Ajutor pentru scurtături de tastatură', 'Keyboard shortcuts helper'),
-      L('Căutare în "Scurtături Tastatură", confirmare la tastă deja alocată, taste afișate în meniuri.', 'Search in "Keyboard shortcuts", confirmation for an already assigned key, keys shown in menus.'),
-      L('În fereastra "Scurtături Tastatură": câmp de căutare (după numele comenzii sau după tastă, ex. "Shift+H"), buton "Caută după tastă" (apeși o combinație și vezi ce comandă o folosește sau că e liberă) și bifa "Doar cu tastă alocată"; comenzile fără tastă apar estompate. Când aloci unei comenzi o tastă deja folosită de alta, WME o mută fără avertizare - acum întreabă înainte ("Înlocuiește" / "Anulează"). În plus, tasta fiecărei comenzi apare lângă ea în "Straturi hartă" și în meniul "+" (Drum, Giratoriu, Pericol etc.); un cerculeț albastru arată comenzile care au scurtătură în WME, dar fără tastă (click pe el o găsește în listă). Butonul "🎹 Tastatură" desenează tastatura: tastele alocate sunt albastre (roșu = mai multe comenzi pe aceeași tastă), Ctrl / Shift / Alt rămân apăsate la click și arată combinațiile lor, iar la hover vezi comanda; în dreapta, scurtăturile combinației ordonate după tastă (semne, cifre, litere, restul) și comenzile fără tastă ("None").', 'In the "Keyboard shortcuts" window: a search field (by command name or by key, e.g. "Shift+H"), a "Search by key" button (press a combination and see which command uses it, or that it\'s free) and an "Only with assigned key" checkbox; commands without a key are dimmed. When you assign a key already used by another command, WME moves it without warning - now it asks first ("Replace" / "Cancel"). Also, each command\'s key is shown next to it in "Map layers" and in the "+" menu (Road, Roundabout, Hazard etc.); a small blue ring marks the actions that have a WME shortcut but no key (clicking it finds the action in the list). The "🎹 Keyboard" button draws the keyboard: assigned keys are blue (red = several actions on the same key), Ctrl / Shift / Alt stay pressed when clicked and show their combinations, and hovering shows the action; on the right, the combination\'s shortcuts sorted by key (symbols, digits, letters, the rest) and the actions without a key ("None").')
+      L('Căutare și editor pe tastatură în "Scurtături Tastatură", confirmare la tastă deja alocată, taste afișate în meniuri.', 'Search and keyboard editor in "Keyboard shortcuts", confirmation for an already assigned key, keys shown in menus.'),
+      L('În fereastra "Scurtături Tastatură": câmp de căutare cu ✕ (după numele comenzii sau după tastă, ex. "Shift+H"), buton "Caută după tastă" (apeși o combinație și vezi ce comandă o folosește sau că e liberă) și bifa "Doar cu tastă alocată"; comenzile fără tastă apar estompate. Când aloci unei comenzi o tastă deja folosită de alta, WME o mută fără avertizare - acum întreabă înainte ("Înlocuiește" / "Anulează"). În plus, tasta fiecărei comenzi apare lângă ea în "Straturi hartă" și în meniul "+" (Drum, Giratoriu, Pericol etc.); un cerculeț albastru arată comenzile care au scurtătură în WME, dar fără tastă (click pe el o găsește în listă). Butonul "🎹 Tastatură" desenează tastatura și o face editor: tastele alocate sunt albastre (roșu = mai multe comenzi pe aceeași tastă), Ctrl / Shift / Alt rămân apăsate la click și arată combinațiile lor, iar la hover vezi comanda. În dreapta sunt toate comenzile, pe categorii colapsabile (sau ordonate după tastă), cu căutare. Click pe o comandă (rămâne portocalie), apoi apeși combinația sau click pe o tastă din desen; ori click pe o tastă și apoi alegi comanda. Del șterge tasta, Esc renunță, "↶" anulează ultima schimbare. La comenzile altor scripturi (marcate "alt script") schimbarea merge, dar WME nu o salvează.', 'In the "Keyboard shortcuts" window: a search field with ✕ (by command name or by key, e.g. "Shift+H"), a "Search by key" button (press a combination and see which command uses it, or that it\'s free) and an "Only with assigned key" checkbox; commands without a key are dimmed. When you assign a key already used by another command, WME moves it without warning - now it asks first ("Replace" / "Cancel"). Also, each command\'s key is shown next to it in "Map layers" and in the "+" menu (Road, Roundabout, Hazard etc.); a small blue ring marks the actions that have a WME shortcut but no key (clicking it finds the action in the list). The "🎹 Keyboard" button draws the keyboard and makes it an editor: assigned keys are blue (red = several actions on the same key), Ctrl / Shift / Alt stay pressed when clicked and show their combinations, and hovering shows the action. On the right is every command, in collapsible categories (or sorted by key), with search. Click a command (it stays orange), then press the combination or click a key on the drawing; or click a key and then pick the command. Del removes the key, Esc cancels, "↶" undoes the last change. For other scripts’ commands (tagged "other script") the change works, but WME does not store it.')
     );
     addToggle(
       'layerQuickButtons',
@@ -2000,6 +2026,12 @@
       L('Numele străzii (partea dinainte de „ - ”) dă tipul și textul: DC → Drum Comunal, DJ → Drum Județean, DN → Drum Național (doar numărul, ex. „300”), A1 → Autostradă „A1”, E60 → Drum European „E60”, DEX… → Drum Expres. Se iau în calcul strada principală și numele alternative ale segmentelor selectate. Ca la dialogul WME, insigna se aplică străzii, deci tuturor segmentelor care o au; e o modificare nesalvată, se poate anula cu Undo.', 'The street name (the part before " - ") gives the type and text: DC → Communal road, DJ → County road, DN → National road (number only, e.g. "300"), A1 → Motorway "A1", E60 → European road "E60", DEX… → Expressway. The primary street and the alternate names of the selected segments are checked. As with the WME dialog, the shield is applied to the street, so to every segment that has it; it is an unsaved edit and can be undone with Undo.')
     );
     addToggle(
+      'compoundNameButton',
+      L('Buton „Păstrează doar DN67” pentru nume compuse', '"Keep only DN67" button for compound names'),
+      L('La un segment cu numele principal „DN67 - Str. Principală”, sus în panou apare un buton care lasă „DN67” (cu insignă) și mută „Str. Principală” în adresele alternative.', 'For a segment whose primary name is "DN67 - Str. Principală", a button at the top of the panel leaves "DN67" (with the shield) and moves "Str. Principală" to the alternate names.'),
+      L('Funcționează pentru coduri de drum cunoscute (DN, DJ, DC, A, E, DEx) urmate de „ - ” și numele local. Butonul cere confirmare și arată câte segmente sunt: doar cele selectate sau toate segmentele din aceeași localitate cu același cod (numai cele încărcate acum în editor). Strada nouă (codul, în localitatea segmentului) primește insigna de drum dacă nu are una; adresele alternative existente (de ex. „DN67” fără localitate) rămân, iar numele local se adaugă ca alternativ dacă nu e deja. Se scrie prin SDK, cu majusculele păstrate; modificările sunt nesalvate și se pot anula cu Undo.', 'Works for known road codes (DN, DJ, DC, A, E, DEx) followed by " - " and the local name. The button asks for confirmation and shows how many segments are affected: only the selected ones or all the segments of the same locality with the same code (only those loaded in the editor right now). The new street (the code, in the segment\'s locality) gets the road shield when it has none; existing alternate names (e.g. a city-less "DN67") stay, and the local name is added as an alternate unless it is already there. It is written through the SDK with the capitals kept; changes are unsaved and can be undone with Undo.')
+    );
+    addToggle(
       'permalinkTool',
       L('Buton „Deschide un link” lângă căutare', '"Open a link" button next to search'),
       L('🔗 lângă bara de căutare: lipești un permalink (și beta), un link Google Maps / Waze sau coordonate și mergi acolo fără reîncărcarea paginii.', '🔗 next to the search bar: paste a permalink (beta too), a Google Maps / Waze link or coordinates and go there without reloading the page.'),
@@ -2027,7 +2059,7 @@
       'reverseNodesBadges',
       L('Indicator noduri inversate (sens unic B → A)', 'Reversed nodes indicator (one-way B → A)'),
       L('Pastilă lângă fiecare segment sens unic B → A vizibil; cu mouse-ul deasupra poți inversa nodurile (devine A → B, același sens de circulație).', 'A pill next to every visible one-way B → A segment; hover it to reverse the nodes (it becomes A → B, same driving direction).'),
-      L('Un segment sens unic cu traficul de la nodul B spre nodul A are nodurile „inversate”: de ex. la o închidere pe mai multe segmente, WME arată capetele A → B ale primului segment și segmentul B → A rămâne pe dinafară. O pastilă albastră cu două săgeți apare lângă fiecare astfel de segment vizibil (cel mult 120). Cu mouse-ul deasupra (după o scurtă pauză) apare un card cu butonul „↔ Inversează nodurile”: segmentul devine A → B, cu același sens de circulație, iar vitezele, virajele (permise / interzise, restricții), numărul de benzi și numerele de imobil rămân la fel; capetele rămân legate de aceleași noduri. Dacă nu se poate păstra ceva (închideri pe segment sau pe un segment conectat, Boxă de Intersecție sau sens giratoriu, ghidare pe benzi, pericole permanente sau camere pe segment, restricții pe segment, segmente conectate neîncărcate, lipsă de drepturi), pastila e gri, butonul e dezactivat, iar cardul spune de ce. Modificarea e nesalvată (Ctrl+Z o anulează, în câțiva pași); dacă ceva nu iese la verificare, totul se anulează singur. În Scurtături Tastatură apare și o comandă („Inversează nodurile segmentului selectat”), fără tastă implicită.', 'A one-way segment with traffic from node B to node A has "reversed" nodes: e.g. for a closure on several segments WME shows the A → B ends of the first segment and the B → A one is left out. A blue pill with two arrows appears next to every such visible segment (at most 120). Hover it (after a short rest) for a card with the "↔ Reverse nodes" button: the segment becomes A → B with the same driving direction, and speed limits, turns (allowed / disallowed, restrictions), lane counts and house numbers stay the same; the ends stay tied to the same nodes. If something cannot be kept (closures on the segment or a connected one, Junction Box or roundabout, lane guidance, permanent hazards or cameras on the segment, segment restrictions, connected segments not loaded, missing rights) the pill is grey, the button disabled, and the card says why. The change is unsaved (Ctrl+Z undoes it, in a few steps); if a check fails afterwards, everything is undone automatically. A command ("Reverse the nodes of the selected segment") is also listed in Keyboard Shortcuts, with no default key.')
+      L('Un segment sens unic cu traficul de la nodul B spre nodul A are nodurile „inversate”: de ex. la o închidere pe mai multe segmente, WME arată capetele A → B ale primului segment și segmentul B → A rămâne pe dinafară. O pastilă albastră cu două săgeți apare lângă fiecare astfel de segment vizibil (cel mult 120), cu excepția drumurilor de parcare, private și pietonale. Cu mouse-ul deasupra (după o scurtă pauză) apare un card cu butonul „↔ Inversează nodurile”: segmentul devine A → B, cu același sens de circulație, iar vitezele, virajele (permise / interzise, restricții), numărul de benzi și numerele de imobil rămân la fel; capetele rămân legate de aceleași noduri. Ghidarea pe benzi a virajelor care intră în segment (de la vecini) se reface după inversare și se verifică. Dacă nu se poate păstra ceva (închideri pe segment sau pe un segment conectat, Boxă de Intersecție sau sens giratoriu, benzi proprii pe segment sau benzi cu voce / unghi forțat spre el, pericole permanente sau camere pe segment, restricții pe segment, segmente conectate neîncărcate, lipsă de drepturi), pastila e gri, butonul e dezactivat, iar cardul spune de ce. Modificarea e nesalvată (Ctrl+Z o anulează, în câțiva pași); dacă ceva nu iese la verificare, totul se anulează singur. În Scurtături Tastatură apare și o comandă („Inversează nodurile segmentului selectat”), fără tastă implicită.', 'A one-way segment with traffic from node B to node A has "reversed" nodes: e.g. for a closure on several segments WME shows the A → B ends of the first segment and the B → A one is left out. A blue pill with two arrows appears next to every such visible segment (at most 120), except parking lot, private and pedestrian roads. Hover it (after a short rest) for a card with the "↔ Reverse nodes" button: the segment becomes A → B with the same driving direction, and speed limits, turns (allowed / disallowed, restrictions), lane counts and house numbers stay the same; the ends stay tied to the same nodes. Lane guidance of the neighbours’ turns into the segment is restored after the reversal and checked. If something cannot be kept (closures on the segment or a connected one, Junction Box or roundabout, lanes of the segment itself or lanes with voice / angle override into it, permanent hazards or cameras on the segment, segment restrictions, connected segments not loaded, missing rights) the pill is grey, the button disabled, and the card says why. The change is unsaved (Ctrl+Z undoes it, in a few steps); if a check fails afterwards, everything is undone automatically. A command ("Reverse the nodes of the selected segment") is also listed in Keyboard Shortcuts, with no default key.')
     );
     addToggle(
       'closureByDirection',
@@ -2039,7 +2071,7 @@
       'phToolbar',
       L('Bară „⚠️PH” permanentă (pericole permanente)', 'Permanent "⚠️PH" toolbar (permanent hazards)'),
       L('Meniul de pericole permanente într-o bară mică mereu pe ecran, pe care o muți unde vrei; poziția se ține minte.', 'The permanent hazards menu in a small toolbar always on screen, which you can move anywhere; its position is remembered.'),
-      L('Meniul „⚠️PH” (copia meniului WME „+” > Pericol) nu mai e în bara rapidă a segmentului: e o bară proprie, mereu vizibilă, care nu depinde de ce ai selectat. Se mută trăgând de „⋮” (dublu click pe „⋮” o readuce la poziția implicită, jos în stânga hărții) și își ține minte poziția între sesiuni. Dacă micșorezi fereastra browserului sau schimbi mărimea panoului lateral și bara ar ieși din partea vizibilă a hărții, se mută singură în zona vizibilă; când fereastra se mărește la loc, revine unde o pusesei. Pericolele se plasează la fel ca din „+” > Pericol: alegi tipul, apoi dai click pe drum; scurtăturile lor („⌨”) se pot seta tot din acest meniu.', 'The "⚠️PH" menu (a copy of WME\'s "+" > Hazard menu) is no longer in the segment quick bar: it is its own toolbar, always visible, independent of what is selected. Move it by dragging "⋮" (double-click "⋮" returns it to the default position, bottom-left of the map) and its position is remembered between sessions. If you shrink the browser window or resize the side panel and the toolbar would end up outside the visible part of the map, it moves into the visible area by itself; when the window grows back it returns where you put it. Hazards are placed as from "+" > Hazard: pick the type, then click the road; their shortcuts ("⌨") can still be set from this menu.')
+      L('Meniul „⚠️PH” (copia meniului WME „+” > Pericol) nu mai e în bara rapidă a segmentului: e o bară proprie, mereu vizibilă, care nu depinde de ce ai selectat. Se mută trăgând de „⋮” (dublu click pe „⋮” o readuce la poziția implicită, jos în stânga hărții) și își ține minte poziția între sesiuni. Dacă micșorezi fereastra browserului sau schimbi mărimea panoului lateral și bara ar ieși din partea vizibilă a hărții, se mută singură în zona vizibilă; când fereastra se mărește la loc, revine unde o pusesei. Pericolele se plasează la fel ca din „+” > Pericol: alegi tipul, apoi dai click pe drum; click pe scurtătura oricăruia (sau pe „⌨”) ca s-o schimbi din acest meniu.', 'The "⚠️PH" menu (a copy of WME\'s "+" > Hazard menu) is no longer in the segment quick bar: it is its own toolbar, always visible, independent of what is selected. Move it by dragging "⋮" (double-click "⋮" returns it to the default position, bottom-left of the map) and its position is remembered between sessions. If you shrink the browser window or resize the side panel and the toolbar would end up outside the visible part of the map, it moves into the visible area by itself; when the window grows back it returns where you put it. Hazards are placed as from "+" > Hazard: pick the type, then click the road; click any hazard’s shortcut (or "⌨") to change it from this menu.')
     );
     addToggle(
       'cutLengths',
@@ -2082,6 +2114,12 @@
       L('Pericole mutate odată cu drumul', 'Hazards moved with the road'),
       L('Când muți un nod sau schimbi forma unui segment, semafoarele / camerele / pericolele de pe el se salvează pe noua poziție, în loc ca salvarea să fie refuzată („too far from Segment”).', 'When you move a node or reshape a segment, the traffic lights / cameras / hazards on it are saved at their new position instead of the save being refused ("too far from Segment").'),
       L('Când muți un nod sau schimbi geometria unui segment, WME mută și pericolele permanente de pe el (semafoare, camere etc.), dar nu trimite noua lor poziție la server. Serverul le vede atunci în locul vechi, departe de drum, și refuză salvarea: „Permanent hazard location is too far from Segment …”. Până acum singura cale era Undo, ștergerea pericolului și refacerea editărilor. Cu opțiunea activă, scriptul marchează mutarea făcută de WME ca să fie trimisă la salvare (doar ultima mutare a fiecărui pericol, doar dacă s-a deplasat cu peste 0,5 m) și arată un mesaj scurt. Nu salvează nimic singur; Undo merge ca de obicei.', 'When you move a node or change the geometry of a segment, WME also moves the permanent hazards on it (traffic lights, cameras etc.), but does not send their new position to the server. The server then sees them at the old place, away from the road, and refuses the save: "Permanent hazard location is too far from Segment …". Until now the only way was Undo, deleting the hazard and redoing the edits. With this option the script marks the move made by WME so that it is sent on Save (only the last move of each hazard, only if it moved more than 0.5 m) and shows a short message. It never saves anything by itself; Undo works as usual.')
+    );
+    addToggle(
+      'streetCapsFix',
+      L('Nume de stradă cu majuscule (DN51)', 'Street names in capitals (DN51)'),
+      L('WME schimbă „DN51” în „Dn51”; după „Aplică”, numele rămâne așa cum l-ai scris.', 'WME turns "DN51" into "Dn51"; after "Apply" the name stays as you typed it.'),
+      L('De la WME 2.382, un nume NOU de stradă scris numai cu majuscule (DN51, DJ245A, DC12…) e transformat de WME în Title Case („Dn51”, „Dj245a”) înainte de „Aplică”. Cu opțiunea activă, scriptul reține ce ai scris (după Enter în câmpul „Stradă”) și, imediat după „Aplică”, înlocuiește strada pusă de WME cu una având numele scris de tine, la strada principală și la cele alternative. Merge și pentru a redenumi un nume deja stricat: scrii din nou DN51, Enter, „Aplică”. Strada existentă aleasă din listă nu se atinge; numele cu cel puțin o literă mică nu sunt afectate de WME. Nu salvează nimic singur; Undo merge ca de obicei. Nu acoperă locurile (venues).', 'Since WME 2.382, a NEW street name typed only in capitals (DN51, DJ245A, DC12…) is turned by WME into Title Case ("Dn51", "Dj245a") before "Apply". With this option on, the script remembers what you typed (after Enter in the "Street" field) and, right after "Apply", replaces the street WME set with one named as you typed it, for the primary and the alternate streets. It also works to rename a name that was already damaged: type DN51 again, Enter, "Apply". An existing street picked from the list is left alone; names with at least one lowercase letter are not touched by WME. It never saves anything by itself; Undo works as usual. It does not cover places (venues).')
     );
     addToggle(
       'publishPillsFreshRecent',
@@ -5050,9 +5088,10 @@
   const RVN_MAX_BADGES = 120;
   const RVN_ANALYSIS_TTL_MS = 4000;
   const RVN_MAX_ANALYSES_PER_TICK = 25;
-  // Pedestrian road types get no pill (v0.72.3): Walking Trail 5, Pedestrian
-  // Boardwalk 10, Stairway 16 (ids confirmed with `Segments.getRoadTypes()`).
-  const RVN_NO_PILL_ROAD_TYPES = new Set([5, 10, 16]);
+  // Road types that get no pill (ids confirmed with `Segments.getRoadTypes()`):
+  // pedestrian ones (v0.72.3) - Walking Trail 5, Pedestrian Boardwalk 10,
+  // Stairway 16; (v0.77.1) Private Road 17, Parking Lot Road 20.
+  const RVN_NO_PILL_ROAD_TYPES = new Set([5, 10, 16, 17, 20]);
   const RVN_ICON_SVG =
     '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg>';
   const rvnState = { active: false, badges: new Map(), cache: new Map(), rafId: null, intervalId: null, styled: false, menu: null, menuSeg: null, hideT: null, busy: false, hz: null, dirty: false, lastSig: '' };
@@ -5137,7 +5176,7 @@
     }
     if (seg.hasRestrictions) R('Segmentul are restricții (nu le pot păstra la inversare).', 'The segment has restrictions (they cannot be kept).');
     if (seg.fromNodeLanesCount > 0 || seg.toNodeLanesCount > 0 || seg.flagAttributes.fwdLanesEnabled || seg.flagAttributes.revLanesEnabled) {
-      R('Are ghidare pe benzi (nu o pot păstra la inversare).', 'It has lane guidance (it cannot be kept).');
+      R('Segmentul are propria ghidare pe benzi (nu o pot păstra la inversare).', 'The segment has its own lane guidance (it cannot be kept).');
     }
     if (seg.flagAttributes.fwdSpeedCamera || seg.flagAttributes.revSpeedCamera) R('Are cameră de viteză.', 'It has a speed camera.');
     if (rvnHazardSegs().has(id)) R('Are un pericol permanent (semafor, cameră...): direcția lui nu poate fi mutată de script.', 'It has a permanent hazard (traffic light, camera...): the script cannot move its direction.');
@@ -5183,17 +5222,41 @@
     if (notLoaded.length) R(`Segmente conectate neîncărcate (${rvnIdList(notLoaded)}) - mută harta ca să se încarce.`, `Connected segments not loaded (${rvnIdList(notLoaded)}) - pan the map to load them.`);
     if (closed.length) R(`Segmentul conectat ${rvnIdList(closed)} are închideri${closed.length > 1 ? ' (alte segmente conectate au și ele)' : ''}.`, `The connected segment ${rvnIdList(closed)} has closures${closed.length > 1 ? ' (other connected segments too)' : ''}.`);
     if (locked.length) R(`Segmentul conectat ${rvnIdList(locked)} e blocat peste rangul tău.`, `The connected segment ${rvnIdList(locked)} is locked above your rank.`);
+    // Lanes of a neighbour's turn INTO this segment are put back after the
+    // reversal (v0.78.0); the SDK can only choose which lanes a turn uses.
+    let laneTurns = 0;
     if (deep && !reasons.length) {
       try {
         const T = sdk.DataModel.Turns;
-        const any = [...T.getTurnsFromSegment({ segmentId: id }), ...T.getTurnsToSegment({ segmentId: id })].some((t) => t.lanes);
-        if (any) R('Virajele au ghidare pe benzi (nu o pot păstra la inversare).', 'The turns have lane guidance (it cannot be kept).');
+        if (T.getTurnsFromSegment({ segmentId: id }).some((t) => t.lanes)) R('Virajele care pleacă din segment au ghidare pe benzi (nu o pot păstra la inversare).', 'The turns leaving the segment have lane guidance (it cannot be kept).');
+        const into = T.getTurnsToSegment({ segmentId: id }).filter((t) => t.lanes && t.fromSegmentId !== id);
+        const manual = into.filter((t) => !rvnLanesRestorable(t.lanes)).map((t) => t.fromSegmentId);
+        if (manual.length) {
+          R(
+            `Virajul dinspre segmentul ${rvnIdList(manual)} are benzi cu voce, unghi forțat sau tip de instrucțiune setate manual (nu le pot reface).`,
+            `The turn from segment ${rvnIdList(manual)} has lanes with voice, an angle override or an instruction type set by hand (they cannot be restored).`
+          );
+        }
+        laneTurns = into.length;
       } catch (e) {
         R('Nu pot citi virajele segmentului.', 'Cannot read the segment turns.');
       }
     }
-    return { seg, reasons, ends };
+    return { seg, reasons, ends, laneTurns };
   }
+
+  // Lane guidance of a turn as a comparable string ('' = none).
+  const rvnLanes = (t) => {
+    const l = t && t.lanes;
+    return l ? [l.fromLaneIndex, l.toLaneIndex, l.arrowAngle, l.angleOverride, l.guidanceMode, l.instructionStrategy].join('/') : '';
+  };
+  const rvnLanesRestorable = (l) => l.angleOverride == null && (l.guidanceMode || 'default') === 'default' && (l.instructionStrategy || 'default') === 'default';
+  const rvnLanesText = (t) => {
+    const l = t && t.lanes;
+    if (!l) return L('fără benzi', 'no lanes');
+    const which = l.fromLaneIndex === l.toLaneIndex ? `${l.fromLaneIndex + 1}` : `${l.fromLaneIndex + 1}-${l.toLaneIndex + 1}`;
+    return `${L('benzile', 'lanes')} ${which}, ${L('unghi', 'angle')} ${l.angleOverride != null ? l.angleOverride : l.arrowAngle}°`;
+  };
 
   function rvnCachedOk(id, budget) {
     const c = rvnState.cache.get(id);
@@ -5239,7 +5302,9 @@
     return [...m.values()];
   }
 
-  const rvnTurnState = (t) => JSON.stringify({ a: !!t.isAllowed, r: t.restrictions || [], g: t.turnGuidance || null });
+  // What `updateTurn` can write, and the full state (plus the lanes).
+  const rvnTurnBase = (t) => JSON.stringify({ a: !!t.isAllowed, r: t.restrictions || [], g: t.turnGuidance || null });
+  const rvnTurnState = (t) => `${rvnTurnBase(t)}${rvnLanes(t)}`;
 
   function rvnDirOk(segId, fwd) {
     const s = rvnSeg(segId);
@@ -5359,6 +5424,7 @@
         allowed: !!t.isAllowed,
         restrictions: JSON.parse(JSON.stringify(t.restrictions || [])),
         guidance: t.turnGuidance ? JSON.parse(JSON.stringify(t.turnGuidance)) : null,
+        base: rvnTurnBase(t),
         state: rvnTurnState(t),
         relevant: rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd),
       }));
@@ -5374,6 +5440,20 @@
           return '?';
         }
       };
+      // Lane guidance around both end nodes (it can be lost when the segment is
+      // detached and reconnected) and the neighbours' lane counts.
+      const lanesBefore = [];
+      [oldFrom.nodeId, oldTo.nodeId].forEach((nodeId) => {
+        T.getTurnsThroughNode({ nodeId }).forEach((t) => {
+          if (!t.lanes) return;
+          lanesBefore.push({ id: t.id, nid: rvnNewTurnId(t, id), from: t.lanes.fromLaneIndex, to: t.lanes.toLaneIndex, lanes: rvnLanes(t), text: rvnLanesText(t) });
+        });
+      });
+      const laneCounts = (sid) => {
+        const s = rvnSeg(sid);
+        return s ? [s.fromNodeLanesCount, s.toNodeLanesCount] : null;
+      };
+      const countsBefore = [...new Set([...oldFrom.neighbours, ...oldTo.neighbours])].map((sid) => ({ sid, counts: laneCounts(sid) }));
       // New A takes old B's place and the other way round.
       const thrBefore = { a: throughNode(oldTo.nodeId), b: throughNode(oldFrom.nodeId) };
       const fwdTurnsVerified = !!seg.areFwdTurnsVerified;
@@ -5417,22 +5497,63 @@
         if (e1) return fail(e1);
         const e2 = checkEnd(seg2.toNodeId, oldFrom.neighbours, 'B');
         if (e2) return fail(e2);
-        // Nodes may get new ids (unsaved ones), so what counts is that the
-        // turns between the OTHER segments at each node did not change.
-        if (throughNode(seg2.fromNodeId) !== thrBefore.a) return fail(L('Virajele dintre segmentele vecine de la capătul A s-au schimbat.', 'The turns between the neighbouring segments at end A changed.'));
-        if (throughNode(seg2.toNodeId) !== thrBefore.b) return fail(L('Virajele dintre segmentele vecine de la capătul B s-au schimbat.', 'The turns between the neighbouring segments at end B changed.'));
         // Turns: connecting created default ones; put every drivable turn back.
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
           const cur = T.getById({ turnId: tb.nid });
           if (!cur) return fail(L(`Virajul ${tb.id} nu mai există după inversare.`, `Turn ${tb.id} no longer exists after the reversal.`));
-          if (rvnTurnState(cur) !== tb.state) T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, turnGuidance: tb.guidance });
+          if (rvnTurnBase(cur) !== tb.base) T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, turnGuidance: tb.guidance });
+        }
+        // Lane counts first (a turn cannot get lanes without them), then the
+        // lanes of every turn that lost or changed them. Two passes: WME may
+        // refuse a turn while another one still conflicts with it.
+        let laneError = '';
+        const attempt = (fn) => {
+          try {
+            fn();
+          } catch (e) {
+            laneError = String((e && e.message) || e);
+          }
+        };
+        countsBefore.forEach(({ sid, counts }) => {
+          const now = laneCounts(sid);
+          if (!counts || !now) return;
+          if (now[0] !== counts[0]) attempt(() => T.setSegmentTurnsLaneCount({ segmentId: sid, laneDirection: 'B_TO_A', laneCount: counts[0] }));
+          if (now[1] !== counts[1]) attempt(() => T.setSegmentTurnsLaneCount({ segmentId: sid, laneDirection: 'A_TO_B', laneCount: counts[1] }));
+        });
+        for (let pass = 0; pass < 2; pass++) {
+          lanesBefore.forEach((lb) => {
+            const cur = T.getById({ turnId: lb.nid });
+            if (!cur || rvnLanes(cur) === lb.lanes) return;
+            const laneIndexes = [];
+            for (let i = lb.from; i <= lb.to; i++) laneIndexes.push(i);
+            attempt(() => T.setTurnLaneGuidance({ turnId: lb.nid, laneIndexes }));
+          });
+        }
+        const why = () => (laneError ? ` (WME: ${laneError})` : '');
+        for (const lb of lanesBefore) {
+          const cur = T.getById({ turnId: lb.nid });
+          if (!cur || rvnLanes(cur) !== lb.lanes) {
+            return fail(
+              L(
+                `Benzile virajului ${lb.id} nu au putut fi refăcute identic: erau ${lb.text}, acum ${rvnLanesText(cur)}${why()}.`,
+                `The lanes of turn ${lb.id} could not be restored identically: were ${lb.text}, now ${rvnLanesText(cur)}${why()}.`
+              )
+            );
+          }
+        }
+        for (const { sid, counts } of countsBefore) {
+          if (JSON.stringify(laneCounts(sid)) !== JSON.stringify(counts)) return fail(L(`Numărul de benzi al segmentului ${sid} nu a putut fi refăcut${why()}.`, `The lane count of segment ${sid} could not be restored${why()}.`));
         }
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
           const cur = T.getById({ turnId: tb.nid });
           if (!cur || rvnTurnState(cur) !== tb.state) return fail(L(`Virajul ${tb.id} nu a putut fi refăcut identic.`, `Turn ${tb.id} could not be restored identically.`));
         }
+        // Nodes may get new ids (unsaved ones), so what counts is that the
+        // turns between the OTHER segments at each node did not change.
+        if (throughNode(seg2.fromNodeId) !== thrBefore.a) return fail(L('Virajele dintre segmentele vecine de la capătul A s-au schimbat.', 'The turns between the neighbouring segments at end A changed.'));
+        if (throughNode(seg2.toNodeId) !== thrBefore.b) return fail(L('Virajele dintre segmentele vecine de la capătul B s-au schimbat.', 'The turns between the neighbouring segments at end B changed.'));
         // "Turns verified" flags follow the direction: old rev -> new fwd.
         const s3 = rvnSeg(id);
         try {
@@ -5460,7 +5581,7 @@
         const g2 = seg2.geometry.coordinates;
         if (g2.length !== coords.length || g2[0][0] !== reversed[0][0] || g2[0][1] !== reversed[0][1]) return fail(L('Geometria nu are forma așteptată.', 'The geometry does not have the expected shape.'));
         rvnScheduleOlSync(id);
-        return { ok: true, steps: rvnUndoDepth() - depth };
+        return { ok: true, steps: rvnUndoDepth() - depth, lanes: lanesBefore.length };
       } catch (e) {
         console.warn(`${SCRIPT_NAME}: inversarea nodurilor segmentului ${id} a eșuat`, e);
         return fail(L(`Eroare: ${e && e.message ? e.message : e}.`, `Error: ${e && e.message ? e.message : e}.`));
@@ -5478,8 +5599,8 @@
     if (res.ok) {
       phShowToast(
         L(
-          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație. Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
-          `Segment ${id}: nodes reversed - it is now A → B, same driving direction. Not saved - Ctrl+Z undoes it (${res.steps} steps).`
+          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație.${res.lanes ? ` Benzile (${res.lanes} viraje la noduri) au rămas ca înainte - verifică-le înainte de salvare.` : ''} Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
+          `Segment ${id}: nodes reversed - it is now A → B, same driving direction.${res.lanes ? ` Lanes (${res.lanes} turns at the nodes) are as before - check them before saving.` : ''} Not saved - Ctrl+Z undoes it (${res.steps} steps).`
         ),
         false
       );
@@ -5725,6 +5846,9 @@
       const list = icEl('div', 'display:flex; flex-direction:column; gap:3px;');
       a.reasons.forEach((r) => list.appendChild(icEl('div', '', `• ${r}`)));
       card.row('⛔', L('Nu se poate inversa', 'Cannot be reversed'), list);
+    }
+    if (ok && a.laneTurns) {
+      card.row('🛣️', L('Benzi', 'Lanes'), L('Un viraj spre acest segment are ghidare pe benzi: o refac după inversare și verific că e identică. Uită-te și tu la ea înainte de salvare.', 'A turn into this segment has lane guidance: it is restored after the reversal and checked to be identical. Look at it yourself before saving.'));
     }
     const foot = card.footer();
     const btn = icButton(L('↔ Inversează nodurile', '↔ Reverse nodes'), ok ? L('Face segmentul A → B păstrând sensul de circulație (nesalvat, Ctrl+Z anulează)', 'Makes the segment A → B keeping the driving direction (unsaved, Ctrl+Z undoes)') : L('Nu se poate inversa - vezi motivele de mai sus', 'Cannot be reversed - see the reasons above'), () => {
@@ -7353,6 +7477,238 @@
       a.shouldSerialize = false;
     });
     hmfState.marked.clear();
+  }
+
+  // ---------------------------------------------------------------------
+  // Street name capitals (v0.79.2, "WME Bug fix"). WME 2.382 (2026-12-06)
+  // title-cases every NEW street name typed in ALL CAPS: the street field of
+  // the address form (`wz-autocomplete.street-name` / `.alt-street-name`)
+  // turns "DN51" into "Dn51" and "DJ245A" into "Dj245a" before the form is
+  // applied (its `xz` helper: letters present and text equal to its upper
+  // case -> lower case, capital after start / space / - ' / . ( ). Names of
+  // existing streets picked from the list and names with a lowercase letter
+  // are left alone. The SDK keeps the typed case, so after "Apply" the street
+  // WME set is swapped for one with the typed name (primary and alternate).
+  // The typed text is read from the inner input on every `input` and on Enter
+  // (v0.80.0: Tab / a click elsewhere commit the name too); it only counts when the form is submitted with a
+  // street field holding that same text in another case. Found live
+  // 2026-12-06: Enter keydown path starts at the inner INPUT, the form is
+  // `form.address-form`, `Segments.updateAddress` replaces
+  // `alternateStreetIds` and keeps what it is not given.
+  // ---------------------------------------------------------------------
+  const CFX_WATCH_MS = 5000;
+  const CFX_STEP_MS = 150;
+  const CFX_RAW_TTL_MS = 180000;
+  const cfxState = { active: false, raws: [], timer: null, until: 0 };
+
+  const cfxIsCaps = (s) => /\p{L}/u.test(s) && s === s.toLocaleUpperCase();
+  const cfxSameLetters = (a, b) => a !== b && a.toLowerCase() === b.toLowerCase();
+
+  // v0.80.0: the typed text is read on every `input` (not only on Enter):
+  // Tab / a click elsewhere commit the name too (found live 2026-12-06:
+  // "DN67" + Tab -> "Dn67", and the Enter-only version did nothing). One
+  // remembered text per street field (`host`); an edit to a name that is not
+  // all caps forgets it.
+  function cfxRemember(ev, keepOld) {
+    if (!cfxState.active || typeof ev.composedPath !== 'function') return null;
+    const path = ev.composedPath();
+    const host = path.find((e) => e && e.tagName === 'WZ-AUTOCOMPLETE' && e.classList && (e.classList.contains('street-name') || e.classList.contains('alt-street-name')));
+    if (!host) return null;
+    const input = path.find((e) => e && e.tagName === 'INPUT');
+    const text = input ? String(input.value || '').trim() : '';
+    const now = Date.now();
+    const caps = !!text && cfxIsCaps(text);
+    // on focus out WME may already show its own Title Case text: keep what was typed
+    if (keepOld && !caps) return host;
+    cfxState.raws = cfxState.raws.filter((r) => now - r.at < CFX_RAW_TTL_MS && r.host !== host && r.text !== text);
+    if (caps) cfxState.raws.push({ text, at: now, host });
+    return host;
+  }
+
+  // The field itself shows WME's Title Case text after Enter / Tab; put the
+  // typed text back (display only: WME keeps its own form state, so the street
+  // is still swapped after "Apply"; found live 2026-12-06).
+  function cfxShowTyped(host) {
+    setTimeout(() => {
+      try {
+        const r = cfxState.raws.find((x) => x.host === host);
+        const v = host.value;
+        if (r && v && v.id == null && typeof v.text === 'string' && cfxSameLetters(v.text, r.text)) host.value = { ...v, text: r.text };
+      } catch (e) {
+        // display only
+      }
+    }, 80);
+  }
+
+  function cfxOnKeyDown(ev) {
+    if (ev.key !== 'Enter') return;
+    const host = cfxRemember(ev);
+    if (host) cfxShowTyped(host);
+  }
+
+  function cfxOnInput(ev) {
+    cfxRemember(ev);
+  }
+
+  function cfxOnFocusOut(ev) {
+    const host = cfxRemember(ev, true);
+    if (host) cfxShowTyped(host);
+  }
+
+  // The form is applied: watch the selection for the street WME sets.
+  function cfxOnSubmit(ev) {
+    if (!cfxState.active || !cfxState.raws.length) return;
+    const form = ev.target;
+    if (!form || typeof form.querySelectorAll !== 'function') return;
+    const fields = Array.from(form.querySelectorAll('wz-autocomplete.street-name, wz-autocomplete.alt-street-name'));
+    if (!fields.length) return;
+    const texts = fields.map((f) => (f.value && typeof f.value.text === 'string' ? f.value.text : '')).filter(Boolean);
+    const now = Date.now();
+    cfxState.raws = cfxState.raws.filter((r) => now - r.at < CFX_RAW_TTL_MS && texts.some((t) => t.toLowerCase() === r.text.toLowerCase()));
+    if (!cfxState.raws.length) return;
+    cfxState.until = now + CFX_WATCH_MS;
+    if (!cfxState.timer) cfxState.timer = setInterval(perfFn('cfxTick', cfxTick), CFX_STEP_MS);
+  }
+
+  function cfxStopWatch() {
+    if (cfxState.timer) clearInterval(cfxState.timer);
+    cfxState.timer = null;
+  }
+
+  function cfxStreet(id) {
+    try {
+      return id != null ? sdk.DataModel.Streets.getById({ streetId: id }) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Name of the street `id` with the typed case, or null when it is fine.
+  function cfxTyped(id) {
+    const st = cfxStreet(id);
+    if (!st || !st.name) return null;
+    const hit = cfxState.raws.find((r) => cfxSameLetters(st.name, r.text));
+    return hit ? { street: st, raw: hit.text } : null;
+  }
+
+  // A street with the typed name in the same city (never renames the street
+  // WME set - other segments may use it).
+  function cfxStreetNamed(st, raw) {
+    let found = null;
+    try {
+      found = sdk.DataModel.Streets.getStreet({ streetName: raw, cityId: st.cityId });
+    } catch (e) {
+      found = null;
+    }
+    if (found && found.name === raw) return found;
+    const added = sdk.DataModel.Streets.addStreet({ streetName: raw, cityId: st.cityId });
+    return added && added.name === raw ? added : null;
+  }
+
+  // -> { fixed: [name], failed: [name] }
+  function cfxFixSegment(segmentId) {
+    const res = { fixed: [], failed: [] };
+    let seg = null;
+    try {
+      seg = sdk.DataModel.Segments.getById({ segmentId });
+    } catch (e) {
+      seg = null;
+    }
+    if (!seg) return res;
+    const fields = { segmentId };
+    const prim = cfxTyped(seg.primaryStreetId);
+    const alts = (seg.alternateStreetIds || []).map((id) => ({ id, hit: cfxTyped(id) }));
+    if (!prim && !alts.some((a) => a.hit)) return res;
+    try {
+      if (prim) {
+        const n = cfxStreetNamed(prim.street, prim.raw);
+        if (n) fields.primaryStreetId = n.id;
+        else res.failed.push(prim.raw);
+      }
+      if (alts.some((a) => a.hit)) {
+        fields.alternateStreetIds = alts.map((a) => {
+          if (!a.hit) return a.id;
+          const n = cfxStreetNamed(a.hit.street, a.hit.raw);
+          if (n) return n.id;
+          res.failed.push(a.hit.raw);
+          return a.id;
+        });
+      }
+      if (fields.primaryStreetId != null || fields.alternateStreetIds) sdk.DataModel.Segments.updateAddress(fields);
+    } catch (e) {
+      console.error(`${SCRIPT_NAME}: majusculele din numele străzii nu au putut fi păstrate.`, e);
+      return { fixed: [], failed: [(prim && prim.raw) || (alts.find((a) => a.hit) || { hit: { raw: '?' } }).hit.raw] };
+    }
+    // check what the segment really has now
+    let after = null;
+    try {
+      after = sdk.DataModel.Segments.getById({ segmentId });
+    } catch (e) {
+      after = null;
+    }
+    const names = new Set();
+    if (after) [after.primaryStreetId, ...(after.alternateStreetIds || [])].forEach((id) => {
+      const st = cfxStreet(id);
+      if (st && st.name) names.add(st.name);
+    });
+    [prim, ...alts.map((a) => a.hit)].forEach((h) => {
+      if (!h) return;
+      if (names.has(h.raw)) res.fixed.push(h.raw);
+      else if (!res.failed.includes(h.raw)) res.failed.push(h.raw);
+    });
+    return res;
+  }
+
+  function cfxTick() {
+    if (!cfxState.active || Date.now() > cfxState.until || !cfxState.raws.length) {
+      cfxStopWatch();
+      return;
+    }
+    let sel = null;
+    try {
+      sel = sdk.Editing.getSelection();
+    } catch (e) {
+      return;
+    }
+    if (!sel || sel.objectType !== 'segment' || !sel.ids || !sel.ids.length) return;
+    const fixed = new Set();
+    const failed = new Set();
+    sel.ids.forEach((id) => {
+      const r = cfxFixSegment(id);
+      r.fixed.forEach((x) => fixed.add(x));
+      r.failed.forEach((x) => failed.add(x));
+    });
+    if (!fixed.size && !failed.size) return;
+    // the typed names that were handled are forgotten
+    cfxState.raws = cfxState.raws.filter((r) => !fixed.has(r.text) && !failed.has(r.text));
+    cfxStopWatch();
+    if (fixed.size) {
+      const list = [...fixed].map((x) => `„${x}”`).join(', ');
+      phShowToast(L(`Numele ${list} păstrat cu majuscule (WME îl schimba în Title Case) - WME Bug fix.`, `Name ${list} kept in capitals (WME was turning it into Title Case) - WME Bug fix.`));
+    }
+    if (failed.size) {
+      const list = [...failed].map((x) => `„${x}”`).join(', ');
+      phShowToast(L(`Nu am putut păstra majusculele din ${list}: verifică numele străzii.`, `Could not keep the capitals of ${list}: check the street name.`), true);
+    }
+  }
+
+  function startCfx() {
+    if (cfxState.active) return;
+    cfxState.active = true;
+    document.addEventListener('keydown', cfxOnKeyDown, true);
+    document.addEventListener('input', cfxOnInput, true);
+    document.addEventListener('focusout', cfxOnFocusOut, true);
+    document.addEventListener('submit', cfxOnSubmit, true);
+  }
+
+  function stopCfx() {
+    cfxState.active = false;
+    cfxState.raws = [];
+    cfxStopWatch();
+    document.removeEventListener('keydown', cfxOnKeyDown, true);
+    document.removeEventListener('input', cfxOnInput, true);
+    document.removeEventListener('focusout', cfxOnFocusOut, true);
+    document.removeEventListener('submit', cfxOnSubmit, true);
   }
 
   // ---------------------------------------------------------------------
@@ -9499,6 +9855,206 @@
   }
 
   // ---------------------------------------------------------------------
+  // Compound street name -> road code (v0.80.0). Paul: roads whose primary
+  // name is "DN67 - Str. Principală" should become just "DN67" (with the
+  // road shield) and keep "Str. Principală" as an alternate name, for all
+  // the segments of the locality in one go. For a selected segment whose
+  // primary street is "<road code> - <local name>" (the code is one that
+  // `tiParseShieldCode` knows: DN / DJ / DC / A / E / DEx) a button offers
+  // it: for the selection, or for every loaded segment of the same city
+  // with the same code. Everything goes through the SDK (`updateAddress`
+  // with ids of streets found / created by their exact name), so the typed
+  // case is kept (no WME "Title Case" - see the streetCapsFix note) and the
+  // result is unsaved and undoable. The alternate names already on the
+  // segment (e.g. a city-less "DN67") are kept; the local name is added as
+  // an alternate unless one with that name is already there. The new
+  // primary street gets its shield through `rsApply` when it has none.
+  // ---------------------------------------------------------------------
+  const CS_POLL_MS = 600;
+  const CS_BTN_ID = 'wme-ro-tools-cs-btn';
+
+  function csStreet(id) {
+    try {
+      return id != null ? sdk.DataModel.Streets.getById({ streetId: id }) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // "DN67 - Str. Principală" -> { code: 'DN67', tail: 'Str. Principală' }, else null.
+  function csParse(name) {
+    const m = /^(.{1,8}?)\s+[-–]\s+(\S.*)$/.exec(String(name || '').trim());
+    if (!m || !tiParseShieldCode(m[1])) return null;
+    return { code: m[1].replace(/\s+/g, ''), tail: m[2].trim() };
+  }
+
+  function csInfo(seg) {
+    if (!seg || seg.primaryStreetId == null) return null;
+    const st = csStreet(seg.primaryStreetId);
+    if (!st || st.isEmpty) return null;
+    const p = csParse(st.name);
+    return p ? { id: seg.id, code: p.code, tail: p.tail, cityId: st.cityId } : null;
+  }
+
+  // The selected segments with a compound primary name (cheap: polled).
+  function csPicked() {
+    let sel = null;
+    try {
+      sel = sdk.Editing.getSelection();
+    } catch (e) {
+      return [];
+    }
+    if (!sel || sel.objectType !== 'segment' || !sel.ids || !sel.ids.length || sel.ids.length > 500) return [];
+    const out = [];
+    for (const id of sel.ids) {
+      let seg = null;
+      try {
+        seg = sdk.DataModel.Segments.getById({ segmentId: id });
+      } catch (e) {
+        seg = null;
+      }
+      const info = csInfo(seg);
+      if (info) out.push(info);
+    }
+    return out;
+  }
+
+  // Every loaded segment of the same city and code as one of `picked` (only on click).
+  function csLocality(picked) {
+    const keys = new Set(picked.map((i) => `${i.cityId}|${i.code}`));
+    let all = [];
+    try {
+      all = sdk.DataModel.Segments.getAll();
+    } catch (e) {
+      all = [];
+    }
+    const out = [];
+    for (const seg of all) {
+      const info = csInfo(seg);
+      if (info && keys.has(`${info.cityId}|${info.code}`)) out.push(info);
+    }
+    return out;
+  }
+
+  // The street with exactly this name in this city (created when missing).
+  function csStreetNamed(name, cityId) {
+    let st = null;
+    try {
+      st = sdk.DataModel.Streets.getStreet({ streetName: name, cityId });
+    } catch (e) {
+      st = null;
+    }
+    if (st && st.name === name) return st;
+    st = sdk.DataModel.Streets.addStreet({ streetName: name, cityId });
+    if (!st || st.name !== name) throw new Error(`street "${name}" not created`);
+    return st;
+  }
+
+  // Primary -> code, local name -> alternate. Returns the new primary street id.
+  function csApplySegment(info) {
+    const seg = sdk.DataModel.Segments.getById({ segmentId: info.id });
+    if (!seg) throw new Error('segment missing');
+    const head = csStreetNamed(info.code, info.cityId);
+    const alts = (seg.alternateStreetIds || []).slice();
+    const hasTail = alts.some((id) => {
+      const st = csStreet(id);
+      return st && st.name === info.tail;
+    });
+    if (!hasTail) alts.push(csStreetNamed(info.tail, info.cityId).id);
+    sdk.DataModel.Segments.updateAddress({ segmentId: info.id, primaryStreetId: head.id, alternateStreetIds: alts });
+    const after = sdk.DataModel.Segments.getById({ segmentId: info.id });
+    if (!after || after.primaryStreetId !== head.id) throw new Error('primary street not applied');
+    return head.id;
+  }
+
+  function csRun(list) {
+    let done = 0;
+    let failed = 0;
+    const heads = new Map();
+    for (const info of list) {
+      try {
+        const headId = csApplySegment(info);
+        heads.set(headId, info.code);
+        done++;
+      } catch (e) {
+        failed++;
+        console.warn(`${SCRIPT_NAME}: nume compus`, info.id, e);
+      }
+    }
+    // the shield of the new primary streets (only when they have none)
+    const cands = [];
+    for (const [streetId, code] of heads) {
+      const st = csStreet(streetId);
+      const sh = tiParseShieldCode(code);
+      if (st && sh && st.signType == null) cands.push({ streetId, name: st.name, signType: sh.signType, signText: sh.signText });
+    }
+    let shields = 0;
+    if (cands.length) {
+      try {
+        shields = rsApply(cands);
+      } catch (e) {
+        console.warn(`${SCRIPT_NAME}: nume compus - insignă`, e);
+      }
+    }
+    const codes = [...new Set(heads.values())].join(', ');
+    let msg = L(`Nume reduse la ${codes || '-'}: ${done} segmente`, `Names reduced to ${codes || '-'}: ${done} segments`);
+    if (shields) msg += L(`, insignă pusă (${shields})`, `, shield set (${shields})`);
+    if (failed) msg += L(`; ${failed} nu au putut fi modificate (vezi consola)`, `; ${failed} could not be changed (see the console)`);
+    phShowToast(`${msg}.`, failed > 0);
+  }
+
+  function csAsk(picked) {
+    const loc = csLocality(picked);
+    const codes = [...new Set(picked.map((i) => i.code))].join(', ');
+    const byTail = new Map();
+    for (const i of loc) byTail.set(`${i.code} - ${i.tail}`, (byTail.get(`${i.code} - ${i.tail}`) || 0) + 1);
+    const list = [...byTail].map(([k, n]) => `• ${k}: ${n}`).join('\n');
+    const message = L(
+      `Numele principal devine doar „${codes}” (cu insigna de drum), iar partea de după „ - ” trece în adresele alternative; adresele alternative existente rămân.\n\nSelecție: ${picked.length} segmente.\nÎn localitate, cu același cod (doar segmentele încărcate acum în editor, fără cele din afara zonei descărcate): ${loc.length} segmente.\n${list}\n\nModificările sunt nesalvate; Undo le anulează.`,
+      `The primary name becomes just "${codes}" (with the road shield) and the part after " - " moves to the alternate names; the existing alternate names stay.\n\nSelection: ${picked.length} segments.\nIn the locality, same code (only the segments loaded in the editor right now, not those outside the downloaded area): ${loc.length} segments.\n${list}\n\nChanges are unsaved; Undo reverts them.`
+    );
+    tiConfirm(
+      L('Păstrează doar codul drumului', 'Keep only the road code'),
+      message,
+      L(`Doar selecția (${picked.length})`, `Selection only (${picked.length})`),
+      () => csRun(picked),
+      loc.length > picked.length ? { text: L(`Toată localitatea (${loc.length})`, `Whole locality (${loc.length})`), onClick: () => csRun(loc) } : null
+    );
+  }
+
+  function csPoll() {
+    const old = document.getElementById(CS_BTN_ID);
+    const picked = settings.compoundNameButton ? csPicked() : [];
+    const host = picked.length ? document.querySelector('#edit-panel .address-edit-view') : null;
+    if (!host) {
+      if (old) old.remove();
+      return;
+    }
+    const key = picked.map((i) => `${i.id}:${i.code}:${i.tail}`).join('|');
+    if (old && old.dataset.key === key && old.parentElement === host) return;
+    if (old) old.remove();
+    const codes = [...new Set(picked.map((i) => i.code))].join(', ');
+    const btn = document.createElement('button');
+    btn.id = CS_BTN_ID;
+    btn.type = 'button';
+    btn.dataset.key = key;
+    btn.style.cssText = 'display:inline-flex; align-items:center; flex-wrap:wrap; gap:2px; width:auto; margin:0 0 6px 0; padding:3px 10px; font-size:12px; font-weight:600; border:1px solid rgba(128,128,128,.6); border-radius:14px; background:transparent; color:inherit; cursor:pointer;';
+    btn.textContent = L(`✂ Păstrează doar ${codes}`, `✂ Keep only ${codes}`);
+    btn.title = L('Numele principal devine doar codul drumului, iar numele local trece în adrese alternative. Se poate aplica la selecție sau la toată localitatea. Nesalvat; Undo îl anulează.', 'The primary name becomes just the road code and the local name moves to the alternate names. Can be applied to the selection or to the whole locality. Unsaved; Undo reverts it.');
+    btn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      try {
+        const now = csPicked();
+        if (now.length) csAsk(now);
+      } catch (e) {
+        console.warn(`${SCRIPT_NAME}: nume compus`, e);
+      }
+    });
+    host.insertBefore(btn, host.firstChild);
+  }
+
+  // ---------------------------------------------------------------------
   // Road closure quick actions (v0.51). Paul: "când mă duc cu mouse hover
   // peste un drum închis [...] să apară un buton de a mă duce direct în
   // editarea drumului închis [...] butonul de editare și eventual ștergere".
@@ -11086,18 +11642,20 @@
   //    actions (changed in the dialog or in the "⚠️PH" menu) to
   //    localStorage (`SC_STORAGE_KEY`, { shortcutId: keys | '' }) and they
   //    are registered again at start-up.
-  //  - In the "⚠️PH" menu: "⌨" (or the shortcut) next to a hazard without a
-  //    WME action opens a small field that takes the next combination (Esc
-  //    = cancel, Del / Backspace = no key). Hazards with a WME action but no
-  //    key (e.g. "Pod îngust") open WME's dialog on that action (WME keeps
-  //    those itself).
+  //  - In the "⚠️PH" menu (v0.79): the keys (or "⌨") of every hazard, WME's
+  //    own too, open a small field that takes the next combination (Esc =
+  //    cancel, Del / Backspace = no key) - same path as the keyboard view
+  //    (`kbAssign`).
+  //  - Registration repeats while something is missing: WME may enable
+  //    hazard entries after start-up.
   const SC_STORAGE_KEY = `${SCRIPT_ID}-shortcuts`;
   const SC_OLD_PH_STORAGE_KEY = `${SCRIPT_ID}-ph-shortcuts`; // v0.68.0
   const SC_SYNC_MS = 2000;
-  const PH_SC_WAIT_MS = 15000;
+  const PH_SC_TRIES = 5; // per hazard, when WME refuses the command
+  const PH_SC_EVERY = 5; // sync ticks between two "anything missing?" checks
   // `blocked`: id -> saved keys that were taken at registration (the action
   // is listed with "None"; the saved keys are kept for the next start).
-  const scState = { ids: new Set(), blocked: new Map(), stopCapture: null, timer: null };
+  const scState = { ids: new Set(), blocked: new Map(), tries: new Map(), phError: '', lastError: '', complete: false, stopCapture: null, timer: null, tick: 0 };
 
   function scLoad() {
     let map = {};
@@ -11167,6 +11725,7 @@
         tryCreate('');
       } catch (e2) {
         console.warn(`${SCRIPT_NAME}: „${description}” nu a putut fi adăugat în Scurtături Tastatură - ${e2.message}`);
+        scState.lastError = e2.message;
         return null;
       }
     }
@@ -11205,7 +11764,14 @@
 
   function scStartSync() {
     if (scState.timer) return;
-    scState.timer = setInterval(perfFn('scSyncPoll', scSyncPoll), SC_SYNC_MS);
+    scState.timer = setInterval(
+      perfFn('scSyncPoll', () => {
+        scState.tick++;
+        if (!scState.complete && scState.tick % PH_SC_EVERY === 0) phEnsureShortcuts();
+        scSyncPoll();
+      }),
+      SC_SYNC_MS
+    );
     window.addEventListener('beforeunload', () => scSyncPoll());
   }
 
@@ -11271,7 +11837,7 @@
   function phShortcutEntries(entries, out) {
     entries.forEach((e) => {
       if (e.kind === 'group') phShortcutEntries(e.children, out);
-      else if (e.kind === 'item' && e.key && !e.action && !e.disabled) out.push(e);
+      else if (e.kind === 'item' && e.key && !e.action && e.run) out.push(e); // greyed-out ones too
     });
     return out;
   }
@@ -11280,102 +11846,48 @@
     return scCreate(phScId(entry.key), keys, L(`Pericol: ${entry.label}`, `Hazard: ${entry.label}`), () => phRunByKey(entry.key, entry.label));
   }
 
-  // At start-up (the native menu may render a bit after "wme-ready").
-  async function phRegisterShortcuts() {
-    const start = Date.now();
-    let native = phNativeMenu();
-    while (!native && Date.now() - start < PH_SC_WAIT_MS) {
-      await phSleep(500);
-      native = phNativeMenu();
-    }
-    if (!native) {
-      console.warn(`${SCRIPT_NAME}: meniul „+” > Pericol nu a apărut - scurtăturile pentru pericole nu au fost adăugate.`);
+  // Lists every hazard WME has no keyboard action for. Safe to call again:
+  // only what is missing is added.
+  function phEnsureShortcuts() {
+    let entries;
+    try {
+      const native = phNativeMenu();
+      if (!native) return;
+      entries = phShortcutEntries(phReadNative(native), []);
+    } catch (e) {
+      scState.phError = String((e && e.message) || e);
+      console.warn(`${SCRIPT_NAME}: meniul „+” > Pericol nu a putut fi citit - ${scState.phError}`);
       return;
     }
-    phShortcutEntries(phReadNative(native), []).forEach((entry) => {
+    entries.forEach((entry) => {
       const id = phScId(entry.key);
-      if (!scState.ids.has(id)) phScRegister(entry, scSavedKeys(id, ''));
-    });
-  }
-
-  // SDK keys "AS+C" / "C+113" -> WME KeyStroke string "<bits>,<keyCode>"
-  // (Ctrl=1, Shift=2, Alt=4), or '' if not parsable.
-  function scKeysToKbString(keys) {
-    const m = /^(?:([ACS]{1,3})\+)?(.+)$/.exec(keys || '');
-    if (!m) return '';
-    const mods = m[1] || '';
-    const k = m[2];
-    const code = /^[A-Za-z0-9]$/.test(k) ? k.toUpperCase().charCodeAt(0) : Number(k);
-    if (!Number.isFinite(code) || code <= 0) return '';
-    const bits = (mods.includes('C') ? 1 : 0) | (mods.includes('S') ? 2 : 0) | (mods.includes('A') ? 4 : 0);
-    return `${bits},${code}`;
-  }
-
-  // v0.69.1: keys taken by another command -> same confirmation as in
-  // WME's Keyboard Shortcuts dialog (`kbConfirmReplace`). "Înlocuiește"
-  // goes through WME's own `registerShortcut`, which clears the keys of the
-  // other command (as the native dialog does), then `persist()` keeps that
-  // for the native commands; ours are kept by `scSyncPoll`.
-  function phScReplace(entry, keys, str) {
-    const id = phScId(entry.key);
-    const A = window.W && window.W.accelerators;
-    if (!A || typeof A.registerShortcut !== 'function') return L(`Nu am putut înregistra ${phKeysLabel(keys)}.`, `Could not register ${phKeysLabel(keys)}.`);
-    if (!scState.ids.has(id)) phScRegister(entry, '');
-    try {
-      A.registerShortcut(str, id, true);
-      A.persist();
-    } catch (e) {
-      return L(`Nu am putut înregistra ${phKeysLabel(keys)}: ${e.message}`, `Could not register ${phKeysLabel(keys)}: ${e.message}`);
-    }
-    const a = kbActions()[id];
-    if (!a || kbIsEmpty(a.shortcut) || kbKeyString(a.shortcut) !== str) return L(`Nu am putut înregistra ${phKeysLabel(keys)}.`, `Could not register ${phKeysLabel(keys)}.`);
-    scState.blocked.delete(id);
-    const map = scLoad();
-    map[id] = keys;
-    scSave(map);
-    scSyncPoll(); // a cleared command of ours is saved without keys at once
-    return true;
-  }
-
-  // Sets (keys) or clears ('') the shortcut of a hazard. Returns true, an
-  // error text, or { conflict: kbString, others } when another command
-  // already has the keys.
-  function phScSet(entry, keys) {
-    const id = phScId(entry.key);
-    const current = scKeysFromStroke((kbActions()[id] || {}).shortcut);
-    if (keys && keys !== current) {
-      let used = false;
+      const tries = scState.tries.get(id) || 0;
+      if (scState.ids.has(id) || tries >= PH_SC_TRIES) return;
+      let error = '';
       try {
-        used = sdk.Shortcuts.areShortcutKeysInUse({ shortcutKeys: keys });
+        if (phScRegister(entry, scSavedKeys(id, '')) === null) error = scState.lastError || '?';
       } catch (e) {
-        return L(`Combinația ${phKeysLabel(keys)} nu e acceptată de WME.`, `WME does not accept ${phKeysLabel(keys)}.`);
+        error = String((e && e.message) || e);
       }
-      if (used) {
-        const str = scKeysToKbString(keys);
-        const others = str ? kbActionsByKey(str, id) : [];
-        if (others.length) return { conflict: str, others };
-        return L(`${phKeysLabel(keys)} e deja folosită de altă comandă - alege alta.`, `${phKeysLabel(keys)} is already used by another command - pick another one.`);
-      }
-    }
-    scDelete(id);
-    scState.blocked.delete(id);
-    const got = phScRegister(entry, keys);
-    if (got === null || (keys && got !== keys)) {
-      if (current && got !== current) {
-        scDelete(id);
-        phScRegister(entry, current);
-      }
-      return L(`Nu am putut înregistra ${phKeysLabel(keys)}.`, `Could not register ${phKeysLabel(keys)}.`);
-    }
-    const map = scLoad();
-    map[id] = keys;
-    scSave(map);
-    return true;
+      if (!error) return;
+      scState.tries.set(id, tries + 1);
+      scState.phError = `${entry.label}: ${error}`;
+      console.warn(`${SCRIPT_NAME}: scurtătura pentru pericol nu a putut fi adăugată - ${scState.phError}`);
+    });
+    // nothing left to add: the timer stops reading the menu
+    scState.complete = entries.length > 0 && entries.every((e) => scState.ids.has(phScId(e.key)) || (scState.tries.get(phScId(e.key)) || 0) >= PH_SC_TRIES);
   }
 
   // Small field that takes the next key combination for `entry`.
   function phScCapture(entry, holder, t) {
     if (scState.stopCapture) scState.stopCapture();
+    if (!entry.action) phEnsureShortcuts();
+    const actionId = entry.action || phScId(entry.key);
+    if (!kbActions()[actionId]) {
+      const why = scState.phError ? ` (${scState.phError})` : '';
+      phShowToast(L(`„${entry.label}” nu e în lista de scurtături a WME${why}.`, `"${entry.label}" is not in WME's shortcut list${why}.`), true);
+      return;
+    }
     const shown = holder.textContent;
     holder.textContent = '';
     const input = document.createElement('input');
@@ -11393,40 +11905,24 @@
       ev.preventDefault();
       ev.stopPropagation();
       if (KB_MODIFIER_KEYCODES.includes(ev.keyCode)) return;
-      if (ev.key === 'Escape') {
-        restore(shown);
-        return;
-      }
-      if (ev.key === 'Delete' || ev.key === 'Backspace') {
-        phScSet(entry, '');
-        restore('⌨');
-        return;
-      }
-      const mods = `${ev.altKey ? 'A' : ''}${ev.ctrlKey || ev.metaKey ? 'C' : ''}${ev.shiftKey ? 'S' : ''}`;
-      const k = /^[a-z0-9]$/i.test(ev.key) ? ev.key.toUpperCase() : String(ev.keyCode);
-      const keys = mods ? `${mods}+${k}` : k;
-      const done = () => {
-        if (holder.isConnected) restore(phKeysLabel(keys));
-        phShowToast(L(`„${entry.label}”: ${phKeysLabel(keys)} - e și în Scurtături Tastatură, la ${SCRIPT_NAME}.`, `"${entry.label}": ${phKeysLabel(keys)} - also in Keyboard Shortcuts, under ${SCRIPT_NAME}.`), false);
-      };
-      const res = phScSet(entry, keys);
-      if (res && typeof res === 'object' && res.conflict) {
-        restore(shown);
-        kbConfirmReplace(res.conflict, phScId(entry.key), res.others, () => {
-          const r = phScReplace(entry, keys, res.conflict);
-          if (r !== true) {
-            phShowToast(r, true);
-            return;
-          }
-          done();
-        });
-        return;
-      }
-      if (res !== true) {
-        phShowToast(res, true);
-        return;
-      }
-      done();
+      restore(shown);
+      if (ev.key === 'Escape') return;
+      const clear = ev.key === 'Delete' || ev.key === 'Backspace';
+      const str = clear ? '' : `${kbBits(ev)},${ev.keyCode}`;
+      kbAssignAsk(actionId, str, (res) => {
+        if (res !== true) {
+          phShowToast(res, true);
+          return;
+        }
+        const label = str ? kbLabelFromString(str) : '';
+        if (holder.isConnected) holder.textContent = label || '⌨';
+        phShowToast(
+          label
+            ? L(`„${entry.label}”: ${label}.`, `"${entry.label}": ${label}.`)
+            : L(`„${entry.label}” a rămas fără scurtătură.`, `"${entry.label}" now has no shortcut.`),
+          false
+        );
+      });
     };
     const onBlur = () => restore(shown);
     input.addEventListener('keydown', onKey);
@@ -11440,7 +11936,8 @@
     input.focus();
   }
 
-  // Right side of a menu row: "›" (sub-menu), the shortcut, or "⌨".
+  // Right side of a menu row: "›" (sub-menu), or the shortcut / "⌨" - a
+  // click on it changes the shortcut.
   function phRightEl(entry, t) {
     const right = document.createElement('span');
     right.style.cssText = 'flex: none; margin-left: 14px; opacity: 0.6; font-size: 12px;';
@@ -11448,21 +11945,14 @@
       right.textContent = '›';
       return right;
     }
-    const native = phShortcutLabel(entry.action);
-    if (native) {
-      right.textContent = native;
-      return right;
-    }
-    if (entry.disabled) return right;
-    const own = entry.key && !entry.action ? phOwnKeysLabel(entry.key) : '';
-    right.textContent = own || '⌨';
+    const keys = entry.action ? phShortcutLabel(entry.action) : entry.key ? phOwnKeysLabel(entry.key) : '';
+    if (!entry.action && !entry.key) return right;
+    right.textContent = keys || '⌨';
     right.style.cursor = 'pointer';
     right.style.padding = '0 2px';
-    right.title = entry.action
-      ? L('Comandă WME fără tastă - click deschide Scurtături Tastatură la ea.', 'WME command without a key - click opens Keyboard Shortcuts on it.')
-      : own
-        ? L('Click = schimbă scurtătura (Del o șterge).', 'Click = change the shortcut (Del removes it).')
-        : L('Click = alege o scurtătură de tastatură pentru acest pericol.', 'Click = pick a keyboard shortcut for this hazard.');
+    right.title = keys
+      ? L('Click = schimbă scurtătura (Del = fără tastă).', 'Click = change the shortcut (Del = no key).')
+      : L('Click = alege o scurtătură de tastatură pentru acest pericol.', 'Click = pick a keyboard shortcut for this hazard.');
     right.addEventListener('mouseenter', () => {
       right.style.opacity = '1';
     });
@@ -11471,12 +11961,7 @@
     });
     right.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      if (entry.action) {
-        closeQuickBarDropdown();
-        kbOpenDialogFor(entry.action);
-        return;
-      }
-      if (entry.key) phScCapture(entry, right, t);
+      phScCapture(entry, right, t);
     });
     return right;
   }
@@ -11609,6 +12094,7 @@
     ev.stopPropagation();
     const native = phNativeMenu();
     const tree = native ? phReadNative(native) : [];
+    phEnsureShortcuts();
     if (!tree.some((x) => x.kind !== 'divider')) {
       phShowToast(L('Nu am găsit meniul WME „+” > Pericol (s-a schimbat WME?). Folosește-l direct din „+”.', 'WME\'s "+" > Hazard menu was not found (did WME change?). Use it directly from "+".'), true);
       return;
@@ -14656,7 +15142,9 @@
     if (!segmentIds.length) return;
 
     const isUnpavedChip = !!chip.querySelector('i.w-icon-unpaved-fill');
-    const isRoadTypeChip = chip.classList.contains('cs-compact-button');
+    // WME Bug fix (WME 2.382): the road type chips lost their
+    // `cs-compact-button` class; they sit in `wz-chip-select.road-type-chip-select`.
+    const isRoadTypeChip = chip.classList.contains('cs-compact-button') || !!chip.closest('wz-chip-select.road-type-chip-select, .road-type-control');
     if (!isUnpavedChip && !isRoadTypeChip) return;
 
     const beforeStates = new Map();
@@ -16921,6 +17409,7 @@
     capturing: false,
     capturedKey: null, // "<bits>,<keyCode>" picked with "Caută după tastă"
     capturedLabel: '',
+    direct: false, // `kbAssign` is calling registerShortcut
     menuItems: [], // [{ el, actionId }] - "+" menu items with a native shortcut
     menuScanAt: 0,
   };
@@ -16987,6 +17476,88 @@
     );
   }
 
+  // action id -> "<bits>,<keyCode>" ('' = no key)
+  function kbSnapshot() {
+    const out = new Map();
+    for (const a of Object.values(kbActions())) if (a && a.id) out.set(a.id, kbIsEmpty(a.shortcut) ? '' : kbKeyString(a.shortcut));
+    return out;
+  }
+
+  // Sets (str) or removes (str '') the keys of any action - WME's own or a
+  // script's - with WME's `registerShortcut`, the call behind its dialog. The
+  // result is checked: only this action and the previous holders of `str`
+  // may change, otherwise everything is put back. Returns true or an error.
+  function kbAssign(actionId, str) {
+    const A = window.W && window.W.accelerators;
+    if (!A || typeof A.registerShortcut !== 'function' || !kbActions()[actionId]) {
+      return L('Comanda nu mai e disponibilă în WME.', 'The command is no longer available in WME.');
+    }
+    const before = kbSnapshot();
+    if (before.get(actionId) === str) return true;
+    const holders = str ? kbActionsByKey(str, actionId).map((a) => a.id) : [];
+    const set = (id, keys) => {
+      kbState.direct = true; // not through our own confirmation hook
+      try {
+        A.registerShortcut(keys || '0,-1', id, true);
+      } finally {
+        kbState.direct = false;
+      }
+    };
+    const diff = () => {
+      const now = kbSnapshot();
+      return [...before.keys()].filter((id) => now.has(id) && now.get(id) !== before.get(id));
+    };
+    let error = '';
+    try {
+      set(actionId, str);
+      holders.forEach((id) => {
+        if (kbSnapshot().get(id) === str) set(id, '');
+      });
+    } catch (e) {
+      error = String((e && e.message) || e);
+    }
+    const now = kbSnapshot();
+    const changed = diff();
+    const ok = !error && now.get(actionId) === str && holders.every((id) => now.get(id) === '') && changed.every((id) => id === actionId || holders.includes(id));
+    if (!ok) {
+      diff().forEach((id) => {
+        try {
+          set(id, before.get(id));
+        } catch (e) {
+          // checked below
+        }
+      });
+      const left = diff().length;
+      return `${L('Scurtătura nu a putut fi schimbată', 'The shortcut could not be changed')}${error ? `: ${error}` : ''}. ${
+        left ? L('Atenție: verifică lista de scurtături.', 'Warning: check the shortcut list.') : L('Nimic nu s-a modificat.', 'Nothing was changed.')
+      }`;
+    }
+    const acts = kbActions();
+    if (changed.some((id) => acts[id] && !acts[id].forUserscript)) {
+      try {
+        A.persist(); // WME's own commands (scripts' are never stored by WME)
+      } catch (e) {
+        return L(`Schimbată, dar WME nu a salvat-o: ${e.message}`, `Changed, but WME did not save it: ${e.message}`);
+      }
+    }
+    const map = scLoad();
+    changed.forEach((id) => {
+      if (!scState.ids.has(id)) return;
+      scState.blocked.delete(id);
+      map[id] = scKeysFromStroke(acts[id] && acts[id].shortcut);
+    });
+    scSave(map);
+    return true;
+  }
+
+  // `kbAssign` with the "already assigned" confirmation; `done(result)`.
+  function kbAssignAsk(actionId, str, done) {
+    const others = str ? kbActionsByKey(str, actionId) : [];
+    const run = () => done(kbAssign(actionId, str));
+    if (others.length) kbConfirmReplace(str, actionId, others, run);
+    else run();
+  }
+
   function kbFold(s) {
     return String(s || '')
       .toLowerCase()
@@ -17008,7 +17579,7 @@
     const overlay = document.createElement('div');
     overlay.id = KB_CONFIRM_ID;
     overlay.style.cssText =
-      'position:fixed; inset:0; z-index:100001; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;';
+      'position:fixed; inset:0; z-index:100003; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;';
     const box = document.createElement('div');
     box.style.cssText = `background:${t.menuBg}; color:${t.menuText}; border:1px solid ${t.menuBorder}; border-radius:8px; box-shadow:0 8px 28px rgba(0,0,0,0.45); width:440px; max-width:100%; padding:16px; box-sizing:border-box; font:13px/1.45 Rubik, Arial, sans-serif;`;
     const title = document.createElement('div');
@@ -17061,6 +17632,7 @@
         // Only edits made from the native dialog (a row is selected there);
         // scripts registering their own shortcuts are left alone.
         if (
+          !kbState.direct &&
           settings.shortcutsHelper &&
           isStringFormat &&
           typeof keys === 'string' &&
@@ -17172,7 +17744,24 @@
         : L('⌨ Caută după tastă', '⌨ Search by key');
     keyBtn.style.borderColor = kbState.capturing || kbState.capturedKey ? 'var(--primary, #3cf)' : '';
     bar.querySelector('.ro-kb-search').disabled = !!kbState.capturedKey;
+    const clear = bar.querySelector('.ro-kb-clear');
+    if (clear) clear.style.display = kbState.query && !kbState.capturedKey ? '' : 'none';
     kbApplyFilter(dlg);
+  }
+
+  // "✕" inside a search field (the caller positions the wrapper).
+  function kbClearButton(onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = '✕';
+    b.title = L('Șterge căutarea', 'Clear the search');
+    b.style.cssText = 'position:absolute; right:3px; top:50%; transform:translateY(-50%); width:22px; height:22px; padding:0; border:0; border-radius:50%; background:transparent; color:inherit; opacity:0.75; cursor:pointer; font:13px/22px Arial, sans-serif;';
+    b.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onClick();
+    });
+    return b;
   }
 
   function kbBuildToolbar() {
@@ -17183,11 +17772,21 @@
     const ctrlStyle =
       'height:28px; box-sizing:border-box; padding:0 8px; border-radius:6px; border:1px solid var(--hairline, #ccc); background:var(--surface_default, #f2f2f2); color:inherit; font:inherit;';
     const search = document.createElement('input');
-    search.type = 'search';
+    search.type = 'text';
     search.className = 'ro-kb-search';
     search.placeholder = L('Caută comanda sau tasta (ex: imobil, Shift+H)…', 'Search action or key (e.g. place, Shift+H)…');
-    search.style.cssText = `${ctrlStyle} flex:1 1 220px; min-width:160px;`;
+    search.style.cssText = `${ctrlStyle} width:100%; padding-right:28px;`;
     search.value = kbState.query;
+    const searchWrap = document.createElement('span');
+    searchWrap.style.cssText = 'position:relative; display:flex; flex:1 1 220px; min-width:160px;';
+    const clear = kbClearButton(() => {
+      kbState.query = '';
+      search.value = '';
+      kbRenderToolbarState();
+      search.focus();
+    });
+    clear.classList.add('ro-kb-clear');
+    searchWrap.append(search, clear);
     search.addEventListener('input', () => {
       kbState.query = search.value;
       kbRenderToolbarState();
@@ -17238,7 +17837,7 @@
     const info = document.createElement('div');
     info.className = 'ro-kb-info';
     info.style.cssText = 'flex:1 0 100%; opacity:0.75; font-size:11px;';
-    bar.appendChild(search);
+    bar.appendChild(searchWrap);
     bar.appendChild(keyBtn);
     bar.appendChild(viewBtn);
     bar.appendChild(only);
@@ -17429,15 +18028,18 @@
     }
   }
 
-  // --- v0.62: keyboard view ("🎹 Tastatură") ------------------------------
+  // --- keyboard view ("🎹 Tastatură"): see and change shortcuts -----------
   //
-  // A QWERTY keyboard drawn from `W.accelerators` (keys by keyCode, so the
-  // two "-" / "." keys stay apart): for the chosen Ctrl / Shift / Alt layer
-  // every key with a shortcut is blue (red = several actions on the same
-  // keys), hover shows the actions, and a column on the right lists the
-  // layer's shortcuts by key (punctuation, digits, letters, rest) plus the
-  // actions without a key ("None"). Read-only - nothing is assigned here;
-  // a click on an action finds it in the native list.
+  // v0.62, an editor since v0.79. A QWERTY keyboard drawn from
+  // `W.accelerators` (keys by keyCode, so the two "-" / "." keys stay apart):
+  // for the chosen Ctrl / Shift / Alt layer every key with a shortcut is blue
+  // (red = several actions on the same keys). The column on the right lists
+  // every action, by collapsible group or by key, with a search field.
+  // Changing, without leaving the view (all through `kbAssignAsk`):
+  //  - click an action (orange), then press a combination or click a key;
+  //  - or click a key (orange), then click the action that goes on it.
+  // Del / Backspace = no key; the last change can be undone from the bar.
+  // Other scripts' actions are marked: WME does not store their keys.
 
   const KBV_ID = 'wme-ro-tools-kb-view';
   const KBV_POLL_MS = 1000;
@@ -17468,7 +18070,22 @@
   const KBV_W = 23;
   const KBV_H = 6.5;
 
-  const kbvState = { open: false, bits: 0, focusCode: null, sig: '', timer: null, tip: null };
+  const KBV_PREFS_KEY = `${SCRIPT_ID}-kbv`;
+  const kbvState = {
+    open: false,
+    bits: 0, // layer shown on the keyboard
+    selKey: null, // selected keyCode (in the shown layer)
+    selAction: null, // selected action id
+    query: '',
+    mode: 'groups', // 'groups' | 'keys'
+    openGroups: new Set(),
+    msg: null, // { text, error }
+    undo: null, // [[actionId, previous keys]]
+    flash: null, // action to scroll to after the next render
+    sig: '',
+    timer: null,
+    tip: null,
+  };
 
   function kbvLayoutKeys() {
     const out = [];
@@ -17544,57 +18161,190 @@
     return `display:inline-block; flex:none; padding:0 5px; border-radius:3px; background:${bg}; border:${border}; color:${color}; font:11.5px/17px Menlo, Monaco, Consolas, "Courier New", monospace; white-space:nowrap;`;
   }
 
+  function kbvLoadPrefs() {
+    try {
+      const o = JSON.parse(window.localStorage.getItem(KBV_PREFS_KEY) || '{}');
+      if (o.mode === 'keys' || o.mode === 'groups') kbvState.mode = o.mode;
+      if (Array.isArray(o.open)) kbvState.openGroups = new Set(o.open);
+    } catch (e) {
+      // keep the defaults
+    }
+  }
+
+  function kbvSavePrefs() {
+    try {
+      window.localStorage.setItem(KBV_PREFS_KEY, JSON.stringify({ mode: kbvState.mode, open: [...kbvState.openGroups] }));
+    } catch (e) {
+      // only a convenience
+    }
+  }
+
   function kbvClose() {
     kbvState.open = false;
     if (kbvState.timer) clearInterval(kbvState.timer);
     kbvState.timer = null;
     window.removeEventListener('keydown', kbvOnKey, true);
     window.removeEventListener('keyup', kbvOnKeyUp, true);
+    kbCloseConfirm();
     const el = document.getElementById(KBV_ID);
     if (el) el.remove();
   }
 
   // Keys pressed while the view is open never reach WME (no accidental
-  // shortcut or assignment in the dialog below). Ctrl / Shift / Alt toggle
-  // the layer; another key shows its layer and highlights it.
+  // shortcut or assignment in the dialog below), except typing in the
+  // view's search field.
   function kbvOnKey(ev) {
     if (!kbvState.open) return;
-    ev.preventDefault();
     ev.stopImmediatePropagation();
+    if (document.getElementById(KB_CONFIRM_ID)) {
+      ev.preventDefault();
+      if (ev.keyCode === 27) kbCloseConfirm();
+      return;
+    }
+    const field = ev.target && ev.target.classList && ev.target.classList.contains('ro-kbv-search') ? ev.target : null;
+    if (field) {
+      if (ev.keyCode !== 27) return; // normal typing
+      ev.preventDefault();
+      if (kbvState.query) kbvSetQuery('');
+      else field.blur();
+      return;
+    }
+    ev.preventDefault();
     if (ev.keyCode === 27) {
-      kbvClose();
+      if (kbvState.selAction || kbvState.selKey != null) kbvClearSelection();
+      else kbvClose();
       return;
     }
     if (ev.repeat) return;
     const mod = { 16: 2, 17: 1, 18: 4, 91: 1, 92: 1, 224: 1 }[ev.keyCode];
+    const pressed = kbBits(ev);
+    if (kbvState.selAction) {
+      // an action is waiting for its keys: what is pressed is what it gets
+      if (mod) return;
+      if (ev.keyCode === 46 || ev.keyCode === 8) kbvApply(kbvState.selAction, '');
+      else kbvApply(kbvState.selAction, `${pressed},${ev.keyCode}`);
+      return;
+    }
+    // Ctrl / Shift / Alt stay pressed; another key is selected.
     if (mod) {
       kbvState.bits ^= mod;
-      kbvState.focusCode = null;
     } else {
-      kbvState.bits = (ev.ctrlKey || ev.metaKey ? 1 : 0) | (ev.shiftKey ? 2 : 0) | (ev.altKey ? 4 : 0);
-      kbvState.focusCode = ev.keyCode;
+      kbvState.bits = pressed || kbvState.bits;
+      kbvState.selKey = ev.keyCode;
+      kbvState.msg = null;
     }
     kbvRender();
   }
 
   function kbvOnKeyUp(ev) {
     if (!kbvState.open) return;
-    // Alt alone would move the focus to the browser menu.
-    ev.preventDefault();
     ev.stopImmediatePropagation();
+    // Alt alone would move the focus to the browser menu.
+    if (!(ev.target && ev.target.classList && ev.target.classList.contains('ro-kbv-search'))) ev.preventDefault();
   }
 
-  // Finds the action in the native list (search box), view closed.
-  function kbvFindInDialog(a) {
-    kbvClose();
-    kbOpenDialogFor(a.id);
+  function kbvClearSelection() {
+    kbvState.selAction = null;
+    kbvState.selKey = null;
+    kbvState.msg = null;
+    kbvRender();
+  }
+
+  const kbvKeysText = (str) => (str ? kbLabelFromString(str) : L('fără tastă', 'no key'));
+
+  // Changes the keys of an action (str '' = none) and reports it in the bar.
+  function kbvApply(actionId, str) {
+    const a = kbActions()[actionId];
+    const name = a ? kbActionName(a) : actionId;
+    const before = kbSnapshot();
+    kbAssignAsk(actionId, str, (res) => {
+      if (!kbvState.open) return;
+      if (res !== true) {
+        kbvState.msg = { text: res, error: true };
+        kbvRender();
+        return;
+      }
+      const now = kbSnapshot();
+      const changed = [...before.keys()].filter((id) => now.has(id) && now.get(id) !== before.get(id));
+      const lost = changed.filter((id) => id !== actionId).map((id) => (kbActions()[id] ? kbActionName(kbActions()[id]) : id));
+      kbvState.msg = {
+        text:
+          L(`„${name}”: ${kbvKeysText(str)} (înainte ${kbvKeysText(before.get(actionId))}).`, `"${name}": ${kbvKeysText(str)} (was ${kbvKeysText(before.get(actionId))}).`) +
+          (lost.length ? L(` Au rămas fără tastă: ${lost.join(', ')}.`, ` Left without a key: ${lost.join(', ')}.`) : ''),
+        error: false,
+      };
+      if (changed.length) kbvState.undo = changed.map((id) => [id, before.get(id)]);
+      kbvState.selAction = null;
+      kbvState.selKey = null;
+      if (str) kbvState.bits = Number(str.split(',')[0]);
+      kbvState.flash = actionId;
+      kbvRender();
+    });
+  }
+
+  function kbvUndo() {
+    const list = kbvState.undo;
+    if (!list) return;
+    kbvState.undo = null;
+    // first free the keys taken by the change, then give them back
+    const ordered = list.slice().sort((p, q) => (p[1] ? 1 : 0) - (q[1] ? 1 : 0));
+    let error = '';
+    ordered.forEach(([id, str]) => {
+      const res = kbAssign(id, str);
+      if (res !== true) error = res;
+    });
+    kbvState.msg = error ? { text: error, error: true } : { text: L('Ultima schimbare a fost anulată.', 'The last change was undone.'), error: false };
+    kbvRender();
+  }
+
+  // Click on an action in the column.
+  function kbvPickAction(a) {
+    const current = kbIsEmpty(a.shortcut) ? '' : kbKeyString(a.shortcut);
+    if (kbvState.selKey != null && !kbvState.selAction) {
+      const combo = `${kbvState.bits},${kbvState.selKey}`;
+      if (current !== combo) {
+        kbvApply(a.id, combo);
+        return;
+      }
+    }
+    kbvState.msg = null;
+    kbvState.selKey = null;
+    kbvState.selAction = kbvState.selAction === a.id ? null : a.id;
+    if (kbvState.selAction && current) kbvState.bits = Number(current.split(',')[0]);
+    kbvRender();
+  }
+
+  // Click on a key of the drawing.
+  function kbvPickKey(code) {
+    if (kbvState.selAction) {
+      kbvApply(kbvState.selAction, `${kbvState.bits},${code}`);
+      return;
+    }
+    kbvState.msg = null;
+    kbvState.selKey = kbvState.selKey === code ? null : code;
+    kbvRender();
+  }
+
+  function kbvSetQuery(value) {
+    kbvState.query = value;
+    const field = document.querySelector(`#${KBV_ID} .ro-kbv-search`);
+    if (field) field.value = value;
+    kbvRender();
   }
 
   function kbvOpen() {
     if (kbvState.open) return;
     kbvState.open = true;
     kbvState.bits = 0;
-    kbvState.focusCode = null;
+    kbvState.selKey = null;
+    kbvState.selAction = null;
+    kbvState.query = '';
+    kbvState.msg = null;
+    kbvState.undo = null;
+    kbvState.flash = null;
+    kbvLoadPrefs();
+    phEnsureShortcuts();
+    if (scState.phError) kbvState.msg = { text: L(`Unele pericole nu sunt în listă - ${scState.phError}`, `Some hazards are not listed - ${scState.phError}`), error: true };
     window.addEventListener('keydown', kbvOnKey, true);
     window.addEventListener('keyup', kbvOnKeyUp, true);
     kbvRender();
@@ -17628,14 +18378,71 @@
     tip.style.top = `${Math.round(top)}px`;
   }
 
+  // A script's command (not ours): WME never stores its keys.
+  const kbvForeign = (a) => !!a.forUserscript && !scState.ids.has(a.id);
+
+  // The bar above the keyboard: what is selected and what can be done.
+  function kbvSelectionBar(layer) {
+    const bar = icEl('div', `display:flex; flex-direction:column; gap:5px; padding:7px 9px; border-radius:8px; border:1px solid ${kbvState.selAction || kbvState.selKey != null ? KBV_MOD_ON : 'var(--hairline, #bbb)'}; min-height:52px; justify-content:center; flex:none;`);
+    bar.className = 'ro-kbv-bar';
+    const line = (text, css) => bar.appendChild(icEl('div', css || '', text));
+    const buttons = [];
+    const add = (label, title, onClick) => buttons.push(icButton(label, title, onClick, 'secondary'));
+    const cancel = () => add(L('Renunță', 'Cancel'), 'Esc', kbvClearSelection);
+    const sel = kbvState.selAction ? kbActions()[kbvState.selAction] : null;
+    if (sel) {
+      const current = kbIsEmpty(sel.shortcut) ? '' : kbKeyString(sel.shortcut);
+      line(L(`Selectat: „${kbActionName(sel)}” (${kbGroupName(sel.group)}) - acum: ${kbvKeysText(current)}.`, `Selected: "${kbActionName(sel)}" (${kbGroupName(sel.group)}) - now: ${kbvKeysText(current)}.`), 'font-weight:700;');
+      line(L('Apasă combinația nouă, sau click pe o tastă din desen (pune întâi Ctrl / Alt / Shift dacă vrei).', 'Press the new combination, or click a key on the drawing (set Ctrl / Alt / Shift first if wanted).'), 'opacity:0.8;');
+      if (kbvForeign(sel)) line(L('Comandă a altui script: schimbarea merge acum, dar WME nu o salvează.', 'Another script’s command: the change works now, but WME does not store it.'), `color:${KBV_MOD_ON};`);
+      if (current) add(L('Șterge tasta', 'Remove key'), L('Comanda rămâne fără scurtătură (Del)', 'The command is left without a shortcut (Del)'), () => kbvApply(sel.id, ''));
+      cancel();
+    } else if (kbvState.selKey != null) {
+      const combo = `${kbvState.bits},${kbvState.selKey}`;
+      const acts = layer.get(kbvState.selKey) || [];
+      const names = acts.map((a) => `„${kbActionName(a)}”`).join(', ');
+      line(
+        acts.length
+          ? L(`Tasta ${kbLabelFromString(combo)}: ${names}.`, `Key ${kbLabelFromString(combo)}: ${names}.`)
+          : L(`Tasta ${kbLabelFromString(combo)} e liberă.`, `Key ${kbLabelFromString(combo)} is free.`),
+        'font-weight:700;'
+      );
+      line(L('Click pe o comandă din dreapta ca s-o pui pe tasta asta.', 'Click a command on the right to put it on this key.'), 'opacity:0.8;');
+      acts.slice(0, 3).forEach((a) => {
+        const name = acts.length > 1 ? ` „${kbActionName(a)}”` : '';
+        add(L(`Mută${name} pe altă tastă`, `Move${name} to another key`), kbActionName(a), () => {
+          kbvState.selKey = null;
+          kbvState.selAction = a.id;
+          kbvState.msg = null;
+          kbvRender();
+        });
+        add(L(`Șterge${name || ' tasta'}`, `Remove${name || ' key'}`), L(`„${kbActionName(a)}” rămâne fără scurtătură`, `"${kbActionName(a)}" is left without a shortcut`), () => kbvApply(a.id, ''));
+      });
+      cancel();
+    } else {
+      line(L('Click pe o comandă din dreapta sau pe o tastă din desen ca să schimbi scurtături.', 'Click a command on the right or a key on the drawing to change shortcuts.'), 'opacity:0.8;');
+    }
+    if (kbvState.msg) line(kbvState.msg.text, `font-weight:700; color:${kbvState.msg.error ? KBV_CONFLICT : IC_ACCENT};`);
+    if (kbvState.undo) add(L('↶ Anulează ultima schimbare', '↶ Undo last change'), '', kbvUndo);
+    if (buttons.length) {
+      const row = icEl('div', 'display:flex; flex-wrap:wrap; gap:6px;');
+      buttons.forEach((b) => row.appendChild(b));
+      bar.appendChild(row);
+    }
+    return bar;
+  }
+
   function kbvRender() {
     const old = document.getElementById(KBV_ID);
     const oldList = old && old.querySelector('.ro-kbv-list');
     const keepScroll = oldList ? oldList.scrollTop : 0;
+    const oldField = old && old.querySelector('.ro-kbv-search');
+    const caret = oldField && document.activeElement === oldField ? oldField.selectionStart : null;
     if (old) old.remove();
     if (!kbvState.open) return;
     const idx = kbvIndex();
     kbvState.sig = idx.sig;
+    if (kbvState.selAction && !kbActions()[kbvState.selAction]) kbvState.selAction = null;
     const bits = kbvState.bits;
     const kbdCss = kbvKbdCss();
     const nameOf = (a) => kbActionName(a);
@@ -17656,6 +18463,10 @@
       if (!others.has(code)) others.set(code, []);
       others.get(code).push({ bits: kb, list });
     }
+    // the key to outline: the selected one, or the selected action's
+    const selected = kbvState.selAction ? kbActions()[kbvState.selAction] : null;
+    const selCode = selected ? (!kbIsEmpty(selected.shortcut) && kbBits(selected.shortcut) === bits ? Number(selected.shortcut.keyCode) : null) : kbvState.selKey;
+    const selShadow = `0 0 0 3px ${KBV_MOD_ON}`;
 
     const overlay = icEl('div', 'position:fixed; inset:0; z-index:100001; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; padding:12px; box-sizing:border-box;');
     overlay.id = KBV_ID;
@@ -17666,8 +18477,8 @@
       width: 'auto',
       interactive: true,
       z: 100001,
-      title: L('Tastatura - scurtături alocate', 'Keyboard - assigned shortcuts'),
-      sub: L('Ctrl / Shift / Alt: click pe ele (sau apasă-le) - rămân apăsate. Albastru = alocată, roșu = mai multe comenzi pe aceeași tastă, punct = are comenzi cu alt Ctrl / Shift / Alt. Esc închide.', 'Ctrl / Shift / Alt: click them (or press them) - they stay pressed. Blue = assigned, red = several actions on the same key, dot = has actions with another Ctrl / Shift / Alt. Esc closes.'),
+      title: L('Tastatura - scurtături', 'Keyboard - shortcuts'),
+      sub: L('Albastru = alocată, roșu = mai multe comenzi pe aceeași tastă, punct = are comenzi cu alt Ctrl / Shift / Alt, portocaliu = selectată. Esc renunță / închide.', 'Blue = assigned, red = several actions on the same key, dot = has actions with another Ctrl / Shift / Alt, orange = selected. Esc cancels / closes.'),
       onClose: kbvClose,
     });
     const box = card.box;
@@ -17679,37 +18490,41 @@
     box.style.flexDirection = 'column';
     const body = card.section('display:flex; gap:14px; align-items:stretch; min-height:0; flex:1;');
 
-    // --- layers (combination chips) ---
-    const left = icEl('div', 'flex:none; display:flex; flex-direction:column; gap:10px;');
+    // --- selection bar + layers (combination chips) ---
+    const avail = window.innerWidth - 24 - 24 - 380;
+    const u = Math.max(26, Math.min(48, Math.floor(avail / KBV_W)));
+    const left = icEl('div', `flex:none; display:flex; flex-direction:column; gap:10px; width:${Math.round(KBV_W * u)}px; max-height:calc(100vh - 150px); overflow-y:auto; padding:3px;`);
+    left.appendChild(kbvSelectionBar(layer));
+    const chip = (text, on, dim, onClick) => {
+      const c = icEl('button', `padding:2px 9px; border-radius:10px; cursor:pointer; font:600 11px/16px ${IC_FONT}; border:1px solid ${on ? IC_ACCENT : 'var(--hairline, #bbb)'}; background:${on ? IC_ACCENT : 'transparent'}; color:${on ? '#fff' : 'inherit'};${dim ? ' opacity:0.45;' : ''}`, text);
+      c.type = 'button';
+      c.addEventListener('click', onClick);
+      return c;
+    };
     const chips = icEl('div', 'display:flex; flex-wrap:wrap; gap:6px; align-items:center;');
     chips.appendChild(icEl('span', 'opacity:0.75;', L('Combinații:', 'Combinations:')));
     [0, 2, 1, 4, 3, 6, 5, 7].forEach((b) => {
       let n = 0;
       for (const [k, list] of idx.byKey) if (Number(k.split(',')[0]) === b) n += list.length;
-      const on = b === bits;
-      const c = icEl('button', `padding:2px 9px; border-radius:10px; cursor:pointer; font:600 11px/16px ${IC_FONT}; border:1px solid ${on ? IC_ACCENT : 'var(--hairline, #bbb)'}; background:${on ? IC_ACCENT : 'transparent'}; color:${on ? '#fff' : 'inherit'};${n ? '' : ' opacity:0.45;'}`, `${b ? kbvComboLabel(b) : L('Simplu', 'Plain')} · ${n}`);
-      c.type = 'button';
-      c.addEventListener('click', () => {
-        kbvState.bits = b;
-        kbvState.focusCode = null;
-        kbvRender();
-      });
-      chips.appendChild(c);
+      chips.appendChild(
+        chip(`${b ? kbvComboLabel(b) : L('Simplu', 'Plain')} · ${n}`, b === bits, !n, () => {
+          kbvState.bits = b;
+          kbvRender();
+        })
+      );
     });
     left.appendChild(chips);
 
     // --- keyboard ---
-    const avail = window.innerWidth - 24 - 24 - 380;
-    const u = Math.max(26, Math.min(48, Math.floor(avail / KBV_W)));
     const kb = icEl('div', `position:relative; width:${Math.round(KBV_W * u)}px; height:${Math.round(KBV_H * u)}px; flex:none;`);
     const keyEls = new Map(); // code -> [el]
     const rowEls = new Map(); // code -> [el]
     const mark = (code, on) => {
       (keyEls.get(code) || []).forEach((el) => {
-        el.style.boxShadow = on ? `0 0 0 2px ${KBV_MOD_ON}` : '';
+        el.style.boxShadow = code === selCode ? selShadow : on ? `0 0 0 2px ${KBV_MOD_ON}` : '';
       });
       (rowEls.get(code) || []).forEach((el) => {
-        el.style.background = on ? `${IC_ACCENT}33` : '';
+        if (!el.dataset.sel) el.style.background = on ? `${IC_ACCENT}33` : '';
       });
     };
     const layoutCodes = new Set();
@@ -17734,7 +18549,7 @@
         fg = '#fff';
         bd = `1px solid ${IC_ACCENT}`;
       }
-      const el = icEl('div', `${css} box-sizing:border-box; border-radius:5px; background:${bg}; color:${fg}; border:${bd}; padding:2px 4px; overflow:hidden; font:${u >= 38 ? 11 : 10}px/1.2 ${IC_FONT}; cursor:${isMod || list.length || other.length ? 'pointer' : 'default'}; user-select:none;${k.code === null ? ' opacity:0.35;' : ''}`);
+      const el = icEl('div', `${css} box-sizing:border-box; border-radius:5px; background:${bg}; color:${fg}; border:${bd}; padding:2px 4px; overflow:hidden; font:${u >= 38 ? 11 : 10}px/1.2 ${IC_FONT}; cursor:${k.code === null ? 'default' : 'pointer'}; user-select:none;${k.code === null ? ' opacity:0.35;' : ''}`);
       el.appendChild(icEl('div', 'font-weight:700; white-space:nowrap;', k.label));
       if (list.length && u >= 34) {
         el.appendChild(icEl('div', `font-size:${u >= 42 ? 9 : 8}px; line-height:1.15; opacity:0.92; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word;`, list.map(nameOf).join(' / ')));
@@ -17745,7 +18560,6 @@
       if (isMod) {
         el.addEventListener('click', () => {
           kbvState.bits ^= KBV_MOD_BITS[k.code];
-          kbvState.focusCode = null;
           kbvRender();
         });
         return el;
@@ -17754,6 +18568,9 @@
       layoutCodes.add(k.code);
       if (!keyEls.has(k.code)) keyEls.set(k.code, []);
       keyEls.get(k.code).push(el);
+      el.dataset.code = String(k.code);
+      if (k.code === selCode) el.style.boxShadow = selShadow;
+      el.addEventListener('click', () => kbvPickKey(k.code));
       el.addEventListener('mouseenter', () => {
         mark(k.code, true);
         const lines = list.length
@@ -17790,48 +18607,148 @@
     }
     body.appendChild(left);
 
-    // --- column: this layer's shortcuts by key, then the free actions ---
-    const col = icEl('div', `width:360px; flex:none; display:flex; flex-direction:column; min-height:0; height:${Math.max(Math.round(KBV_H * u) + 80, 260)}px; max-height:calc(100vh - 150px); border-left:${IC_DIVIDER}; padding-left:12px;`);
+    // --- column: search, grouping, the actions ---
+    const col = icEl('div', `width:360px; flex:none; display:flex; flex-direction:column; gap:6px; min-height:0; height:${Math.max(Math.round(KBV_H * u) + 150, 300)}px; max-height:calc(100vh - 150px); border-left:${IC_DIVIDER}; padding-left:12px;`);
+    const searchWrap = icEl('div', 'position:relative; flex:none; display:flex;');
+    const field = icEl('input', `width:100%; box-sizing:border-box; height:28px; padding:0 28px 0 8px; border-radius:6px; border:1px solid var(--hairline, #bbb); background:var(--surface_default, #f2f2f2); color:inherit; font:12px ${IC_FONT};`);
+    field.type = 'text';
+    field.className = 'ro-kbv-search';
+    field.placeholder = L('Caută comanda, grupul sau tasta…', 'Search command, group or key…');
+    field.value = kbvState.query;
+    const clear = kbClearButton(() => {
+      kbvSetQuery('');
+      const f = document.querySelector(`#${KBV_ID} .ro-kbv-search`);
+      if (f) f.focus();
+    });
+    clear.classList.add('ro-kbv-clear');
+    clear.style.display = kbvState.query ? '' : 'none';
+    field.addEventListener('input', () => {
+      kbvState.query = field.value;
+      clear.style.display = field.value ? '' : 'none';
+      fillList();
+    });
+    searchWrap.append(field, clear);
+    const modes = icEl('div', 'display:flex; gap:6px; align-items:center; flex:none;');
+    [['groups', L('Pe categorii', 'By group')], ['keys', L('După tastă', 'By key')]].forEach(([mode, text]) => {
+      modes.appendChild(
+        chip(text, kbvState.mode === mode, false, () => {
+          kbvState.mode = mode;
+          kbvSavePrefs();
+          kbvRender();
+        })
+      );
+    });
     const list = icEl('div', 'overflow:auto; flex:1; min-height:0;');
     list.className = 'ro-kbv-list';
-    const entries = [];
-    for (const [code, acts] of layer) acts.forEach((a) => entries.push({ code, a }));
-    entries.sort((p, q) => {
-      const rp = kbvRank(p.code);
-      const rq = kbvRank(q.code);
-      if (rp !== rq) return rp - rq;
-      if (rp === 0) {
-        const c = kbLabelFromString(`0,${p.code}`).localeCompare(kbLabelFromString(`0,${q.code}`));
-        if (c) return c;
-      } else if (p.code !== q.code) return p.code - q.code;
-      return nameOf(p.a).localeCompare(nameOf(q.a), LANG);
-    });
+    col.append(searchWrap, modes, list);
+    body.appendChild(col);
+
+    const strOf = (a) => (kbIsEmpty(a.shortcut) ? '' : kbKeyString(a.shortcut));
+    // assigned first, in keyboard order, then the others by name
+    const byKeys = (p, q) => {
+      const sp = strOf(p);
+      const sq = strOf(q);
+      if (!sp !== !sq) return sp ? -1 : 1;
+      if (sp) {
+        const [bp, cp] = sp.split(',').map(Number);
+        const [bq, cq] = sq.split(',').map(Number);
+        const rank = kbvRank(cp) - kbvRank(cq);
+        if (rank) return rank;
+        if (cp !== cq) return cp - cq;
+        if (bp !== bq) return bp - bq;
+      }
+      return nameOf(p).localeCompare(nameOf(q), LANG);
+    };
+    const matches = (a) => {
+      const words = kbFold(kbvState.query.trim()).split(/\s+/).filter(Boolean);
+      if (!words.length) return true;
+      const hay = kbFold(`${nameOf(a)} ${kbGroupName(a.group)} ${strOf(a) ? kbLabelFromString(strOf(a)) : 'none'}`);
+      return words.every((w) => hay.includes(w));
+    };
     const head = (text) => icEl('div', 'font-weight:700; padding:2px 0 4px; position:sticky; top:0; background:var(--background_default, #fff); z-index:1;', text);
-    const addRow = (a, keyText, code, dim) => {
-      const r = icEl('div', `display:flex; align-items:center; gap:8px; padding:3px 4px; border-radius:4px; cursor:pointer;${dim ? ' opacity:0.5;' : ''}`);
-      const k = icEl('kbd', kbdCss, keyText);
+    const addRow = (a, withGroup) => {
+      const str = strOf(a);
+      const isSel = kbvState.selAction === a.id;
+      const r = icEl('div', `display:flex; align-items:center; gap:8px; padding:3px 4px; border-radius:4px; cursor:pointer; border-left:3px solid ${isSel ? KBV_MOD_ON : 'transparent'};${isSel ? ` background:${KBV_MOD_ON}55;` : ''}`);
+      r.className = 'ro-kbv-row';
+      r.dataset.id = a.id;
+      if (isSel) r.dataset.sel = '1';
+      const k = icEl('kbd', `${kbdCss}${str ? '' : ' opacity:0.5;'}`, str ? kbLabelFromString(str) : 'None');
       const txt = icEl('div', 'flex:1; min-width:0;');
       txt.appendChild(icEl('div', 'overflow-wrap:anywhere;', nameOf(a)));
-      txt.appendChild(icEl('div', 'font-size:10px; opacity:0.6;', kbGroupName(a.group)));
+      if (withGroup) txt.appendChild(icEl('div', 'font-size:10px; opacity:0.6;', kbGroupName(a.group)));
       r.append(k, txt);
-      r.title = L('Click: o găsești în lista de scurtături, ca s-o schimbi', 'Click: find it in the shortcuts list, to change it');
-      r.addEventListener('click', () => kbvFindInDialog(a));
+      if (kbvForeign(a)) {
+        const tag = icEl('span', 'flex:none; font-size:9px; padding:0 4px; border-radius:6px; border:1px solid var(--hairline, #bbb); opacity:0.65;', L('alt script', 'other script'));
+        tag.title = L('Schimbarea merge acum, dar WME nu o salvează: după reîncărcare rămâne doar dacă scriptul respectiv o ține minte.', 'The change works now, but WME does not store it: after a reload it stays only if that script remembers it.');
+        r.appendChild(tag);
+      }
+      r.addEventListener('click', () => kbvPickAction(a));
+      const code = str && Number(str.split(',')[0]) === bits ? Number(str.split(',')[1]) : null;
       if (code != null) {
         if (!rowEls.has(code)) rowEls.set(code, []);
         rowEls.get(code).push(r);
-        r.addEventListener('mouseenter', () => mark(code, true));
-        r.addEventListener('mouseleave', () => mark(code, false));
       }
+      r.addEventListener('mouseenter', () => {
+        if (code != null) mark(code, true);
+        else if (!isSel) r.style.background = `${IC_ACCENT}33`;
+      });
+      r.addEventListener('mouseleave', () => {
+        if (code != null) mark(code, false);
+        else if (!isSel) r.style.background = '';
+      });
       list.appendChild(r);
     };
-    list.appendChild(head(L(`${bits ? kbvComboLabel(bits) : 'Simplu (fără Ctrl / Shift / Alt)'} · ${entries.length}`, `${bits ? kbvComboLabel(bits) : 'Plain (no Ctrl / Shift / Alt)'} · ${entries.length}`)));
-    if (!entries.length) list.appendChild(icEl('div', 'opacity:0.6; padding:2px 4px 8px;', L('Nicio scurtătură cu această combinație.', 'No shortcut with this combination.')));
-    entries.forEach(({ code, a }) => addRow(a, kbLabelFromString(`${bits},${code}`), code, false));
-    const free = idx.free.slice().sort((p, q) => nameOf(p).localeCompare(nameOf(q), LANG));
-    list.appendChild(head(L(`Fără tastă (se pot aloca) · ${free.length}`, `No key (can be assigned) · ${free.length}`)));
-    free.forEach((a) => addRow(a, 'None', null, true));
-    col.appendChild(list);
-    body.appendChild(col);
+    function fillList() {
+      list.textContent = '';
+      rowEls.clear();
+      const shown = Object.values(kbActions()).filter((a) => a && a.id && matches(a));
+      const searching = !!kbvState.query.trim();
+      if (!shown.length) {
+        list.appendChild(icEl('div', 'opacity:0.6; padding:4px;', L('Nicio comandă găsită.', 'No command found.')));
+        return;
+      }
+      if (kbvState.mode === 'keys') {
+        const inLayer = shown.filter((a) => strOf(a) && Number(strOf(a).split(',')[0]) === bits).sort(byKeys);
+        list.appendChild(head(`${bits ? kbvComboLabel(bits) : L('Simplu (fără Ctrl / Shift / Alt)', 'Plain (no Ctrl / Shift / Alt)')} · ${inLayer.length}`));
+        inLayer.forEach((a) => addRow(a, true));
+        const free = shown.filter((a) => !strOf(a)).sort(byKeys);
+        list.appendChild(head(L(`Fără tastă (se pot aloca) · ${free.length}`, `No key (can be assigned) · ${free.length}`)));
+        free.forEach((a) => addRow(a, true));
+        return;
+      }
+      const groups = new Map(); // group id -> [action]
+      shown.forEach((a) => {
+        if (!groups.has(a.group)) groups.set(a.group, []);
+        groups.get(a.group).push(a);
+      });
+      // ours first, then WME's own, then the other scripts
+      const order = (g) => (g === SCRIPT_ID ? 0 : groups.get(g).some((a) => !a.forUserscript) ? 1 : 2);
+      [...groups.keys()]
+        .sort((p, q) => order(p) - order(q) || kbGroupName(p).localeCompare(kbGroupName(q), LANG))
+        .forEach((g) => {
+          const acts = groups.get(g).sort(byKeys);
+          // a group is also open while it holds the selected / changed action
+          const isOpen = searching || kbvState.openGroups.has(g) || acts.some((a) => a.id === kbvState.selAction || a.id === kbvState.flash);
+          const h = icEl('div', `display:flex; align-items:center; gap:6px; padding:5px 4px; cursor:pointer; user-select:none; font-weight:700; border-bottom:${IC_DIVIDER};`);
+          h.className = 'ro-kbv-group';
+          h.dataset.group = g;
+          h.append(icEl('span', 'flex:none; width:12px;', isOpen ? '▾' : '▸'), icEl('span', 'flex:1; min-width:0; overflow-wrap:anywhere;', kbGroupName(g)), icEl('span', 'flex:none; font-weight:400; opacity:0.6;', `${acts.filter(strOf).length} / ${acts.length}`));
+          h.title = L('Cu tastă / total', 'With a key / total');
+          h.addEventListener('click', () => {
+            if (isOpen) kbvState.openGroups.delete(g);
+            else kbvState.openGroups.add(g);
+            kbvSavePrefs();
+            kbvState.flash = null;
+            const top = list.scrollTop;
+            fillList();
+            list.scrollTop = top;
+          });
+          list.appendChild(h);
+          if (isOpen) acts.forEach((a) => addRow(a, false));
+        });
+    }
+    fillList();
 
     const tip = icEl('div', `position:fixed; z-index:100002; display:none; max-width:340px; padding:6px 9px; border-radius:6px; background:var(--background_default, #fff); color:var(--content_default, #202124); box-shadow:0 3px 12px rgba(0,0,0,0.5); border:1px solid var(--hairline, #bbb); font:12px/16px ${IC_FONT}; pointer-events:none;`);
     kbvState.tip = tip;
@@ -17839,11 +18756,12 @@
     overlay.appendChild(tip);
     document.body.appendChild(overlay);
     list.scrollTop = keepScroll;
-    if (kbvState.focusCode != null) {
-      mark(kbvState.focusCode, true);
-      const first = (keyEls.get(kbvState.focusCode) || [])[0];
-      if (first) first.dispatchEvent(new MouseEvent('mouseenter'));
-      const row = (rowEls.get(kbvState.focusCode) || [])[0];
+    if (caret != null) {
+      field.focus();
+      field.setSelectionRange(caret, caret);
+    }
+    if (kbvState.flash) {
+      const row = [...list.querySelectorAll('.ro-kbv-row')].find((r) => r.dataset.id === kbvState.flash);
       if (row) row.scrollIntoView({ block: 'nearest' });
     }
   }
@@ -19835,6 +20753,72 @@
   function imgPoll() {
     if (!settings.urImagePreview) return;
     document.querySelectorAll('.problem-edit').forEach(imgScanPanel);
+    imgScanNotes();
+  }
+
+  // v0.77.0: the suggester's note of a map edit suggestion is plain text (WME
+  // makes no links there) inside the window's <form>. React owns that text, so
+  // it is never touched: the note element is hidden and a linkified copy is
+  // shown after it, rebuilt when the original text changes.
+  const IMG_NOTE_SEL = '#ISSUE_WINDOW_MAP_SUGGESTION .note-content wz-caption';
+  const IMG_NOTE_COPY_CLASS = 'wme-ro-tools-note-copy';
+
+  function imgDropNoteCopy(src) {
+    const nx = src.nextElementSibling;
+    if (nx && nx.classList.contains(IMG_NOTE_COPY_CLASS)) nx.remove();
+    if (src.dataset.roNoteHidden) {
+      src.style.display = '';
+      delete src.dataset.roNoteHidden;
+    }
+  }
+
+  function imgScanNotes() {
+    // a copy whose original is gone (React replaced the note)
+    document.querySelectorAll(`.${IMG_NOTE_COPY_CLASS}`).forEach((c) => {
+      const prev = c.previousElementSibling;
+      if (!prev || !prev.dataset.roNoteHidden) c.remove();
+    });
+    document.querySelectorAll(IMG_NOTE_SEL).forEach((src) => {
+      if (src.classList.contains(IMG_NOTE_COPY_CLASS)) return;
+      const text = src.textContent || '';
+      const nx = src.nextElementSibling;
+      const old = nx && nx.classList.contains(IMG_NOTE_COPY_CLASS) ? nx : null;
+      if (old && old.dataset.roSrc === text) return;
+      const matches = [...text.matchAll(IMG_URL_RE)];
+      if (!matches.length) {
+        imgDropNoteCopy(src);
+        return;
+      }
+      if (old) old.remove();
+      const copy = src.cloneNode(false);
+      copy.classList.add(IMG_NOTE_COPY_CLASS);
+      copy.style.display = '';
+      delete copy.dataset.roNoteHidden;
+      copy.dataset.roSrc = text;
+      let pos = 0;
+      matches.forEach((m) => {
+        const url = imgCleanUrl(m[0]);
+        if (!url) return;
+        copy.appendChild(document.createTextNode(text.slice(pos, m.index)));
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = imgShortText(url);
+        a.title = url;
+        a.style.cssText = 'color:var(--primary, #33ccff); text-decoration:underline; word-break:break-all;';
+        a.addEventListener('click', (ev) => ev.stopPropagation()); // not the note's own expand click
+        copy.appendChild(a);
+        if (imgHostOk(url)) copy.appendChild(imgMakeButton(url));
+        const gps = gmapsCoords(url);
+        if (gps) copy.appendChild(imgMakeGpsButton(gps));
+        pos = m.index + url.length;
+      });
+      copy.appendChild(document.createTextNode(text.slice(pos)));
+      src.after(copy);
+      src.dataset.roNoteHidden = '1';
+      src.style.display = 'none';
+    });
   }
 
   // Text node right after link `a` (skipping our own 🖼 button), or null.
@@ -20174,6 +21158,8 @@
   }
 
   function imgRemoveAll() {
+    document.querySelectorAll(IMG_NOTE_SEL).forEach(imgDropNoteCopy);
+    document.querySelectorAll(`.${IMG_NOTE_COPY_CLASS}`).forEach((c) => c.remove());
     document.querySelectorAll(`.${IMG_BTN_CLASS}`).forEach((b) => b.remove());
     // give the cut-off rest of a joined link back to its text, restore texts
     document.querySelectorAll(`.${IMG_HIDE_CLASS}`).forEach((h) => {
@@ -22506,7 +23492,7 @@
     attachSegmentAutomation();
     registerCutShortcut();
     registerReverseNodesShortcut();
-    phRegisterShortcuts();
+    phEnsureShortcuts();
     scStartSync();
     if (settings.forceSidebarOpen) startForceSidebarOpenWatchdog();
     if (settings.unpublishedSegmentsWarning) startUnpublishedWarnWatchdog();
@@ -22520,6 +23506,7 @@
     if (settings.dupVertexGuard) startDvg();
     if (settings.saveErrorTurns) startSve();
     if (settings.hazardMoveFix) startHmf();
+    if (settings.streetCapsFix) startCfx();
     initLocationLabelFix();
     initUnpublishedWarnPassthrough();
     initSavedWarnings();
@@ -22556,6 +23543,7 @@
     setInterval(perfFn('lvbPoll', lvbPoll), LVB_POLL_MS);
     setInterval(perfFn('lvaPoll', lvaPoll), LVA_POLL_MS);
     setInterval(perfFn('rsPoll', rsPoll), RS_POLL_MS);
+    setInterval(perfFn('csPoll', csPoll), CS_POLL_MS);
     srPoll();
     setInterval(perfFn('srPoll', srPoll), 2000);
 
