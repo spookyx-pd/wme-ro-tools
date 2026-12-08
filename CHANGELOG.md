@@ -23,6 +23,22 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-08 - v0.85.2 - „↔ Mută” acceptă și numele alternativ
+
+- Un număr e mutat dacă numele principal al unuia dintre cele două segmente se regăsește la celălalt, ca nume principal sau alternativ (aceeași localitate). Un nume doar alternativ la amândouă nu e de ajuns.
+
+## 2026-12-08 - v0.85.1 - „↔ Mută” cere același nume principal
+
+- Corectat: un număr e mutat doar pe un segment cu același nume principal și aceeași localitate. Numele alternative nu mai contează.
+
+## 2026-12-08 - v0.85.0 - Numere de imobil pe sensul opus
+
+- Nou: pe străzile cu două sensuri separate, detectorul semnalează numerele legate de sensul mai îndepărtat (pastilă 🏠 ↔). Butonul „↔ Mută” le trece pe sensul de lângă ele; modificarea rămâne nesalvată.
+
+## 2026-12-08 - v0.84.1 - Numere deplasate pe care scanarea le rata
+
+- Corectat: detectorul de numere deplasate prinde și segmentele inversate la care punctul de pe drum fusese pus puțin altfel (se vedea mai ales la numerele aflate departe de drum, pe străzi oblice).
+
 ## 2026-12-08 - v0.84.0 - Linii la numerele de imobil
 
 - Nou: linii punctate de la fiecare număr de imobil la punctul lui de pe drum, de la zoom 19. Din setări alegi: oprit, doar la segmentul selectat (implicit) sau la toate numerele din vizualizare.

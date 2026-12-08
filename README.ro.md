@@ -69,6 +69,8 @@ Pe segmentele sens unic **B → A** din vizualizarea curentă apare o pastilă a
 ### Numere de imobil deplasate
 Fiecare număr de imobil are un punct pe drum, unde ajunge navigația. La inversarea nodurilor scriptul repune aceste puncte în dreptul numerelor. Pentru segmentele deja afectate (punctele în oglindă), o pastilă portocalie oferă **⇄ Repară**, iar butonul rotund cu casă și săgeți de lângă „Straturi” scanează zona vizibilă și listează segmentele afectate. O inversare se recunoaște după partea de drum (stânga / dreapta) pe care WME o ține minte pentru fiecare număr; pozițiile alese intenționat (o poartă comună, o curte în adâncime) sunt lăsate cum sunt. Modificările rămân nesalvate.
 
+**Numere pe sensul opus (🏠 ↔):** pe străzile cu două sensuri separate, semnalează numerele legate de sensul mai îndepărtat (linia lor trece peste celălalt sens). Butonul „↔ Mută” le trece pe sensul de lângă ele, doar pe aceeași stradă (numele principal al unui segment trebuie să se regăsească la celălalt, ca principal sau alternativ). Modificarea rămâne nesalvată.
+
 **Linii punctate la numere:** de la zoom 19, o linie leagă fiecare număr de punctul lui de pe drum. Din setări alegi: oprit, doar la segmentul selectat (implicit) sau la toate numerele din vizualizare.
 
 ### Hartă mai aerisită

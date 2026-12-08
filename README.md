@@ -67,6 +67,8 @@ One-way segments drawn **B → A** show a blue pill with two arrows in the curre
 ### Displaced house numbers
 Every house number has a point on the road, where navigation ends. When reversing nodes the script puts these points back next to their numbers. For segments already affected (mirrored points) an orange pill offers **⇄ Fix**, and the round house-and-arrows button next to "Layers" scans the visible area and lists the affected segments. A reversal is recognised by the side of the road (left / right) WME remembers for each number; positions chosen on purpose (a shared gate, a deep lot) are left alone. Changes stay unsaved.
 
+**Numbers on the wrong carriageway (🏠 ↔):** on streets with two separate one-way carriageways, it flags numbers tied to the far one (their line crosses the other carriageway). The "↔ Move" button puts them on the carriageway next to them, only on the same street (the main name of one segment must be on the other, as main or alternate name). The change stays unsaved.
+
 **Dashed lines at house numbers:** from zoom 19, a line joins each number to its point on the road. Choose in the settings: off, selected segment only (default) or all numbers in view.
 
 ### Less crowded map

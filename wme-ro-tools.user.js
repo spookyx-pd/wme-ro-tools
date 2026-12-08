@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.84.0
+// @version      0.85.2
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.84.0';
+  const SCRIPT_VERSION = '0.85.2';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,9 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.85', items: [
+      L('Detectorul de numere de imobil găsește și numerele legate de sensul greșit pe străzile cu două sensuri separate (🏠 ↔) și le mută pe sensul de lângă ele.', 'The house numbers detector also finds numbers tied to the wrong carriageway of divided streets (🏠 ↔) and moves them to the one next to them.'),
+    ] },
     { v: '0.84', items: [
       L('Numere de imobil: linii punctate de la fiecare număr la punctul lui de pe drum, la segmentul selectat sau la toate cele din vizualizare (de la zoom 19; alegi din setări).', 'House numbers: dashed lines from each number to its point on the road, for the selected segment or for all in view (from zoom 19; choose in settings).'),
     ] },
@@ -2109,7 +2112,7 @@
       'hnShiftDetect',
       L('Detector numere de imobil deplasate', 'Displaced house numbers detector'),
       L('Semnalează segmentele unde punctele de pe drum ale numerelor de imobil sunt în oglindă (de obicei după inversarea nodurilor) și le repară.', 'Flags segments where the house numbers’ points on the road are mirrored (usually after reversing the nodes) and fixes them.'),
-      L('Fiecare număr de imobil are un punct pe drum, unde ajunge navigația. După inversarea nodurilor unui segment, punctele pot ajunge în oglindă: numărul de lângă un capăt trimite la celălalt capăt. O inversare se recunoaște după partea de drum (stânga / dreapta) pe care WME o ține minte pentru fiecare număr; pozițiile alese intenționat (o poartă comună, o curte în adâncime) sunt lăsate cum sunt. O pastilă portocalie (🏠 ⇄ și câte numere sunt afectate) apare lângă fiecare astfel de segment, cu un card și butonul „⇄ Repară”, care aduce fiecare punct în dreptul numărului lui (numărul se mișcă cu vreo 10 cm, ca la „Nudge”). Verificarea e automată pentru numerele pe care WME le-a încărcat (zoom 19+, stratul „Numere de imobil”). Pentru restul zonei vizibile folosește butonul rotund cu casă și săgeți din coloana de lângă „Straturi”: scanează și arată lista segmentelor afectate. „?” înseamnă un singur număr în oglindă, de verificat pe hartă. Modificările sunt nesalvate (Ctrl+Z anulează); harta poate sări scurt la segment ca să încarce numerele.', 'Every house number has a point on the road, where navigation ends. After reversing the nodes of a segment the points can end up mirrored: the number near one end sends drivers to the other. A reversal is recognised by the side of the road (left / right) WME remembers for each number; positions chosen on purpose (a shared gate, a deep lot) are left alone. An orange pill (🏠 ⇄ and the count of affected numbers) appears next to each such segment, with a card and the "⇄ Fix" button, which brings each point next to its number (the number moves about 10 cm, like a "Nudge"). The check is automatic for the numbers WME has loaded (zoom 19+, "House numbers" layer). For the rest of the visible area use the round button with a house and arrows in the column next to "Layers": it scans and shows the list of affected segments. "?" means a single mirrored number, to be checked on the map. Changes are unsaved (Ctrl+Z undoes); the map may jump briefly to the segment to load the numbers.')
+      L('Fiecare număr de imobil are un punct pe drum, unde ajunge navigația. După inversarea nodurilor unui segment, punctele pot ajunge în oglindă: numărul de lângă un capăt trimite la celălalt capăt. O inversare se recunoaște după partea de drum (stânga / dreapta) pe care WME o ține minte pentru fiecare număr; pozițiile alese intenționat (o poartă comună, o curte în adâncime) sunt lăsate cum sunt. O pastilă portocalie (🏠 ⇄ și câte numere sunt afectate) apare lângă fiecare astfel de segment, cu un card și butonul „⇄ Repară”, care aduce fiecare punct în dreptul numărului lui (numărul se mișcă cu vreo 10 cm, ca la „Nudge”). Verificarea e automată pentru numerele pe care WME le-a încărcat (zoom 19+, stratul „Numere de imobil”). Pentru restul zonei vizibile folosește butonul rotund cu casă și săgeți din coloana de lângă „Straturi”: scanează și arată lista segmentelor afectate. „?” înseamnă un singur număr în oglindă, de verificat pe hartă. Pe străzile cu două sensuri separate sunt semnalate și numerele legate de sensul mai îndepărtat (🏠 ↔): butonul „↔ Mută” le trece pe sensul de lângă ele. Modificările sunt nesalvate (Ctrl+Z anulează); harta poate sări scurt la segment ca să încarce numerele.', 'Every house number has a point on the road, where navigation ends. After reversing the nodes of a segment the points can end up mirrored: the number near one end sends drivers to the other. A reversal is recognised by the side of the road (left / right) WME remembers for each number; positions chosen on purpose (a shared gate, a deep lot) are left alone. An orange pill (🏠 ⇄ and the count of affected numbers) appears next to each such segment, with a card and the "⇄ Fix" button, which brings each point next to its number (the number moves about 10 cm, like a "Nudge"). The check is automatic for the numbers WME has loaded (zoom 19+, "House numbers" layer). For the rest of the visible area use the round button with a house and arrows in the column next to "Layers": it scans and shows the list of affected segments. "?" means a single mirrored number, to be checked on the map. On divided streets it also flags numbers tied to the far carriageway (🏠 ↔): the "↔ Move" button puts them on the carriageway next to them. Changes are unsaved (Ctrl+Z undoes); the map may jump briefly to the segment to load the numbers.')
     );
     const hnlRow = document.createElement('div');
     hnlRow.style.cssText = 'margin-bottom:10px;';
@@ -5474,10 +5477,9 @@
     return coords[0].slice();
   }
 
-  // Where the server leaves a destination point after a reversal: at the same
-  // fraction from the other end, measured in raw lon/lat degrees, not in
-  // metres (checked against the segment history, 37 / 37 within 0.1 m).
-  function hnfMirror(coords, p) {
+  // Nearest point of the polyline in raw lon/lat degrees, with no latitude
+  // correction: { lens, total, at } (`at` = degrees from the start).
+  function hnfRawMeasure(coords, p) {
     const lens = coords.slice(1).map((b, i) => Math.hypot(b[0] - coords[i][0], b[1] - coords[i][1]));
     const total = lens.reduce((n, l) => n + l, 0);
     let at = 0;
@@ -5494,11 +5496,23 @@
       }
       acc += l;
     });
-    let left = total - at;
+    return { lens, total, at };
+  }
+
+  function hnfRawPoint(coords, lens, at) {
+    let left = at;
     let i = 0;
     while (i < lens.length - 1 && left > lens[i]) left -= lens[i++];
     const t = lens[i] ? Math.max(0, Math.min(1, left / lens[i])) : 0;
     return [coords[i][0] + t * (coords[i + 1][0] - coords[i][0]), coords[i][1] + t * (coords[i + 1][1] - coords[i][1])];
+  }
+
+  // Where the server leaves a destination point after a reversal: at the same
+  // fraction from the other end, measured in raw lon/lat degrees, not in
+  // metres (checked against the segment history, 37 / 37 within 0.1 m).
+  function hnfMirror(coords, p) {
+    const r = hnfRawMeasure(coords, p);
+    return hnfRawPoint(coords, r.lens, r.total - r.at);
   }
 
   // Mirrored destination points are the signature of a reversed line. The
@@ -5515,7 +5529,12 @@
       const a = hnfMeasure(coords, h.p);
       const b = hnfMeasure(coords, h.fp);
       if (!a || !b) return;
-      const shift = Math.abs(b.s - a.s);
+      // A destination point can belong to its number in two ways: nearest in
+      // metres (the usual case) or nearest in raw degrees. Both count.
+      const raw = hnfRawMeasure(coords, h.p);
+      const g = hnfMeasure(coords, hnfRawPoint(coords, raw.lens, raw.at));
+      const off = (s) => Math.min(Math.abs(s - a.s), Math.abs(s - g.s));
+      const shift = off(b.s);
       if (h.forced) {
         if (shift > HNF_MIN_SHIFT_M) forced++;
         return;
@@ -5523,7 +5542,7 @@
       // A displaced one must be clearly closer to the mirror than to its own
       // number (short segments make coincidences otherwise).
       const m = hnfMeasure(coords, hnfMirror(coords, h.fp)); // before the reversal
-      const err = Math.abs(m.s - a.s);
+      const err = off(m.s);
       const shaped = err <= HNF_MIRROR_TOL_M && (shift <= HNF_MIN_SHIFT_M || err <= shift / 4);
       const sided = (h.side === 1 || h.side === 2) && a.d > HNF_SIDE_MIN_M;
       rows.push({ h, shift, shaped, sided, mirrored: shaped && !(sided && h.side === a.side), back: m.s, len: b.len });
@@ -5547,6 +5566,71 @@
       forced,
       targets: (sure ? match.filter((r) => r.shift > HNF_EXACT_M) : bad).map((r) => ({ id: r.h.id, number: r.h.number, p: r.h.p, to: target(r) })),
     };
+  }
+
+  // ---- Numbers tied to the far carriageway (v0.85.0) ----------------------
+  // A divided street: the number sits beside one one-way carriageway but is
+  // attached to the other, so its line crosses the near one. It belongs on
+  // the near one. `own` / `mates`: { id, coords, dir } with dir 1 = traffic
+  // A -> B, -1 = B -> A, 0 = two-way or none; `mates` are of the same street.
+  const HNF_ACROSS_COS = Math.cos((30 * Math.PI) / 180); // "parallel enough"
+
+  // Nearest point of the road to `p`: { d, at, ux, uy } (u = travel direction).
+  function hnfTravel(road, p) {
+    let best = null;
+    const c = road.coords;
+    for (let i = 0; i < c.length - 1; i++) {
+      const [ax, ay] = hnfXY(p, c[i]);
+      const [bx, by] = hnfXY(p, c[i + 1]);
+      const dx = bx - ax;
+      const dy = by - ay;
+      const l = Math.hypot(dx, dy);
+      if (!l) continue;
+      const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (l * l)));
+      const d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (!best || d < best.d) best = { d, ux: (road.dir * dx) / l, uy: (road.dir * dy) / l, at: [c[i][0] + t * (c[i + 1][0] - c[i][0]), c[i][1] + t * (c[i + 1][1] - c[i][1])] };
+    }
+    return best;
+  }
+
+  // Does the straight line from a number to its destination cross the road?
+  // (Not counting a touch at the number or at the destination itself.)
+  function hnfCrosses(coords, p, fp) {
+    const [fx, fy] = hnfXY(p, fp);
+    const len = Math.hypot(fx, fy);
+    for (let i = 0; i < coords.length - 1; i++) {
+      const [ax, ay] = hnfXY(p, coords[i]);
+      const [bx, by] = hnfXY(p, coords[i + 1]);
+      const den = fx * (by - ay) - fy * (bx - ax);
+      if (Math.abs(den) < 1e-9) continue;
+      const t = (ax * (by - ay) - ay * (bx - ax)) / den;
+      const u = (ax * fy - ay * fx) / den;
+      if (u >= 0 && u <= 1 && t * len >= 1 && (1 - t) * len >= 3) return true;
+    }
+    return false;
+  }
+
+  // Returns [{ id, number, p, seg, to }]: move number `id` to segment `seg`.
+  function hnfAcross(own, mates, list) {
+    const out = [];
+    if (!own.dir) return out;
+    list.forEach((h) => {
+      if (h.forced) return;
+      const here = hnfTravel(own, h.fp);
+      const away = hnfTravel(own, h.p);
+      if (!here || !away) return;
+      let best = null;
+      let crossed = false;
+      mates.forEach((m) => {
+        if (!m.dir) return;
+        const v = hnfTravel(m, h.p);
+        if (!v || v.d >= away.d || here.ux * v.ux + here.uy * v.uy > -HNF_ACROSS_COS) return;
+        if (!crossed && hnfCrosses(m.coords, h.p, h.fp)) crossed = true;
+        if (!best || v.d < best.v.d) best = { m, v };
+      });
+      if (crossed) out.push({ id: h.id, number: h.number, p: h.p, seg: best.m.id, to: best.v.at });
+    });
+    return out;
   }
 
   function hnfModelObjects() {
@@ -5671,6 +5755,91 @@
       h = now();
       if (!h) return L('numărul nu a rămas pe segment', 'the number did not stay on the segment');
       if (hnfDist(h.fp, it.to) > 2) return L('destinația nu a ajuns unde trebuia', 'the destination did not land where expected');
+      return '';
+    } catch (e) {
+      return String((e && e.message) || e);
+    }
+  }
+
+  const hnfDir = (s) => (s.isTwoWay ? 0 : s.isAtoB ? 1 : s.isBtoA ? -1 : 0);
+
+  function hnfNamedStreet(id) {
+    try {
+      const st = sdk.DataModel.Streets.getById({ streetId: id });
+      return !!(st && st.name);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // The roads of the same street (name + city): the primary name of one of
+  // the two must be on the other, as primary or alternate. An alternate name
+  // shared by both (a road number) is not enough.
+  // The index is rebuilt only when the shared segment list is.
+  const hnfAlternates = (s) => s.alternateStreetIds || [];
+  const hnfStreetIndex = { src: null, map: new Map() };
+  function hnfMates(seg) {
+    const all = segAllShared();
+    if (hnfStreetIndex.src !== all) {
+      const map = new Map();
+      all.forEach((s) =>
+        [s.primaryStreetId, ...hnfAlternates(s)].forEach((id) => {
+          if (!map.has(id)) map.set(id, []);
+          map.get(id).push(s);
+        })
+      );
+      hnfStreetIndex.src = all;
+      hnfStreetIndex.map = map;
+    }
+    const out = new Map();
+    const add = (id, onlyPrimary) => {
+      if (id == null || !hnfNamedStreet(id)) return;
+      (hnfStreetIndex.map.get(id) || []).forEach((s) => {
+        if (s.id !== seg.id && s.id > 0 && s.geometry && (!onlyPrimary || s.primaryStreetId === id)) out.set(s.id, s);
+      });
+    };
+    add(seg.primaryStreetId, false);
+    hnfAlternates(seg).forEach((id) => add(id, true));
+    return [...out.values()];
+  }
+
+  function hnfAcrossOf(seg, list) {
+    const dir = hnfDir(seg);
+    if (!dir || !list.length) return [];
+    // Only the mates around this segment and its numbers.
+    const pts = [...seg.geometry.coordinates, ...list.map((h) => h.p)];
+    const x = pts.map((p) => p[0]);
+    const y = pts.map((p) => p[1]);
+    const box = [Math.min(...x) - 0.0003, Math.min(...y) - 0.0002, Math.max(...x) + 0.0003, Math.max(...y) + 0.0002];
+    const near = (c) => c.some((p) => p[0] >= box[0]) && c.some((p) => p[0] <= box[2]) && c.some((p) => p[1] >= box[1]) && c.some((p) => p[1] <= box[3]);
+    const mates = hnfMates(seg)
+      .filter((s) => near(s.geometry.coordinates))
+      .map((s) => ({ id: s.id, coords: s.geometry.coordinates, dir: hnfDir(s) }));
+    return hnfAcross({ id: seg.id, coords: seg.geometry.coordinates, dir }, mates, list);
+  }
+
+  // Everything wrong with the numbers of a segment, or null:
+  // { level: 'sure' | 'maybe' | 'across', forced, targets, across }.
+  function hnfFind(seg, list) {
+    const across = hnfAcrossOf(seg, list);
+    const skip = new Set(across.map((a) => a.id));
+    const r = hnfEval(seg.geometry.coordinates, list.filter((h) => !skip.has(h.id)));
+    if (r) return { ...r, across };
+    return across.length ? { level: 'across', forced: 0, targets: [], across } : null;
+  }
+
+  // Moves one number to the near carriageway, as dragging it there does in
+  // WME. Returns '' or why it could not.
+  function hnfMoveAcross(it, taken) {
+    if (taken.some((h) => h.seg === it.seg && h.id !== it.id && String(h.number).toLowerCase() === String(it.number).toLowerCase())) return L('numărul există deja pe celălalt segment', 'the number already exists on the other segment');
+    try {
+      sdk.DataModel.HouseNumbers.moveHouseNumber({ houseNumberId: it.id, point: { type: 'Point', coordinates: hnfNudged(it.p, it.to) }, segmentId: it.seg });
+      const h = hnfModelList(it.seg).find((x) => x.number === it.number);
+      if (!h) return L('numărul nu a ajuns pe celălalt segment', 'the number did not reach the other segment');
+      // Where along the segment is WME's choice; it only has to be on it.
+      const seg = rvnSeg(it.seg);
+      const on = seg && hnfTravel({ coords: seg.geometry.coordinates, dir: 1 }, h.fp);
+      if (!on || on.d > HNF_EXACT_M) return L('destinația nu a ajuns pe celălalt segment', 'the destination did not land on the other segment');
       return '';
     } catch (e) {
       return String((e && e.message) || e);
@@ -6430,11 +6599,11 @@
   const HNF_BTN_SVG =
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-6 7 6"/><path d="M7 10v3h10v-3"/><path d="M4 19h16"/><path d="M7 16l-3 3 3 3"/><path d="M17 16l3 3-3 3"/></svg>';
   // `server`: segment id -> fetched numbers, kept only for flagged segments.
-  const hnfState = { active: false, server: new Map(), found: new Map(), badges: new Map(), intervalId: null, rafId: null, menu: null, menuSeg: null, hideT: null, busy: false, scanning: false, unsaved: 0, dirty: false, lastSig: '', styled: false };
+  const hnfState = { active: false, server: new Map(), found: new Map(), badges: new Map(), intervalId: null, rafId: null, menu: null, menuSeg: null, hideT: null, busy: false, scanning: false, moved: new Set(), unsaved: 0, dirty: false, lastSig: '', styled: false };
 
   // Server data with the loaded (possibly edited) numbers on top.
   function hnfMerged(server, model) {
-    const m = new Map((server || []).map((h) => [h.id, h]));
+    const m = new Map((server || []).filter((h) => !hnfState.moved.has(h.id)).map((h) => [h.id, h]));
     (model || []).forEach((h) => m.set(h.id, h));
     return [...m.values()];
   }
@@ -6455,7 +6624,7 @@
       if (!(id > 0)) return;
       const seg = rvnSeg(id);
       if (!seg || !seg.geometry) return;
-      const r = hnfEval(seg.geometry.coordinates, hnfMerged(hnfState.server.get(id), model.get(id)));
+      const r = hnfFind(seg, hnfMerged(hnfState.server.get(id), model.get(id)));
       if (r) found.set(id, r);
     });
     hnfState.found = found;
@@ -6532,25 +6701,41 @@
       interactive: true,
       accent: HNF_COLOR,
       title: L('Numere deplasate', 'Displaced numbers'),
-      chips: [{ text: sure ? L('în oglindă', 'mirrored') : L('de verificat', 'to check'), color: HNF_COLOR }],
+      chips: [
+        ...(r.targets.length ? [{ text: sure ? L('în oglindă', 'mirrored') : L('de verificat', 'to check'), color: HNF_COLOR }] : []),
+        ...(r.across.length ? [{ text: L('pe sensul opus', 'wrong carriageway'), color: HNF_COLOR }] : []),
+      ],
     });
     const menu = card.box;
     menu.addEventListener('mouseenter', () => clearTimeout(hnfState.hideT));
     menu.addEventListener('mouseleave', hnfScheduleHideMenu);
     ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => menu.addEventListener(n, (ev) => ev.stopPropagation()));
-    card.row(
-      'ℹ️',
-      '',
-      sure
-        ? L('Punctele de pe drum sunt în oglindă față de numere - de obicei după inversarea nodurilor.', 'The points on the road are mirrored relative to the numbers - usually after reversing the nodes.')
-        : L('Un număr are punctul de pe drum în oglindă. Poate fi o inversare sau o poziție aleasă intenționat: verifică pe hartă.', 'One number has its point on the road mirrored. It may be a reversal or intended: check on the map.')
-    );
-    card.row('🏠', L('Numere', 'Numbers'), hnfNumbersText(r.targets));
+    if (r.targets.length) {
+      card.row(
+        'ℹ️',
+        '',
+        sure
+          ? L('Punctele de pe drum sunt în oglindă față de numere - de obicei după inversarea nodurilor.', 'The points on the road are mirrored relative to the numbers - usually after reversing the nodes.')
+          : L('Un număr are punctul de pe drum în oglindă. Poate fi o inversare sau o poziție aleasă intenționat: verifică pe hartă.', 'One number has its point on the road mirrored. It may be a reversal or intended: check on the map.')
+      );
+      card.row('🏠', L('Numere', 'Numbers'), hnfNumbersText(r.targets));
+    }
+    if (r.across.length) {
+      card.row('↔', '', L('Legate de sensul mai îndepărtat: linia lor trece peste celălalt sens. Locul lor e pe sensul de lângă ele.', 'Tied to the far carriageway: their line crosses the other one. They belong on the carriageway next to them.'));
+      card.row('🏠', L('Pe sensul opus', 'Wrong carriageway'), hnfNumbersText(r.across));
+    }
     if (r.forced) card.row('✋', '', L(`${r.forced} numere cu poziție forțată nu sunt atinse - verifică-le.`, `${r.forced} forced numbers are not touched - check them.`));
     const foot = card.footer();
-    foot.appendChild(
-      icButton(L(`⇄ Repară (${r.targets.length})`, `⇄ Fix (${r.targets.length})`), L('Aduce punctul de pe drum în dreptul fiecărui număr (nesalvat, Ctrl+Z anulează)', 'Brings the point on the road next to each number (unsaved, Ctrl+Z undoes)'), () => hnfFix([segmentId]), 'primary')
-    );
+    if (r.targets.length) {
+      foot.appendChild(
+        icButton(L(`⇄ Repară (${r.targets.length})`, `⇄ Fix (${r.targets.length})`), L('Aduce punctul de pe drum în dreptul fiecărui număr (nesalvat, Ctrl+Z anulează)', 'Brings the point on the road next to each number (unsaved, Ctrl+Z undoes)'), () => hnfFix([segmentId]), 'primary')
+      );
+    }
+    if (r.across.length) {
+      foot.appendChild(
+        icButton(L(`↔ Mută (${r.across.length})`, `↔ Move (${r.across.length})`), L('Mută numerele pe sensul de lângă ele (nesalvat, Ctrl+Z anulează)', 'Moves the numbers to the carriageway next to them (unsaved, Ctrl+Z undoes)'), () => hnfFix([segmentId], true), 'primary')
+      );
+    }
     const others = [...hnfState.badges.keys()].filter((id) => hnfState.found.get(id) && hnfState.found.get(id).level === 'sure');
     if (others.length > 1 && rvnBulkAllowed()) {
       foot.appendChild(icButton(L(`⇄ Toate de pe hartă (${others.length})`, `⇄ All in view (${others.length})`), L('Întâi vezi lista, apoi confirmi', 'You see the list first, then confirm'), () => hnfShowPlan(others, ''), 'secondary'));
@@ -6586,7 +6771,11 @@
     ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
     const list = icEl('div', 'display:flex; flex-direction:column; gap:3px; max-height:220px; overflow:auto;');
     entries.forEach((e) => {
-      const line = icEl('div', 'cursor:pointer;', `${e.r.level === 'sure' ? '⇄' : '❓'} ${hnfStreetName(e.id)} (${e.id}): ${e.r.targets.length}${e.r.level === 'sure' ? '' : L(' - de verificat', ' - to check')}`);
+      const what = [];
+      if (e.r.targets.length) what.push(`${e.r.targets.length}${e.r.level === 'sure' ? '' : L(' - de verificat', ' - to check')}`);
+      if (e.r.across.length) what.push(L(`${e.r.across.length} pe sensul opus`, `${e.r.across.length} on the wrong carriageway`));
+      const icon = e.r.level === 'sure' ? '⇄' : e.r.level === 'across' ? '↔' : '❓';
+      const line = icEl('div', 'cursor:pointer;', `${icon} ${hnfStreetName(e.id)} (${e.id}): ${what.join(', ')}`);
       line.title = L('Click: selectează segmentul', 'Click: select the segment');
       line.addEventListener('click', () => {
         try {
@@ -6599,7 +6788,7 @@
     });
     card.section().appendChild(list);
     const all = rvnBulkAllowed();
-    if (!all && sure.length) card.row('ℹ️', '', L('Repară fiecare segment din pastila lui portocalie (pe străzi apare de la zoom 18).', 'Fix each segment from its orange pill (on streets it shows from zoom 18).'));
+    if ((!all && sure.length) || entries.some((e) => e.r.across.length)) card.row('ℹ️', '', L('Repară fiecare segment din pastila lui portocalie (pe străzi apare de la zoom 18).', 'Fix each segment from its orange pill (on streets it shows from zoom 18).'));
     const foot = card.footer();
     if (sure.length && all) {
       foot.appendChild(
@@ -6620,7 +6809,7 @@
   }
 
   // Returns { ok: true, moved } or { ok: false, error }.
-  async function hnfFixOne(segId, coords, restores) {
+  async function hnfFixOne(segId, coords, restores, across) {
     let restoreView = null;
     try {
       if (!sdk.Editing.isEditingAllowed()) return { ok: false, error: L('Editarea nu e permisă acum.', 'Editing is not allowed right now.') };
@@ -6629,10 +6818,13 @@
       const depth = rvnUndoDepth();
       if (depth == null) return { ok: false, error: L('Nu pot garanta anularea (istoricul WME nu e accesibil) - nu modific nimic.', 'Cannot guarantee the undo (WME history unavailable) - nothing changed.') };
       const seg = rvnSeg(segId);
-      const r = seg && hnfEval(seg.geometry.coordinates, hnfModelList(segId));
-      if (r) {
-        for (const t of r.targets) {
-          const why = hnfMove(segId, t);
+      const r = seg && hnfFind(seg, hnfModelList(segId));
+      const todo = r ? (across ? r.across : r.targets) : [];
+      if (todo.length) {
+        // The numbers already on the other segments, to avoid doubles.
+        const taken = across ? hnfMerged(await hnfFetch([...new Set(todo.map((t) => t.seg))]), hnfModelAll()) : [];
+        for (const t of todo) {
+          const why = across ? hnfMoveAcross(t, taken) : hnfMove(segId, t);
           if (why) {
             const undone = rvnRollback(depth);
             return { ok: false, error: `${t.number}: ${why}. ${undone ? L('Nimic nu a fost schimbat.', 'Nothing was changed.') : L('Folosește Ctrl+Z.', 'Use Ctrl+Z.')}` };
@@ -6641,7 +6833,13 @@
       }
       // The cached server data is the old one until the user saves.
       hnfState.server.delete(segId);
-      return { ok: true, moved: r ? r.targets.length : 0 };
+      if (across) {
+        todo.forEach((t) => {
+          hnfState.moved.add(t.id);
+          hnfState.server.delete(t.seg);
+        });
+      }
+      return { ok: true, moved: todo.length };
     } catch (e) {
       return { ok: false, error: String((e && e.message) || e) };
     } finally {
@@ -6649,7 +6847,7 @@
     }
   }
 
-  async function hnfFix(ids) {
+  async function hnfFix(ids, across) {
     if (ids.length > 1 && !rvnBulkAllowed()) return;
     if (hnfState.busy || rvnState.busy) {
       phShowToast(L('Altă modificare e în curs.', 'Another change is running.'), true);
@@ -6669,7 +6867,7 @@
     );
     try {
       for (const id of ids) {
-        const res = await hnfFixOne(id, coords.get(id), restores);
+        const res = await hnfFixOne(id, coords.get(id), restores, across);
         if (res.ok) moved += res.moved;
         else failed.push({ id, error: res.error });
       }
@@ -6682,6 +6880,8 @@
     if (failed.length) {
       const which = rvnIdList(failed.map((f) => f.id));
       phShowToast(L(`Numere reparate: ${moved}. Segmente nereparate: ${failed.length} (${which}) - ${failed[0].error}`, `Numbers fixed: ${moved}. Segments not fixed: ${failed.length} (${which}) - ${failed[0].error}`), true);
+    } else if (across) {
+      phShowToast(L(`Numere mutate pe sensul de lângă ele: ${moved}. Nesalvat - verifică și salvează (Ctrl+Z anulează).`, `Numbers moved to the carriageway next to them: ${moved}. Not saved - check and save (Ctrl+Z undoes).`), false);
     } else {
       phShowToast(L(`Numere de imobil reparate: ${moved}. Nesalvat - verifică și salvează (Ctrl+Z anulează).`, `House numbers fixed: ${moved}. Not saved - check and save (Ctrl+Z undoes).`), false);
     }
@@ -6739,7 +6939,7 @@
       segs.forEach((s) => {
         const list = hnfMerged(server.get(s.id), model.get(s.id));
         numbers += list.length;
-        if (hnfEval(s.geometry.coordinates, list)) {
+        if (hnfFind(s, list)) {
           hnfState.server.set(s.id, server.get(s.id) || []);
           hits.push(s.id);
         } else {
@@ -6812,7 +7012,10 @@
       // keep 0
     }
     // Saved (or everything undone): the cached server data may be stale.
-    if (hnfState.unsaved > 0 && unsaved === 0 && hnfState.server.size) hnfRefetch([...hnfState.server.keys()]);
+    if (hnfState.unsaved > 0 && unsaved === 0) {
+      hnfState.moved.clear();
+      if (hnfState.server.size) hnfRefetch([...hnfState.server.keys()]);
+    }
     hnfState.unsaved = unsaved;
     hnfEvaluateAll();
     hnfState.dirty = true;
@@ -6831,7 +7034,10 @@
         el = hnfCreatePill(id);
         hnfState.badges.set(id, el);
       }
-      const text = `🏠 ${r.level === 'sure' ? '⇄' : '?'} ${r.targets.length}`;
+      const parts = [];
+      if (r.targets.length) parts.push(`${r.level === 'sure' ? '⇄' : '?'} ${r.targets.length}`);
+      if (r.across.length) parts.push(`↔ ${r.across.length}`);
+      const text = `🏠 ${parts.join(' ')}`;
       if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
     });
     hnfState.badges.forEach((el, id) => {
