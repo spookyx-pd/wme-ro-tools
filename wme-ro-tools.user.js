@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.85.2
+// @version      0.89.1
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.85.2';
+  const SCRIPT_VERSION = '0.89.1';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,18 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.89', items: [
+      L('„HN rapid” merge și fără segment selectat: Start, iar primul click pe hartă alege strada.', '"Quick HN" also works with no segment selected: Start, and the first map click picks the street.'),
+    ] },
+    { v: '0.88', items: [
+      L('Setări: caseta „Caută în opțiuni” și opțiunile grupate pe categorii care se deschid și se închid.', 'Settings: a "Search the options" box and the options grouped into collapsible categories.'),
+    ] },
+    { v: '0.87', items: [
+      L('La tasta WME pentru numere de imobil (H) apare și panoul „HN rapid”; adăugarea clasică merge ca înainte până apeși Start. Se poate opri din setări.', 'The WME house numbers key (H) also shows the "Quick HN" panel; the classic add works as before until you press Start. It can be turned off in settings.'),
+    ] },
+    { v: '0.86', items: [
+      L('„HN rapid”: la numerele fără prefix poți adăuga toate numerele sau doar impare / doar pare (79, 81, 83…).', '"Quick HN": for numbers without a prefix you can add all numbers, or odd / even only (79, 81, 83…).'),
+    ] },
     { v: '0.85', items: [
       L('Detectorul de numere de imobil găsește și numerele legate de sensul greșit pe străzile cu două sensuri separate (🏠 ↔) și le mută pe sensul de lângă ele.', 'The house numbers detector also finds numbers tied to the wrong carriageway of divided streets (🏠 ↔) and moves them to the one next to them.'),
     ] },
@@ -1226,6 +1238,10 @@
     // for quickly adding sequential house numbers (prefix + incrementing/
     // decrementing letter or number).
     hnRapidTool: true,
+    // v0.87.0: WME's "edit house numbers" shortcut (H) also opens "HN rapid".
+    hnKeyOpensRapid: true,
+    // v0.88.0: ids of the settings categories left open (see SETTINGS_GROUPS).
+    settingsOpenGroups: [],
     // Status dot in the selected segment's badge, right before the length,
     // showing whether the segment's last edit has reached Livemap yet.
     publishStatusIndicator: true,
@@ -1511,6 +1527,130 @@
   // Builds the settings tab in the "UserScripts" sidebar panel, one
   // checkbox per tool. Toggling takes effect immediately (no page
   // refresh needed).
+  // v0.88.0: the options sorted into collapsible categories, with a search
+  // box. An option missing from this list still shows, under the last one.
+  const SETTINGS_GROUPS = [
+    { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'roadShieldButton', 'compoundNameButton'] },
+    { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines'] },
+    { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'closureQuickActions', 'turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
+    { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
+    { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
+    { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool'] },
+    { id: 'bugfix', title: L('Reparații pentru bug-uri WME', 'WME bug fixes'), keys: ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix', 'streetCapsFix', 'dupVertexGuard'] },
+    { id: 'general', title: L('General', 'General'), keys: ['updateCheck', 'shortcutsHelper'] },
+  ];
+
+  // Lowercase words without diacritics.
+  function settingsWords(text) {
+    return String(text || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
+  }
+
+  // Every typed word has to start some word of the option's texts.
+  function settingsMatches(words, query) {
+    return settingsWords(query).every((q) => words.some((w) => w.startsWith(q)));
+  }
+
+  // Moves the option rows (`items`: key -> { el, text }) into the category
+  // boxes, placed with the search box before `extra.el`.
+  function settingsOrganize(wrap, items, extra) {
+    const searchRow = document.createElement('div');
+    searchRow.style.cssText = 'display:flex; align-items:center; gap:4px; margin-bottom:8px;';
+    const search = document.createElement('input');
+    search.type = 'text';
+    search.placeholder = L('🔍 Caută în opțiuni…', '🔍 Search the options…');
+    search.autocomplete = 'off';
+    search.style.cssText = 'flex:1; min-width:0; box-sizing:border-box; padding:5px 8px; font-size:12px; border-radius:6px; border:1px solid rgba(128,128,128,0.6); background:transparent; color:inherit;';
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.textContent = '✕';
+    clear.title = L('Șterge căutarea', 'Clear the search');
+    clear.style.cssText = 'display:none; border:0; background:transparent; color:inherit; cursor:pointer; font-size:13px; padding:2px 6px;';
+    searchRow.append(search, clear);
+    const none = document.createElement('div');
+    none.textContent = L('Nicio opțiune găsită.', 'No option found.');
+    none.style.cssText = 'display:none; font-size:12px; opacity:0.75; margin:6px 0;';
+
+    const left = new Set(Object.keys(items));
+    const groups = SETTINGS_GROUPS.map((g) => {
+      const keys = g.keys.filter((k) => left.has(k));
+      keys.forEach((k) => left.delete(k));
+      return { id: g.id, title: g.title, keys };
+    });
+    groups[groups.length - 1].keys.push(...left);
+
+    const open = new Set(Array.isArray(settings.settingsOpenGroups) ? settings.settingsOpenGroups : []);
+    wrap.insertBefore(searchRow, extra.el);
+    const built = groups
+      .filter((g) => g.keys.length)
+      .map((g) => {
+        const box = document.createElement('details');
+        box.style.cssText = 'border-bottom:1px solid rgba(128,128,128,0.35);';
+        box.open = open.has(g.id);
+        const head = document.createElement('summary');
+        head.style.cssText = 'font-weight:700; font-size:13px; cursor:pointer; padding:7px 0;';
+        head.textContent = `${g.title} (${g.keys.length})`;
+        box.appendChild(head);
+        g.keys.forEach((k) => {
+          const it = items[k];
+          it.display = it.el.style.display;
+          it.words = settingsWords(`${g.title} ${it.text}`);
+          box.appendChild(it.el);
+        });
+        box.addEventListener('toggle', () => {
+          // A search opens the boxes by itself: not something to remember.
+          if (search.value.trim() || box.open === open.has(g.id)) return;
+          if (box.open) open.add(g.id);
+          else open.delete(g.id);
+          settings.settingsOpenGroups = [...open];
+          saveSettings();
+        });
+        wrap.insertBefore(box, extra.el);
+        return { g, box, head };
+      });
+    wrap.insertBefore(none, extra.el);
+    const extraWords = settingsWords(extra.text);
+
+    const apply = () => {
+      const q = search.value.trim();
+      let total = 0;
+      built.forEach(({ g, box, head }) => {
+        let hits = 0;
+        g.keys.forEach((k) => {
+          const it = items[k];
+          const ok = !q || settingsMatches(it.words, q);
+          it.el.style.display = ok ? it.display : 'none';
+          if (ok) hits += 1;
+        });
+        box.style.display = hits ? '' : 'none';
+        box.open = q ? true : open.has(g.id);
+        head.textContent = `${g.title} (${hits})`;
+        total += hits;
+      });
+      const extraOk = !q || settingsMatches(extraWords, q);
+      extra.el.style.display = extraOk ? '' : 'none';
+      none.style.display = total || extraOk ? 'none' : 'block';
+      clear.style.display = q ? '' : 'none';
+    };
+    search.addEventListener('input', apply);
+    search.addEventListener('keydown', (ev) => {
+      ev.stopPropagation(); // no WME shortcuts while typing
+      if (ev.key === 'Escape') {
+        search.value = '';
+        apply();
+      }
+    });
+    clear.addEventListener('click', () => {
+      search.value = '';
+      apply();
+      search.focus();
+    });
+  }
+
   async function buildSettingsTab() {
     let tabLabel;
     let tabPane;
@@ -1605,6 +1745,9 @@
     });
     langRow.append(langLabel, langSelect, langNote);
     wrap.appendChild(langRow);
+
+    // key -> { el, text }, filled below and laid out by `settingsOrganize`.
+    const optionItems = {};
 
     // `shortText`: one short line, always visible. `moreText`: full
     // explanation (optional) shown as a native tooltip on the "More…"
@@ -1877,6 +2020,7 @@
       row.appendChild(checkbox);
       row.appendChild(textWrap);
       wrap.appendChild(row);
+      optionItems[key] = { el: row, text: `${labelText} ${shortText || ''} ${moreText || ''}` };
     }
 
     addToggle(
@@ -1998,7 +2142,13 @@
       'hnRapidTool',
       L('Buton "HN rapid" (numere de imobil secvențiale)', '"HN rapid" button (sequential house numbers)'),
       L('Adaugă rapid, prin click pe hartă, numere de imobil secvențiale.', 'Quickly adds sequential house numbers by clicking on the map.'),
-      L('Înlocuiește vechiul buton "+HN" (care doar deschidea fluxul nativ de adăugare) din bara rapidă, în aceeași poziție. La selectarea unui singur segment, buton care deschide un panou pentru adăugare rapidă de numere de imobil: prefix liber + sufix literă (A-Z, fără diacritice) sau număr, crescător sau descrescător. După Start, fiecare click pe hartă adaugă numărul curent prin SDK pe segmentul selectat la Start (rămâne modificare NESALVATĂ, ca orice editare - anulabilă cu Undo/Ctrl+Z, definitivă doar la Salvează); verifică automat dubluri (deja salvate) pe toată strada înainte de fiecare adăugare. Dezactivată, bara rapidă rămâne fără niciun buton de HN (nu revine la vechiul "+HN").', 'Replaces the old "+HN" button (which only opened the native add flow) in the quick bar, in the same position. When a single segment is selected, a button opens a panel for quickly adding house numbers: free prefix + letter suffix (A-Z, no diacritics) or number, ascending or descending. After Start, each map click adds the current number via the SDK to the segment selected at Start (it stays an UNSAVED change, like any edit - undoable with Undo/Ctrl+Z, final only on Save); duplicates (already saved) along the whole street are checked automatically before each add. When disabled, the quick bar has no HN button at all (it does not revert to the old "+HN").')
+      L('Înlocuiește vechiul buton "+HN" (care doar deschidea fluxul nativ de adăugare) din bara rapidă, în aceeași poziție. La selectarea unui singur segment, buton care deschide un panou pentru adăugare rapidă de numere de imobil: prefix liber + sufix literă (A-Z, fără diacritice) sau număr, crescător sau descrescător (la numerele fără prefix: toate, doar impare sau doar pare). După Start, fiecare click pe hartă adaugă numărul curent prin SDK pe segmentul selectat la Start (rămâne modificare NESALVATĂ, ca orice editare - anulabilă cu Undo/Ctrl+Z, definitivă doar la Salvează); verifică automat dubluri (deja salvate) pe toată strada înainte de fiecare adăugare. Dezactivată, bara rapidă rămâne fără niciun buton de HN (nu revine la vechiul "+HN").', 'Replaces the old "+HN" button (which only opened the native add flow) in the quick bar, in the same position. When a single segment is selected, a button opens a panel for quickly adding house numbers: free prefix + letter suffix (A-Z, no diacritics) or number, ascending or descending (numbers without a prefix: all, odd only or even only). After Start, each map click adds the current number via the SDK to the segment selected at Start (it stays an UNSAVED change, like any edit - undoable with Undo/Ctrl+Z, final only on Save); duplicates (already saved) along the whole street are checked automatically before each add. When disabled, the quick bar has no HN button at all (it does not revert to the old "+HN").')
+    );
+    addToggle(
+      'hnKeyOpensRapid',
+      L('Tasta de numere de imobil (H) deschide „HN rapid”', 'The house numbers key (H) opens "Quick HN"'),
+      L('Panoul apare lângă adăugarea clasică și preia click-urile doar după Start.', 'The panel shows next to the classic add and takes over the clicks only after Start.'),
+      L('La scurtătura WME pentru numere de imobil (implicit H; dacă ai schimbat-o în WME, tasta ta) apare și panoul „HN rapid”. WME face ce făcea: poți adăuga manual un singur număr, ca de obicei. Abia după Start, „HN rapid” preia click-urile pe hartă (adăugarea nativă începută e oprită); numerele merg pe strada segmentului selectat, iar fără selecție primul click alege strada: drumul cu nume cel mai apropiat. Cât rulează secvența, aceeași tastă o oprește și închide panoul; altfel panoul se închide din ✕. Funcționează doar dacă butonul „HN rapid” de mai sus e activ.', 'The WME shortcut for house numbers (H by default; your own key if you changed it in WME) also shows the "Quick HN" panel. WME does what it did: you can add a single number by hand, as usual. Only after Start does "Quick HN" take over the map clicks (a native add in progress is stopped); the numbers go on the selected segment\'s street, and with nothing selected the first click picks the street: the nearest named road. While the sequence runs the same key stops it and closes the panel; otherwise close the panel with ✕. Works only while the "HN rapid" button above is enabled.')
     );
     addToggle(
       'publishStatusIndicator',
@@ -2141,6 +2291,7 @@
     hnlNote.textContent = L('De la zoom 19, cu stratul „Numere de imobil” pornit: o linie leagă fiecare număr de punctul lui de pe drum, unde ajunge navigația.', 'From zoom 19, with the "House numbers" layer on: a line joins each number to its point on the road, where navigation ends.');
     hnlRow.append(hnlTitle, hnlSelect, hnlNote);
     wrap.appendChild(hnlRow);
+    optionItems.hnLines = { el: hnlRow, text: `${hnlRow.textContent}` };
     addToggle(
       'closureByDirection',
       L('Închidere pe sensul de circulație (selecție multiplă)', 'Closure on the driving direction (multi-selection)'),
@@ -2322,6 +2473,7 @@
     });
     ctDetails.appendChild(ctBtns);
     wrap.appendChild(ctDetails);
+    settingsOrganize(wrap, optionItems, { el: ctDetails, text: ctDetails.textContent });
 
     tabPane.appendChild(wrap);
   }
@@ -13857,7 +14009,8 @@
     // selection, so the panel can safely stay open while the sequence
     // runs; it only closes explicitly (X, Stop then X, or unchecking the
     // setting).
-    if (!hnState.active) closeHnPanel();
+    // A panel opened by the key does not depend on the selection either.
+    if (!hnState.active && !hnState.pickStreet) closeHnPanel();
     // Unlike "HN rapid", "Taie segmentul" is single-shot (see its own
     // section) - it doesn't need the same "don't close while active"
     // exception. Instead, a selection changed before the cutting click
@@ -14757,9 +14910,18 @@
     t: null,
     cleanupDrag: null,
     suppressNextOutsideClick: false,
+    // Panel opened by the key: it does not follow the selection (WME's own add
+    // changes it); the street is read at Start, or picked by the first click.
+    pickStreet: false,
+    keySegmentId: null, // selected when the key was pressed
+    picking: false, // that click is still loading the street's numbers
+    run: 0, // bumped on Stop, so a late load does not place a number
+    streetEl: null,
     segmentId: null, // segment selected at Start, fixed for the whole sequence
     mode: 'number', // 'number' | 'letter'
     direction: 'inc', // 'inc' | 'dec'
+    parity: 'all', // 'all' | 'odd' | 'even' - plain numbers only (no prefix)
+    step: 1, // 2 while a sequence runs on odd / even numbers
     prefix: '',
     current: null, // current suffix value (string)
     existingNumbers: null, // Set<string> (uppercase) - numbers already on the street, snapshotted at Start
@@ -14806,6 +14968,8 @@
 
   function closeHnPanel() {
     hnStopSequence();
+    hnState.pickStreet = false;
+    hnState.keySegmentId = null;
     if (hnState.cleanupDrag) hnState.cleanupDrag();
     if (hnState.panel) hnState.panel.remove();
     hnState.panel = null;
@@ -14828,7 +14992,9 @@
       hnState.suppressNextOutsideClick = false;
       return;
     }
-    if (hnState.active) return;
+    // Opened by the key: map clicks belong to WME (its own add, selecting,
+    // moving around) and must not close it.
+    if (hnState.active || hnState.pickStreet) return;
     if (
       hnState.panel &&
       !hnState.panel.contains(ev.target) &&
@@ -14845,6 +15011,111 @@
       return;
     }
     openHnPanel(segmentId, anchorEl);
+  }
+
+  // v0.87.0: WME's "edit house numbers" shortcut -> "HN rapid". WME handles
+  // shortcuts on `window` in the bubble phase, so a capture listener that
+  // stops the event replaces its action. The key is read from WME on every
+  // press, so a rebound shortcut is followed.
+  function hnKeyMatches(ev, sc) {
+    if (!sc) return false;
+    const code = Number(sc.keyCode);
+    if (!(code > 0) || ev.keyCode !== code) return false;
+    return (
+      !!(ev.ctrlKey || ev.metaKey) === !!(sc.ctrlKey || sc.metaKey) &&
+      !!ev.shiftKey === !!sc.shiftKey &&
+      !!ev.altKey === !!sc.altKey
+    );
+  }
+
+  // True while the key goes into a text field (also inside a shadow DOM).
+  function hnKeyTyping(ev) {
+    const el = (ev.composedPath && ev.composedPath()[0]) || ev.target;
+    if (!el || !el.tagName) return false;
+    if (el.isContentEditable) return true;
+    if (el.tagName === 'INPUT') return !['checkbox', 'radio', 'button', 'submit', 'range'].includes(el.type);
+    return /^(TEXTAREA|SELECT|WZ-TEXT-INPUT|WZ-TEXTAREA|WZ-SEARCH-INPUT|WZ-AUTOCOMPLETE|WZ-SELECT)$/.test(el.tagName);
+  }
+
+  // The segment to work from: the selected one, or the first of a selection
+  // that is all on one street. `null` -> the first map click picks it.
+  function hnSelectedSegmentId() {
+    let sel = null;
+    try {
+      sel = sdk.Editing.getSelection();
+    } catch (e) {
+      return null;
+    }
+    if (!sel || sel.objectType !== 'segment' || !sel.ids || !sel.ids.length) return null;
+    if (sel.ids.length === 1) return sel.ids[0];
+    const streets = new Set(
+      sel.ids.map((segmentId) => {
+        try {
+          return sdk.DataModel.Segments.getById({ segmentId }).primaryStreetId || `seg${segmentId}`;
+        } catch (e) {
+          return `seg${segmentId}`;
+        }
+      })
+    );
+    return streets.size === 1 ? sel.ids[0] : null;
+  }
+
+  // Before Start the key stays WME's (its own "add one house number"); the
+  // panel just shows up next to it. While a sequence runs, the key ends it.
+  function hnKeyOnDown(ev) {
+    if (!settings.hnRapidTool || !settings.hnKeyOpensRapid) return;
+    if (!hnKeyMatches(ev, (kbActions().editHouseNumbers || {}).shortcut)) return;
+    // The script's own shortcut windows read the keys themselves.
+    if (kbState.capturing || kbvState.open || hnKeyTyping(ev)) return;
+    if (hnState.active) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (!ev.repeat) closeHnPanel();
+      return;
+    }
+    if (ev.repeat) return;
+    // Read before WME widens the selection to the whole street.
+    const segmentId = hnSelectedSegmentId();
+    if (!hnState.panel) openHnPanel(null, null);
+    hnState.pickStreet = true;
+    hnState.segmentId = null;
+    hnState.keySegmentId = segmentId;
+  }
+
+  // The street to start on, for a panel opened by the key.
+  function hnKeyStartSegmentId() {
+    const selected = hnSelectedSegmentId();
+    if (selected !== null) return selected;
+    let ids = [];
+    try {
+      const sel = sdk.Editing.getSelection();
+      if (sel && sel.objectType === 'segment') ids = sel.ids || [];
+    } catch (e) {
+      ids = [];
+    }
+    return ids.includes(hnState.keySegmentId) ? hnState.keySegmentId : null;
+  }
+
+  // WME's "add a house number" in progress would place a second number on
+  // the same click.
+  function hnStopNativeAdd() {
+    try {
+      if (window.W.app.get('isAddingHouseNumber')) window.W.app.set('isAddingHouseNumber', false);
+    } catch (e) {
+      // WME internals changed - nothing to stop
+    }
+  }
+
+  // Where the panel opens when there is no quick bar button to sit next to.
+  function hnNoAnchorRect() {
+    let b = null;
+    try {
+      b = getMapViewportBounds();
+    } catch (e) {
+      b = null;
+    }
+    const x = (b ? b.vx0 : 0) + 60;
+    return { left: x, right: x, top: (b ? b.vy0 : 0) + 60 };
   }
 
   function hnMakeToggleButton(label, title) {
@@ -14880,7 +15151,15 @@
   // Next suffix value, or `null` when the sequence ends naturally (letter
   // past "Z"/before "A", or number below 1). We don't wrap (e.g. Z -> AA);
   // the sequence just stops.
-  function hnNextSuffix(current, mode, direction) {
+  // The first number of the wanted parity from `n` on, going the sequence's
+  // way (below 1 it turns back up).
+  function hnAlignParity(n, parity, direction) {
+    if (parity === 'all' || Math.abs(n % 2) === (parity === 'odd' ? 1 : 0)) return n;
+    const next = direction === 'dec' ? n - 1 : n + 1;
+    return next < 1 ? n + 1 : next;
+  }
+
+  function hnNextSuffix(current, mode, direction, step = 1) {
     if (mode === 'letter') {
       const code = current.charCodeAt(0);
       const nextCode = direction === 'inc' ? code + 1 : code - 1;
@@ -14889,7 +15168,7 @@
     }
     const n = parseInt(current, 10);
     if (!isFinite(n)) return null;
-    const next = direction === 'inc' ? n + 1 : n - 1;
+    const next = direction === 'inc' ? n + step : n - step;
     if (next < 1) return null;
     return String(next);
   }
@@ -15006,12 +15285,13 @@
     hnState.body = body;
     hnState.t = t;
     hnState.segmentId = segmentId;
+    hnState.pickStreet = segmentId === null;
 
     hnRenderSetupForm();
 
     document.body.appendChild(panel);
 
-    const anchorRect = anchorEl.getBoundingClientRect();
+    const anchorRect = anchorEl ? anchorEl.getBoundingClientRect() : hnNoAnchorRect();
     const panelRect = panel.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -15120,6 +15400,25 @@
     body.appendChild(dirRow);
     hnState.dirButtons = { inc: btnInc, dec: btnDec };
 
+    const parityRow = document.createElement('div');
+    parityRow.style.cssText = 'display: flex; align-items: center; gap: 6px; margin-bottom: 8px;';
+    const parityLabel = document.createElement('span');
+    parityLabel.textContent = L('Numere:', 'Numbers:');
+    parityLabel.style.cssText = 'font-weight: 700; width: 58px; flex: 0 0 auto;';
+    parityRow.appendChild(parityLabel);
+    const parities = ['all', 'odd', 'even'];
+    const parityButtons = [
+      hnMakeToggleButton(L('Toate', 'All'), L('Din 1 în 1 - implicit', 'One by one - default')),
+      hnMakeToggleButton(L('Impare', 'Odd'), L('Doar impare: 79, 81, 83…', 'Odd only: 79, 81, 83…')),
+      hnMakeToggleButton(L('Pare', 'Even'), L('Doar pare: 80, 82, 84…', 'Even only: 80, 82, 84…')),
+    ];
+    parityButtons.forEach((b) => parityRow.appendChild(b));
+    body.appendChild(parityRow);
+    const showParityRow = () => {
+      parityRow.style.display = hnState.mode === 'number' && !prefixInput.value.trim() ? 'flex' : 'none';
+    };
+    prefixInput.addEventListener('input', showParityRow);
+
     const startRow = document.createElement('div');
     startRow.style.cssText = 'display: flex; align-items: center; gap: 6px; margin-bottom: 10px;';
     const startLabel = document.createElement('span');
@@ -15143,12 +15442,14 @@
 
     function applyModeDefaults() {
       // Default start value: 1 for number mode, A for letter mode. Editable.
-      startInput.value = hnState.mode === 'letter' ? 'A' : '1';
+      startInput.value = hnState.mode === 'letter' ? 'A' : hnState.parity === 'even' && !prefixInput.value.trim() ? '2' : '1';
     }
 
     function refreshToggleStyles() {
       hnStyleToggleGroup([btnModeNum, btnModeLetter], hnState.mode === 'letter' ? 1 : 0, t);
       hnStyleToggleGroup([btnInc, btnDec], hnState.direction === 'dec' ? 1 : 0, t);
+      hnStyleToggleGroup(parityButtons, parities.indexOf(hnState.parity), t);
+      showParityRow();
       if (hnState.mode === 'letter') {
         startInput.maxLength = 1;
         startInput.title = L('O singură literă, A-Z, fără diacritice', 'A single letter, A-Z, no diacritics');
@@ -15178,6 +15479,14 @@
       hnState.direction = 'dec';
       refreshToggleStyles();
     });
+    parityButtons.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        hnState.parity = parities[i];
+        const n = parseInt(startInput.value, 10);
+        if (isFinite(n)) startInput.value = String(hnAlignParity(n, hnState.parity, hnState.direction));
+        refreshToggleStyles();
+      })
+    );
 
     startInput.addEventListener('input', () => {
       if (hnState.mode === 'letter') {
@@ -15201,24 +15510,36 @@
       border: 1px solid ${t.barBorder};
     `;
     startBtn.addEventListener('click', () => hnStartSequence());
+    if (hnState.pickStreet) {
+      const hint = document.createElement('div');
+      hint.textContent = L('Până la Start, WME merge ca de obicei (un număr, manual). După Start: strada selectată sau, fără selecție, cea de la primul click.', 'Until Start, WME works as usual (one number, by hand). After Start: the selected street or, with nothing selected, the one at the first click.');
+      hint.style.cssText = 'max-width: 210px; margin-bottom: 8px; opacity: 0.8;';
+      body.appendChild(hint);
+    }
     body.appendChild(startBtn);
   }
 
   async function hnStartSequence() {
+    if (hnState.pickStreet) hnState.segmentId = hnKeyStartSegmentId();
     const segmentId = hnState.segmentId;
-    let segment;
-    try {
-      segment = sdk.DataModel.Segments.getById({ segmentId });
-    } catch (e) {
-      segment = null;
+    const pickLater = hnState.pickStreet && segmentId === null;
+    let segment = null;
+    if (!pickLater) {
+      try {
+        segment = sdk.DataModel.Segments.getById({ segmentId });
+      } catch (e) {
+        segment = null;
+      }
     }
-    if (!segment) {
+    if (!segment && !pickLater) {
       phShowToast(L('Nu am putut citi segmentul selectat.', 'Could not read the selected segment.'), true, hnToastAnchor());
       return;
     }
 
     const mode = hnState.mode;
     let startValue = (hnState.startValueInput.value || '').trim();
+    const parity = mode === 'number' && !(hnState.prefixInput.value || '').trim() ? hnState.parity : 'all';
+    let aligned = false;
     if (mode === 'letter') {
       startValue = hnSanitizeLetterInput(startValue);
       if (!startValue) {
@@ -15231,19 +15552,25 @@
         phShowToast(L('Introdu un număr valid pentru pornire.', 'Enter a valid start number.'), true, hnToastAnchor());
         return;
       }
-      startValue = String(n);
+      const first = hnAlignParity(n, parity, hnState.direction);
+      aligned = first !== n;
+      startValue = String(first);
     }
+    if (aligned) phShowToast(parity === 'odd' ? L(`Doar impare: pornesc de la ${startValue}.`, `Odd only: starting at ${startValue}.`) : L(`Doar pare: pornesc de la ${startValue}.`, `Even only: starting at ${startValue}.`), false, hnToastAnchor());
+    hnState.step = parity === 'all' ? 1 : 2;
+    hnStopNativeAdd();
 
     hnState.prefix = hnState.prefixInput.value || '';
     hnState.current = startValue;
     hnState.active = true;
     // Segment geometry captured at Start, used for the snap indicator (see
     // `hnComputeSnapPixel`/`hnHandleMapMouseMove`).
-    hnState.segmentCoords = segment.geometry.coordinates;
+    hnState.segmentCoords = segment ? segment.geometry.coordinates : null;
     // Like native HN editing: every segment of the same street (same
     // primary street = same name + city) is a target, not only the Start
     // segment. Unnamed segment -> that segment only.
-    hnState.streetId = segment.primaryStreetId || null;
+    hnState.streetId = segment ? segment.primaryStreetId || null : null;
+    hnState.existingNumbers = null;
     hnState.scopeCache = null;
     hnState.scopeFetchedKey = null;
 
@@ -15252,7 +15579,7 @@
     // Fetching existing numbers happens after showing the active view (non-
     // blocking). Until it resolves, the existing-numbers set is empty, so
     // duplicate detection briefly no-ops instead of blocking Start.
-    hnRefreshExistingNumbers(segment);
+    if (segment) hnRefreshExistingNumbers(segment);
 
     hnState.mapClickHandler = (ev) => hnHandleMapClick(ev);
     hnState.mouseMoveHandler = (ev) => hnHandleMapMouseMove(ev);
@@ -15293,7 +15620,13 @@
     hnState.removedHandler = (payload) => hnHandleHouseNumbersRemoved(payload);
     sdk.Events.on({ eventName: 'wme-data-model-objects-removed', eventHandler: hnState.removedHandler });
 
-    phShowToast(L(`Secvență pornită: ${hnCandidateNumber()} - dă click pe hartă pentru a plasa (Stop oricând din panou).`, `Sequence started: ${hnCandidateNumber()} - click on the map to place (Stop anytime from the panel).`), false, hnToastAnchor());
+    phShowToast(
+      pickLater
+        ? L(`Secvență pornită: ${hnCandidateNumber()} - primul click alege strada și pune numărul.`, `Sequence started: ${hnCandidateNumber()} - the first click picks the street and places the number.`)
+        : L(`Secvență pornită: ${hnCandidateNumber()} - dă click pe hartă pentru a plasa (Stop oricând din panou).`, `Sequence started: ${hnCandidateNumber()} - click on the map to place (Stop anytime from the panel).`),
+      false,
+      hnToastAnchor()
+    );
   }
 
   // Waits for `wme-house-number-added`, fired right after `addHouseNumber`
@@ -15361,6 +15694,17 @@
     const nextValueEl = document.createElement('div');
     nextValueEl.style.cssText = 'font-weight: 700; font-size: 14px;';
     info.appendChild(nextValueEl);
+    if (hnState.step === 2) {
+      const only = document.createElement('div');
+      only.textContent = hnState.parity === 'odd' ? L('Doar numere impare', 'Odd numbers only') : L('Doar numere pare', 'Even numbers only');
+      info.appendChild(only);
+    }
+    hnState.streetEl = null;
+    if (hnState.pickStreet) {
+      hnState.streetEl = document.createElement('div');
+      info.appendChild(hnState.streetEl);
+      hnShowPickedStreet();
+    }
     body.appendChild(info);
     hnState.nextValueEl = nextValueEl;
     hnUpdateNextValueDisplay();
@@ -15380,6 +15724,22 @@
     body.appendChild(stopBtn);
   }
 
+  function hnShowPickedStreet() {
+    if (!hnState.streetEl) return;
+    if (!hnState.segmentCoords) {
+      hnState.streetEl.textContent = L('Primul click alege strada.', 'The first click picks the street.');
+      return;
+    }
+    let name = '';
+    try {
+      const seg = sdk.DataModel.Segments.getById({ segmentId: hnState.segmentId });
+      name = sdk.DataModel.Streets.getById({ streetId: seg.primaryStreetId }).name || '';
+    } catch (e) {
+      name = '';
+    }
+    hnState.streetEl.textContent = L(`Strada: ${name || '(fără nume)'}`, `Street: ${name || '(unnamed)'}`);
+  }
+
   function hnUpdateNextValueDisplay() {
     if (hnState.nextValueEl) hnState.nextValueEl.textContent = L(`Următorul: ${hnCandidateNumber()}`, `Next: ${hnCandidateNumber()}`);
   }
@@ -15387,6 +15747,10 @@
   function hnStopSequence() {
     if (!hnState.active) return;
     hnState.active = false;
+    hnState.picking = false;
+    hnState.run += 1;
+    // The next sequence picks its street again.
+    if (hnState.pickStreet) hnState.segmentId = null;
     if (hnState.mapClickHandler || hnState.mouseMoveHandler || hnState.mouseDownHandler) {
       let viewport = null;
       try {
@@ -15429,7 +15793,7 @@
   }
 
   function hnAdvanceSequence() {
-    const next = hnNextSuffix(hnState.current, hnState.mode, hnState.direction);
+    const next = hnNextSuffix(hnState.current, hnState.mode, hnState.direction, hnState.step);
     if (next === null) {
       phShowToast(
         hnState.mode === 'letter'
@@ -15494,37 +15858,47 @@
     hnState.mouseDownY = null;
     hnState.mouseDownAt = null;
 
-    const candidate = hnCandidateNumber();
-    const key = candidate.toUpperCase().trim();
-    if (hnState.existingNumbers && hnState.existingNumbers.has(key)) {
-      hnShowDuplicateAlert(candidate);
+    if (hnState.picking) return;
+    if (hnState.pickStreet && !hnState.segmentCoords) {
+      hnPickStreetAndPlace(ev.clientX, ev.clientY);
       return;
     }
+
+    if (hnRefuseDuplicate()) return;
 
     // Target = the street's segment nearest to the click (like native HN
     // mode), falling back to the Start segment.
     const snap = hnComputeSnapPixel(ev.clientX, ev.clientY);
     const targetSegmentId = (snap && snap.segmentId) || hnState.segmentId;
+    const lonLat = hnClickLonLat(ev.clientX, ev.clientY);
+    if (lonLat) hnPlaceNumber(lonLat, targetSegmentId);
+  }
 
-    // The placement point is the raw click coordinate, not snapped/
-    // projected onto the segment geometry - a HN normally sits beside the
-    // road, not on it. The visual indicator (dot + dashed line,
-    // `hnHandleMapMouseMove`) only shows the nearest point on the selected
-    // street segment's geometry for reference; it does not affect the
-    // saved point. Street association is guaranteed by choosing the target
-    // only among segments of the Start segment's street (never a nearby
-    // parallel street).
+  function hnRefuseDuplicate() {
+    const candidate = hnCandidateNumber();
+    if (!hnState.existingNumbers || !hnState.existingNumbers.has(candidate.toUpperCase().trim())) return false;
+    hnShowDuplicateAlert(candidate);
+    return true;
+  }
+
+  function hnClickLonLat(clientX, clientY) {
     let lonLat;
     try {
-      lonLat = sdk.Map.getLonLatFromPixel({ x: ev.clientX, y: ev.clientY });
+      lonLat = sdk.Map.getLonLatFromPixel({ x: clientX, y: clientY });
     } catch (e) {
       lonLat = null;
     }
-    if (!lonLat) {
-      phShowToast(L('Nu am putut determina poziția de pe hartă a click-ului.', 'Could not determine the map position of the click.'), true, hnToastAnchor());
-      return;
-    }
+    if (!lonLat) phShowToast(L('Nu am putut determina poziția de pe hartă a click-ului.', 'Could not determine the map position of the click.'), true, hnToastAnchor());
+    return lonLat;
+  }
 
+  // The placement point is the raw click coordinate, not snapped onto the
+  // segment geometry - a HN normally sits beside the road, not on it. Street
+  // association is guaranteed by choosing the target only among segments of
+  // the sequence's street (never a nearby parallel street).
+  function hnPlaceNumber(lonLat, segmentId) {
+    const candidate = hnCandidateNumber();
+    const key = candidate.toUpperCase().trim();
     try {
       // Takes a single object `{number, point, segmentId}`, not 3
       // positional arguments as the public SDK docs suggest - the
@@ -15532,7 +15906,7 @@
       sdk.DataModel.HouseNumbers.addHouseNumber({
         number: candidate,
         point: { type: 'Point', coordinates: [lonLat.lon, lonLat.lat] },
-        segmentId: targetSegmentId,
+        segmentId,
       });
     } catch (e) {
       console.error(`${SCRIPT_NAME}: HN rapid - eșec la addHouseNumber.`, e);
@@ -15553,6 +15927,87 @@
       }
     });
     hnAdvanceSequence();
+  }
+
+  // Road types skipped when the click picks the street: freeway, ramp,
+  // trail, boardwalk, ferry, stairway, railroad, runway.
+  const HN_NO_PICK_ROAD_TYPES = [3, 4, 5, 10, 15, 16, 18, 19];
+  const HN_PICK_MAX_PX = 300;
+
+  // Only the roads on screen (plus the click margin): the indicator projects
+  // them on every mouse move.
+  function hnNearView(coords, b) {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const c of coords) {
+      const p = fastPx(c[0], c[1]);
+      x0 = Math.min(x0, p.x);
+      x1 = Math.max(x1, p.x);
+      y0 = Math.min(y0, p.y);
+      y1 = Math.max(y1, p.y);
+    }
+    const m = HN_PICK_MAX_PX;
+    return x1 >= b.vx0 - m && x0 <= b.vx0 + b.vw + m && y1 >= b.vy0 - m && y0 <= b.vy0 + b.vh + m;
+  }
+
+  function hnPickCandidates() {
+    const named = new Map();
+    const isNamed = (streetId) => {
+      if (!named.has(streetId)) named.set(streetId, hnfNamedStreet(streetId));
+      return named.get(streetId);
+    };
+    try {
+      const bounds = getMapViewportBounds();
+      return sdk.DataModel.Segments.getAll()
+        .filter(
+          (s) =>
+            s.primaryStreetId &&
+            !HN_NO_PICK_ROAD_TYPES.includes(s.roadType) &&
+            s.geometry &&
+            s.geometry.coordinates.length >= 2 &&
+            hnNearView(s.geometry.coordinates, bounds) &&
+            isNamed(s.primaryStreetId)
+        )
+        .map((s) => ({ id: s.id, coords: s.geometry.coordinates }));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // First click of a sequence started with no segment: the nearest named road
+  // gives the street, then the number is placed once the street's existing
+  // numbers are known (for the duplicate check).
+  async function hnPickStreetAndPlace(clientX, clientY) {
+    hnState.scopeCache = null;
+    const snap = hnComputeSnapPixel(clientX, clientY);
+    let segment = null;
+    if (snap && snap.dist <= HN_PICK_MAX_PX) {
+      try {
+        segment = sdk.DataModel.Segments.getById({ segmentId: snap.segmentId });
+      } catch (e) {
+        segment = null;
+      }
+    }
+    if (!segment) {
+      phShowToast(L('Nu e niciun drum cu nume lângă click.', 'There is no named road near the click.'), true, hnToastAnchor());
+      return;
+    }
+    // Read now: the map may move while the numbers load.
+    const lonLat = hnClickLonLat(clientX, clientY);
+    if (!lonLat) return;
+    hnState.segmentId = segment.id;
+    hnState.segmentCoords = segment.geometry.coordinates;
+    hnState.streetId = segment.primaryStreetId;
+    hnState.scopeCache = null;
+    hnShowPickedStreet();
+    const run = hnState.run;
+    hnState.picking = true;
+    await hnRefreshExistingNumbers(segment);
+    if (run !== hnState.run) return; // stopped meanwhile
+    hnState.picking = false;
+    if (!hnRefuseDuplicate()) hnPlaceNumber(lonLat, segment.id);
   }
 
   // Projects (px,py) onto the given polyline (array of {x,y}) and returns
@@ -15591,7 +16046,9 @@
   function hnScopeSegments() {
     const now = performance.now();
     if (hnState.scopeCache && now - hnState.scopeCache.at < HN_SCOPE_CACHE_MS) return hnState.scopeCache.segments;
-    let segments = [];
+    // No street yet: the indicator shows which road a click would pick.
+    const picking = hnState.pickStreet && !hnState.segmentCoords;
+    let segments = picking ? hnPickCandidates() : [];
     if (hnState.streetId) {
       try {
         segments = sdk.DataModel.Segments.getAll()
@@ -15687,6 +16144,10 @@
   function hnHandleMapMouseMove(ev) {
     if (!hnState.active || !hnState.indicatorLine || !hnState.indicatorDot) return;
     const snap = hnComputeSnapPixel(ev.clientX, ev.clientY);
+    // Picking: no line to a road too far away for the click to take.
+    const tooFar = hnState.pickStreet && !hnState.segmentCoords && (!snap || snap.dist > HN_PICK_MAX_PX);
+    const display = tooFar ? 'none' : '';
+    if (hnState.indicatorEl && hnState.indicatorEl.style.display !== display) hnState.indicatorEl.style.display = display;
     if (!snap) return;
     hnState.indicatorLine.setAttribute('x1', String(ev.clientX));
     hnState.indicatorLine.setAttribute('y1', String(ev.clientY));
@@ -25155,6 +25616,7 @@
     registerReverseNodesShortcut();
     phEnsureShortcuts();
     scStartSync();
+    window.addEventListener('keydown', hnKeyOnDown, true);
     if (settings.forceSidebarOpen) startForceSidebarOpenWatchdog();
     if (settings.unpublishedSegmentsWarning) startUnpublishedWarnWatchdog();
     if (settings.lock1Badges) startLock1Badges();

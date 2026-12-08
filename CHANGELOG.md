@@ -23,6 +23,29 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-08 - v0.89.1 - H nu mai preia adăugarea clasică
+
+- La H apare panoul „HN rapid”, dar adăugarea clasică a unui număr merge ca înainte. „HN rapid” preia click-urile doar după Start.
+- Cât rulează secvența, H o oprește; altfel panoul se închide din ✕.
+
+## 2026-12-08 - v0.89.0 - H merge și fără segment selectat
+
+- „HN rapid” se deschide cu H și când nu e nimic selectat: după Start, primul click pe hartă alege strada (drumul cu nume cel mai apropiat) și pune primul număr.
+- Cu mai multe segmente de pe aceeași stradă selectate, numerele merg pe strada respectivă.
+
+## 2026-12-08 - v0.88.0 - Căutare și categorii în setări
+
+- Caseta „Caută în opțiuni” (merge și fără diacritice; caută în nume și în explicații).
+- Opțiunile sunt grupate pe categorii care se deschid și se închid; cele lăsate deschise se țin minte.
+
+## 2026-12-08 - v0.87.0 - Tasta H deschide „HN rapid”
+
+- Cu un singur segment selectat, scurtătura WME pentru numere de imobil (H sau tasta aleasă de tine) deschide panoul „HN rapid”; apăsată din nou, îl închide. Fără selecție sau cu mai multe segmente, tasta face ce făcea înainte. Se poate opri din setări.
+
+## 2026-12-08 - v0.86.0 - „HN rapid”: doar impare / doar pare
+
+- Nou: la numerele fără prefix alegi „Toate”, „Impare” sau „Pare” (79, 81, 83…). Dacă numărul de start nu se potrivește, secvența pornește de la următorul potrivit.
+
 ## 2026-12-08 - v0.85.2 - „↔ Mută” acceptă și numele alternativ
 
 - Un număr e mutat dacă numele principal al unuia dintre cele două segmente se regăsește la celălalt, ca nume principal sau alternativ (aceeași localitate). Un nume doar alternativ la amândouă nu e de ajuns.

@@ -6,7 +6,7 @@
 
 Interfața e disponibilă în **română și engleză**. Urmează automat limba WME, dar o poți alege și manual (*Auto / Română / English*) din partea de sus a tab-ului de setări. Textele care ajung pe hartă sau în aplicația Waze rămân mereu în română: TTS la viraje, avertizări, insigne românești, separatoarele din răspunsurile UR.
 
-Orice funcție se poate porni sau opri din tab-ul scriptului din panoul **Scripts** al WME. Fiecare opțiune are o descriere scurtă și un link „More…” cu detalii complete.
+Orice funcție se poate porni sau opri din tab-ul scriptului din panoul **Scripts** al WME. Fiecare opțiune are o descriere scurtă și un link „More…” cu detalii complete. Opțiunile sunt grupate pe categorii și au o casetă de căutare.
 
 
 ## Instalare
@@ -93,7 +93,7 @@ Iconițele sunt cele pe care WME le folosește în propriul panou al segmentului
 Tot aici sunt și uneltele de mai jos.
 
 - **Taie segmentul (✂️, scurtătura `X`).** Armează un mod de tăiere global, fără să fie nevoie de un segment selectat. Un punct și o linie punctată urmăresc mouse-ul și se prind de cel mai apropiat segment încărcat. Un click taie segmentul exact acolo. Tăierea e o modificare nesalvată obișnuită (merge Undo). `Esc` anulează. Două pastile lângă punctul de tăiere arată lungimea celor două bucăți care ar rezulta (spre A și spre B), ca să nu mai tragi de nod după tăiere ca să nimerești lungimea.
-- **HN rapid (numere de imobil).** Adaugă numere de imobil secvențiale la fiecare click pe hartă: un prefix liber plus un sufix număr sau literă, crescător sau descrescător. Numărul ajunge pe cel mai apropiat segment al aceleiași străzi. Pornește singur stratul de numere și verifică dublurile pe toată strada înainte de fiecare adăugare.
+- **HN rapid (numere de imobil).** Adaugă numere de imobil secvențiale la fiecare click pe hartă: un prefix liber plus un sufix număr sau literă, crescător sau descrescător; la numerele fără prefix alegi toate, doar impare sau doar pare. Numărul ajunge pe cel mai apropiat segment al aceleiași străzi. Panoul apare și la scurtătura WME pentru numere de imobil (H): adăugarea clasică a unui număr merge ca înainte, iar scriptul preia click-urile abia după Start; fără segment selectat, primul click alege strada. Pornește singur stratul de numere și verifică dublurile pe toată strada înainte de fiecare adăugare.
 - **Mutare noduri.** Mută nodul A sau B spre interior sau exterior, de-a lungul geometriei existente, cu o distanță în metri. Merge și la intersecții și bifurcații: drumurile care continuă în linie preiau traseul eliberat, celelalte își păstrează unghiul de plecare, iar când nu e clar care drum continuă, panoul te lasă să alegi. Punctele de geometrie inutile de lângă nod se elimină automat (se poate opri).
 - **Bara de pericole ⚠️PH.** O bară proprie, mereu pe ecran (independentă de selecție): o muți trăgând de „⋮”, își ține minte poziția și, dacă micșorezi fereastra și ar ieși din hartă, se mută singură în zona vizibilă. Se poate opri din setări. Deschide o copie a meniului WME „+” > Pericol, mereu la îndemână: toate tipurile de pericole (cu grupele, iconițele și scurtăturile lor), iar un click începe plasarea pericolului. Pentru pericolele care n-au tastă în WME îți poți alege una (click pe „⌨” lângă ele); dacă tasta e deja folosită, vezi ce comandă o are și o poți înlocui.
 - **Automatizare parametri segment.** Când apeși „Neasfaltat” sau un buton de tip de drum, scriptul setează viteza, nivelul de blocare și farurile după regulile comunității.
