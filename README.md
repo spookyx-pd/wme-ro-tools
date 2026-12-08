@@ -22,7 +22,7 @@ The interface is available in **Romanian and English**: it follows the WME langu
 ### Lengths and angles
 - **Selected node.** When you select a node with two or more segments, each connected segment shows a length label. While you drag the node, the angles between the segments are shown live.
 - **Selected segment(s).** Selecting one segment shows its total length next to it, updated live while you drag the end nodes or geometry points. Selecting several segments shows one length label per segment.
-- **Drawing a new segment.** While you draw a new road, a pill next to the cursor shows its length so far, live.
+- **Drawing a new segment.** While you draw a new road, a pill next to the cursor shows its length so far, live. When the point under the cursor is on an existing segment (connecting there splits it in two), two more pills show the length of the two segments that would result, as with "Cut segment".
 
 ### Open a link (🔗 next to the search box)
 Paste (or take from the clipboard with **📋 Paste**) a WME permalink (www or beta, any language), a Google Maps link (short `maps.app.goo.gl` links too), a Waze app / Live Map link or plain GPS coordinates, and go there **without reloading the page**.
@@ -59,14 +59,20 @@ A small orange pill (lock + 1) next to every visible segment locked at level 1. 
 When you select a segment or a node, a speaker icon appears next to the green arrow of a turn whose lanes have a *Voice* setting other than "Waze default": a crossed speaker for "No voice", a speaker for "With voice". With nothing selected, the icons are shown for every such turn in the visible area (from zoom 16), on the incoming segment, a little before the intersection. It only uses data WME has already loaded.
 
 ### Junction Box route warnings
-When you select, create or edit a Junction Box and some entry → exit pair has **no allowed route**, a window shows all the pairs, grouped by entry segment: the exits are green ✓ (allowed) or red ✕ (not allowed) chips, a U-turn is labelled as such, and hovering a chip draws the route on the map. Pairs are counted, not routes: the same entry and exit can have several routes through the box and only one can be allowed. After saving, the warning stays if the saved JB still has such pairs.
+When you select, create or edit a Junction Box and some entry → exit pair has **no allowed route**, a window shows all the pairs, grouped by entry segment: the exits are green ✓ (allowed) or red ✕ (not allowed) chips, a U-turn is labelled as such, and hovering a chip draws the route on the map. Pairs are counted, not routes: the same entry and exit can have several routes through the box and only one can be allowed. After saving, the warning stays if the saved JB still has such pairs. With a JB selected, a **✔ Check routes (17/20)** button in the side panel and a round symbol on the map (green ✔ / red ⚠, also when hovering a JB) open the same window on demand, also when every pair is allowed - a quick reality check.
 
 ### Reversed nodes (⇄)
 One-way segments drawn **B → A** show a blue pill with two arrows in the current view. Hover for a card with **↔ Reverse the nodes**: the segment becomes A → B with the **same driving direction** (same checks as the rest of the script). When you turn a two-way segment into a one-way B → A, a card "Reverse the nodes?" offers the same, with an "Apply automatically in this editing session" checkbox. Can be turned off in the settings. Segments that a neighbouring turn's lane guidance leads into (e.g. a highway exit) can be reversed too: the lanes are remembered, restored after the reversal and checked; if they do not come out identical, everything is undone. The pill is not shown on walking segments, parking roads or private roads.
 
+### Displaced house numbers
+Every house number has a point on the road, where navigation ends. When reversing nodes the script puts these points back next to their numbers. For segments already affected (mirrored points) an orange pill offers **⇄ Fix**, and the round house-and-arrows button next to "Layers" scans the visible area and lists the affected segments. A reversal is recognised by the side of the road (left / right) WME remembers for each number; positions chosen on purpose (a shared gate, a deep lot) are left alone. Changes stay unsaved.
+
+**Dashed lines at house numbers:** from zoom 19, a line joins each number to its point on the road. Choose in the settings: off, selected segment only (default) or all numbers in view.
+
 ### Less crowded map
 - **Smaller map icons:** map problems at half size, permanent hazards a little smaller, the big old-style camera and railroad-crossing pins at the size of the other hazards.
 - **Traffic lights in the background:** they are drawn under the segments and no longer catch your click, so you can select the segment, node or map problem next to them. Hold **Alt** to bring them back on top and select one.
+- **Pills by zoom:** the script’s segment pills all show from zoom 18; at 17 only Primary Street and above (plus ramps, ferry and railroad); further out only Minor Highway and above (plus ramps).
 
 ### Quick-action toolbar
 A row of icons sits next to the length label of the selected segment. You can drag it by its "⋮" handle. It toggles the most common segment properties in one click:

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.80.2
+// @version      0.84.0
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.80.2';
+  const SCRIPT_VERSION = '0.84.0';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,21 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.84', items: [
+      L('Numere de imobil: linii punctate de la fiecare număr la punctul lui de pe drum, la segmentul selectat sau la toate cele din vizualizare (de la zoom 19; alegi din setări).', 'House numbers: dashed lines from each number to its point on the road, for the selected segment or for all in view (from zoom 19; choose in settings).'),
+    ] },
+    { v: '0.83', items: [
+      L('Pastilele de pe hartă țin cont de zoom: de la 18 în sus apar toate; la 17 doar de la Primary Street în sus (plus rampe, bac și cale ferată); la 16 și mai departe doar de la Minor Highway în sus (plus rampe).', 'Map pills follow the zoom: from 18 up all of them show; at 17 only Primary Street and above (plus ramps, ferry and railroad); at 16 and further out only Minor Highway and above (plus ramps).'),
+      L('Scanarea numerelor de imobil arată o fereastră „Scanare în curs”, cu progresul, până se termină.', 'The house numbers scan shows a "Scanning" window with the progress until it is done.'),
+    ] },
+    { v: '0.82', items: [
+      L('Numere de imobil la inversarea nodurilor: punctele de pe drum sunt repuse automat în dreptul numerelor, chiar dacă numerele nu erau încărcate pe hartă.', 'House numbers when reversing nodes: their points on the road are automatically put back next to the numbers, even if the numbers were not loaded on the map.'),
+      L('Detector de numere de imobil deplasate (în oglindă): pastilă portocalie cu „⇄ Repară” și un buton de scanare a zonei vizibile.', 'Displaced (mirrored) house numbers detector: an orange pill with "⇄ Fix" and a button that scans the visible area.'),
+    ] },
+    { v: '0.81', items: [
+      L('Junction Box: la un JB selectat apar butonul „✔ Verifică traseele (17/20)” în panou și un simbol rotund pe hartă (verde ✔ / roșu ⚠, și la mouse deasupra unui JB). Click pe ele deschide fereastra cu toate perechile intrare → ieșire, și când toate sunt permise („reality check” la cerere).', 'Junction Box: with a JB selected, a "✔ Check routes (17/20)" button appears in the panel and a round symbol on the map (green ✔ / red ⚠). Clicking either opens the window with all entry → exit pairs, also when all are allowed (an on-demand "reality check").'),
+      L('Desenarea unui segment nou: când punctul de sub cursor e pe un segment existent (conectarea îl taie în două), două pastile arată în timp real lungimea celor două segmente rezultate, ca la „Taie segmentul”.', 'Drawing a new segment: when the point under the cursor is on an existing segment (connecting splits it in two), two pills show live the length of the two resulting segments, as with "Cut segment".'),
+    ] },
     { v: '0.80', items: [
       L('Nume compuse de drum („DN67 - Str. Principală”): la un segment selectat apare butonul „✂ Păstrează doar DN67”. Numele principal rămâne doar „DN67” (cu insigna de drum pusă automat), iar „Str. Principală” trece în adresele alternative. Se aplică la selecție sau, cu confirmare, la toate segmentele din aceeași localitate cu același cod (cele încărcate în editor).', 'Compound road names ("DN67 - Str. Principală"): a "✂ Keep only DN67" button appears for a selected segment. The primary name becomes just "DN67" (the road shield is set automatically) and "Str. Principală" moves to the alternate names. It applies to the selection or, after confirmation, to all the segments of the same locality with the same code (those loaded in the editor).'),
     ] },
@@ -228,7 +243,7 @@
       L('Semafoarele în fundal: se desenează sub segmente și nu mai fură clicul (Alt apăsat le aduce deasupra).', 'Traffic lights in the background: drawn under segments, they no longer steal the click (hold Alt to bring them on top).'),
     ] },
     { v: '0.47', items: [
-      L('Junction Box: când selectezi, creezi sau modifici un JB, o avertizare arată rutele nepermise (dinspre ce segment, spre ce segment, de ce), cu ruta desenată pe hartă.', 'Junction Box: when you select, create or edit a JB, a warning shows its routes that are not allowed (from which segment, to which segment, why), with the route drawn on the map.'),
+      L('Junction Box: când selectezi, creezi sau modifici un JB, o avertizare arată traseele nepermise (dinspre ce segment, spre ce segment, de ce), cu traseul desenat pe hartă.', 'Junction Box: when you select, create or edit a JB, a warning shows its routes that are not allowed (from which segment, to which segment, why), with the route drawn on the map.'),
       L('Pastilă portocalie discretă (lacăt + 1) lângă segmentele blocate la nivelul 1.', 'Discreet orange pill (lock + 1) next to segments locked at level 1.'),
       L('Lungimea în timp real, într-o pastilă lângă cursor, cât desenezi un segment nou.', 'Live length in a pill next to the cursor while drawing a new segment.'),
     ] },
@@ -384,6 +399,9 @@
     lock1Rescan: L('Pastile nivel 1 - căutare', 'Level 1 pills - scan'),
     rvnRaf: L('Pastile noduri inversate - poziționare', 'Reversed nodes pills - positioning'),
     rvnRescan: L('Pastile noduri inversate - căutare', 'Reversed nodes pills - scan'),
+    hnfRaf: L('Numere deplasate - poziționare', 'Displaced numbers - positioning'),
+    hnfRescan: L('Numere deplasate - căutare', 'Displaced numbers - scan'),
+    hnLinesPoll: L('Linii la numere de imobil', 'House number lines'),
     rcdPoll: L('Închidere pe sens - selecție', 'Closure by direction - selection'),
     phBarPoll: L('Bara ⚠️PH - poziție', 'PH toolbar - position'),
     rvaSnap: L('Inversare automată noduri - instantaneu', 'Automatic node reversal - snapshot'),
@@ -400,6 +418,7 @@
     coordPoll: L('Coordonate', 'Coordinates'),
     imgPoll: L('Imagini locuri', 'Place images'),
     jbPoll: L('Intersecții (JB)', 'Junction boxes'),
+    jbSymRaf: L('Intersecții (JB) - simbol pe hartă', 'Junction boxes - map symbol'),
     mapIconsApply: L('Iconițe hartă compacte', 'Compact map icons'),
     plPoll: L('Buton „Deschide un link”', '"Open a link" button'),
     emPoll: L('Hărți externe (dreapta jos)', 'External maps (bottom right)'),
@@ -1191,6 +1210,7 @@
     urImagePreview: true,
     // v0.47: warning for Junction Box routes that are not allowed.
     jbWarnings: true,
+    jbCheckButton: true,
     // Off by default (unlike the rest) - forces the WME sidebar to stay
     // open, correcting any collapse/hide. Defensive measure, may conflict
     // with legitimate native behavior on narrow screens.
@@ -1222,6 +1242,10 @@
     // v0.71.0: ask (or, per session, just do it) to reverse the nodes when a
     // two-way segment is turned into a one-way B -> A.
     reverseNodesAuto: true,
+    // v0.82.0: detector + repair of house numbers displaced by a reversal.
+    hnShiftDetect: true,
+    // v0.84.0: dashed lines to the road points: 'off', 'sel' or 'all'.
+    hnLines: 'sel',
     // v0.72.0: lengths of the two pieces in the "Cut segment" preview.
     cutLengths: true,
     // v0.72.0: "closure by direction" button when 2+ segments are selected.
@@ -1248,6 +1272,7 @@
     streetCapsFix: true,
     // v0.47.5: live length pill while drawing a new segment.
     drawLengthBadge: true,
+    drawSplitLengths: true,
     // v0.51: Edit / Delete buttons when hovering a road closure marker.
     closureQuickActions: true,
     // v0.48: smaller map icons (map problems at half size, permanent
@@ -1614,10 +1639,12 @@
           urNlSyncCheckboxes();
           return;
         }
-        if (key === 'jbWarnings') {
+        if (key === 'jbWarnings' || key === 'jbCheckButton') {
           settings[key] = checkbox.checked;
           saveSettings();
           if (!checkbox.checked) jbHide();
+          jbState.sig = '';
+          jbPoll();
           return;
         }
         if (key === 'urImagePreview') {
@@ -1652,7 +1679,7 @@
         }
         // Same pattern as "Keep sidebar open" - selection-independent
         // watchdog, started/stopped directly.
-        if (key === 'drawLengthBadge') return;
+        if (key === 'drawLengthBadge' || key === 'drawSplitLengths') return;
         if (key === 'closureQuickActions') {
           if (!checkbox.checked) rcHide();
           return;
@@ -1682,6 +1709,11 @@
         if (key === 'reverseNodesBadges') {
           if (checkbox.checked) startRvnBadges();
           else stopRvnBadges();
+          return;
+        }
+        if (key === 'hnShiftDetect') {
+          if (checkbox.checked) startHnf();
+          else stopHnf();
           return;
         }
         if (key === 'closureByDirection') {
@@ -1888,10 +1920,16 @@
       L('În fereastra „Sugestie hartă”: butonul „📝 Analiză modificări” deschide un panou cu fiecare modificare propusă (valoarea veche tăiată, cea nouă, locul; întoarcerile U sunt numite ca atare), cu stare (✔ corectă / ✖ greșită / ↻ o refac eu) și explicație. Mesajul compus merge în fereastra de respingere („Respinge cu acest mesaj” - ajunge prin e-mail) sau în chatul WME cu utilizatorul („💬 Trimite în chat” - tu apeși Trimite; merge și când aprobi sugestia). Fereastra nativă de respingere devine mai mare, are lista modificărilor (click = inserează la cursor) și „Inserează analiza”; textul se păstrează pe fiecare sugestie. După respingere, modificările apar într-o listă în dreapta sus (butonul 📝 de lângă Salvează o redeschide): cele care nu sunt marcate greșite se pot aplica pe hartă - segment nou, tip drum, nume stradă (cu nume din jur la alegere), număr de imobil, neasfaltat, viraje și întoarceri U - ca editări nesalvate, pe care le verifici și le salvezi. Textele de stare se pot personaliza din „Texte personalizabile”.', 'In the "Map suggestion" window: the "📝 Review changes" button opens a panel with each proposed change (old value struck out, new value, location; U-turns are named as such), a status (✔ correct / ✖ wrong / ↻ I\'ll redo it) and an explanation. The composed message goes to the rejection dialog ("Reject with this message" - sent by e-mail) or to the WME chat with the user ("💬 Send in chat" - you press Send; also works when you approve). The native rejection dialog gets bigger, with the list of changes (click = insert at the cursor) and "Insert the review"; the text is kept per suggestion. After rejecting, the changes go to a list at the top right (the 📝 button next to Save reopens it): those not marked wrong can be applied on the map - new segment, road type, street name (with nearby names to choose from), house number, unpaved, turns and U-turns - as unsaved edits you check and save. The status texts can be customized in "Customizable texts".')
     );
     addToggle(
+      'jbCheckButton',
+      L('Junction Box: buton și simbol „Verifică traseele”', 'Junction Box: "Check routes" button and symbol'),
+      L('La un JB selectat: buton în panou și simbol pe hartă care deschid fereastra cu toate perechile intrare → ieșire, și când toate sunt permise.', 'With a JB selected: a button in the panel and a symbol on the map that open the window with all entry → exit pairs, also when all of them are allowed.'),
+      L('Cât timp e selectat un Junction Box apar două lucruri: butonul „✔ Verifică traseele (17/20)” în panoul din stânga (printre „Backup / Restaurare proprietăți”) și un simbol rotund deasupra JB-ului pe hartă (verde ✔ dacă toate perechile sunt permise, roșu ⚠ dacă nu; apare și când ții mouse-ul deasupra unui JB, fără să-l selectezi). Click pe oricare deschide fereastra cu toate perechile - dinspre ce segment, spre ce segment, ✓ permisă / ✕ nepermisă - și o închide la al doilea click; fereastra are antet verde când totul e în regulă. E un „reality check” făcut la cerere, independent de avertizarea automată de mai sus (care apare doar când o pereche nu e permisă). Se închide singură când selectezi altceva.', 'While a Junction Box is selected two things appear: the "✔ Check routes (17/20)" button in the left panel (among "Backup / Restore properties") and a round symbol over the JB on the map (green ✔ if all pairs are allowed, red ⚠ if not; it also shows when you hover a JB, without selecting it). Clicking either opens the window with all the pairs - from which segment, to which segment, ✓ allowed / ✕ not allowed - and closes it on the second click; the window has a green header when everything is fine. It is a "reality check" done on request, independent of the automatic warning above (which only shows when a pair is not allowed). It closes by itself when you select something else.')
+    );
+    addToggle(
       'jbWarnings',
-      L('Avertizare rute nepermise în Junction Box', 'Junction Box: routes not allowed warning'),
-      L('Când selectezi, creezi sau modifici un JB, arată rutele lui nepermise (dinspre ce segment, spre ce segment, de ce).', 'When you select, create or edit a JB, shows its routes that are not allowed (from which segment, to which segment, why).'),
-      L('Doar cât timp e selectat un singur Junction Box (click pe el, imediat după ce îl creezi sau cât îl modifici): fereastra de sub bara de sus listează rutele nepermise - dinspre ce stradă / segment, spre ce stradă / segment, prin câte segmente și motivul (interzisă, viraj dificil, restricție după program sau pe vehicule). Mouse-ul pe un rând desenează ruta pe hartă. Se numără perechile intrare → ieșire, nu rutele: între aceeași intrare și ieșire pot exista mai multe rute prin JB („1 din 5 - Schimbă ruta”), iar doar una poate fi permisă; perechea e raportată doar dacă nicio rută a ei nu e permisă. Nu apare dacă fiecare pereche are o rută permisă. ✕ o ascunde până se schimbă rutele. Utilă mai ales când un JB recreat apare cu ruta principală dezactivată (bug WME).', 'Only while a single Junction Box is selected (clicked, just created or being edited): the window under the top bar lists the routes that are not allowed - from which street / segment, to which street / segment, through how many segments and why (not allowed, difficult turn, scheduled or vehicle restriction). Hovering a row draws the route on the map. Entry → exit pairs are counted, not routes: the same entry and exit can have several routes through the JB ("1 of 5 - Change route") and only one can be allowed; a pair is reported only when none of its routes is allowed. It does not appear if every pair has an allowed route. ✕ hides it until the routes change. Useful especially when a recreated JB comes with its main route disabled (WME bug).')
+      L('Avertizare trasee nepermise în Junction Box', 'Junction Box: routes not allowed warning'),
+      L('Când selectezi, creezi sau modifici un JB, arată traseele lui nepermise (dinspre ce segment, spre ce segment, de ce).', 'When you select, create or edit a JB, shows its routes that are not allowed (from which segment, to which segment, why).'),
+      L('Doar cât timp e selectat un singur Junction Box (click pe el, imediat după ce îl creezi sau cât îl modifici): fereastra de sub bara de sus listează traseele nepermise - dinspre ce stradă / segment, spre ce stradă / segment, prin câte segmente și motivul (interzisă, viraj dificil, restricție după program sau pe vehicule). Mouse-ul pe un rând desenează traseul pe hartă. Se numără perechile intrare → ieșire, nu traseele: între aceeași intrare și ieșire pot exista mai multe trasee prin JB („1 din 5 - Schimbă ruta”), iar doar unul poate fi permis; perechea e raportată doar dacă niciun traseu al ei nu e permis. Nu apare dacă fiecare pereche are un traseu permis. ✕ o ascunde până se schimbă traseele. Utilă mai ales când un JB recreat apare cu traseul principal dezactivat (bug WME).', 'Only while a single Junction Box is selected (clicked, just created or being edited): the window under the top bar lists the routes that are not allowed - from which street / segment, to which street / segment, through how many segments and why (not allowed, difficult turn, scheduled or vehicle restriction). Hovering a row draws the route on the map. Entry → exit pairs are counted, not routes: the same entry and exit can have several routes through the JB ("1 of 5 - Change route") and only one can be allowed; a pair is reported only when none of its routes is allowed. It does not appear if every pair has an allowed route. ✕ hides it until the routes change. Useful especially when a recreated JB comes with its main route disabled (WME bug).')
     );
     addToggle(
       'urImagePreview',
@@ -1990,6 +2028,12 @@
       L('Când desenezi un drum nou (unealta de desenare segment), lângă cursor apare aceeași pastilă ca la mutarea unui nod, cu lungimea totală a segmentului desenat până acum, inclusiv bucata până la cursor, actualizată în timp real. Dispare când termini sau anulezi desenul.', 'When you draw a new road (segment drawing tool), the same pill as when moving a node appears next to the cursor, with the total length of the segment drawn so far, including the piece up to the cursor, updated live. It disappears when you finish or cancel the drawing.')
     );
     addToggle(
+      'drawSplitLengths',
+      L('Desenare segment: lungimea celor două bucăți la conectare', 'Drawing a segment: length of the two pieces when connecting'),
+      L('Când punctul de lângă cursor e pe un segment existent, două pastile arată lungimea segmentelor care ar rezulta din tăierea lui.', 'When the point next to the cursor is on an existing segment, two pills show the length of the segments that would result from splitting it.'),
+      L('Când desenezi un drum nou și punctul de sub cursor se leagă de un segment existent (conectarea îl taie în două), apar două pastile cu lungimea celor două segmente care ar rezulta, una spre capătul A și una spre capătul B al segmentului tăiat, actualizate în timp real, ca la „Taie segmentul”. Apar și la primul punct al desenului, dacă ai început de pe un segment. Nu apar când punctul e chiar în nodul unui segment (acolo nu se taie nimic).', 'When you draw a new road and the point under the cursor connects to an existing segment (connecting splits it in two), two pills show the length of the two segments that would result, one towards end A and one towards end B of the split segment, updated live, as with "Cut segment". They also show at the first point of the drawing, if you started on a segment. They do not show when the point is exactly on a segment node (nothing is split there).')
+    );
+    addToggle(
       'searchHelper',
       L('Căutare locație îmbunătățită', 'Better location search'),
       L('Fără salturi la click în afară, rezultate de pe hartă, distanță, ID segment / loc, istoric.', 'No jumps on clicking outside, results from the map, distance, segment / place ID, history.'),
@@ -2061,6 +2105,39 @@
       L('Pastilă lângă fiecare segment sens unic B → A vizibil; cu mouse-ul deasupra poți inversa nodurile (devine A → B, același sens de circulație).', 'A pill next to every visible one-way B → A segment; hover it to reverse the nodes (it becomes A → B, same driving direction).'),
       L('Un segment sens unic cu traficul de la nodul B spre nodul A are nodurile „inversate”: de ex. la o închidere pe mai multe segmente, WME arată capetele A → B ale primului segment și segmentul B → A rămâne pe dinafară. O pastilă albastră cu două săgeți apare lângă fiecare astfel de segment vizibil (cel mult 120), cu excepția drumurilor de parcare, private și pietonale. Cu mouse-ul deasupra (după o scurtă pauză) apare un card cu butonul „↔ Inversează nodurile”: segmentul devine A → B, cu același sens de circulație, iar vitezele, virajele (permise / interzise, restricții), numărul de benzi și numerele de imobil rămân la fel; capetele rămân legate de aceleași noduri. Ghidarea pe benzi a virajelor care intră în segment (de la vecini) se reface după inversare și se verifică. Dacă nu se poate păstra ceva (închideri pe segment sau pe un segment conectat, Boxă de Intersecție sau sens giratoriu, benzi proprii pe segment sau benzi cu voce / unghi forțat spre el, pericole permanente sau camere pe segment, restricții pe segment, segmente conectate neîncărcate, lipsă de drepturi), pastila e gri, butonul e dezactivat, iar cardul spune de ce. Modificarea e nesalvată (Ctrl+Z o anulează, în câțiva pași); dacă ceva nu iese la verificare, totul se anulează singur. În Scurtături Tastatură apare și o comandă („Inversează nodurile segmentului selectat”), fără tastă implicită.', 'A one-way segment with traffic from node B to node A has "reversed" nodes: e.g. for a closure on several segments WME shows the A → B ends of the first segment and the B → A one is left out. A blue pill with two arrows appears next to every such visible segment (at most 120), except parking lot, private and pedestrian roads. Hover it (after a short rest) for a card with the "↔ Reverse nodes" button: the segment becomes A → B with the same driving direction, and speed limits, turns (allowed / disallowed, restrictions), lane counts and house numbers stay the same; the ends stay tied to the same nodes. Lane guidance of the neighbours’ turns into the segment is restored after the reversal and checked. If something cannot be kept (closures on the segment or a connected one, Junction Box or roundabout, lanes of the segment itself or lanes with voice / angle override into it, permanent hazards or cameras on the segment, segment restrictions, connected segments not loaded, missing rights) the pill is grey, the button disabled, and the card says why. The change is unsaved (Ctrl+Z undoes it, in a few steps); if a check fails afterwards, everything is undone automatically. A command ("Reverse the nodes of the selected segment") is also listed in Keyboard Shortcuts, with no default key.')
     );
+    addToggle(
+      'hnShiftDetect',
+      L('Detector numere de imobil deplasate', 'Displaced house numbers detector'),
+      L('Semnalează segmentele unde punctele de pe drum ale numerelor de imobil sunt în oglindă (de obicei după inversarea nodurilor) și le repară.', 'Flags segments where the house numbers’ points on the road are mirrored (usually after reversing the nodes) and fixes them.'),
+      L('Fiecare număr de imobil are un punct pe drum, unde ajunge navigația. După inversarea nodurilor unui segment, punctele pot ajunge în oglindă: numărul de lângă un capăt trimite la celălalt capăt. O inversare se recunoaște după partea de drum (stânga / dreapta) pe care WME o ține minte pentru fiecare număr; pozițiile alese intenționat (o poartă comună, o curte în adâncime) sunt lăsate cum sunt. O pastilă portocalie (🏠 ⇄ și câte numere sunt afectate) apare lângă fiecare astfel de segment, cu un card și butonul „⇄ Repară”, care aduce fiecare punct în dreptul numărului lui (numărul se mișcă cu vreo 10 cm, ca la „Nudge”). Verificarea e automată pentru numerele pe care WME le-a încărcat (zoom 19+, stratul „Numere de imobil”). Pentru restul zonei vizibile folosește butonul rotund cu casă și săgeți din coloana de lângă „Straturi”: scanează și arată lista segmentelor afectate. „?” înseamnă un singur număr în oglindă, de verificat pe hartă. Modificările sunt nesalvate (Ctrl+Z anulează); harta poate sări scurt la segment ca să încarce numerele.', 'Every house number has a point on the road, where navigation ends. After reversing the nodes of a segment the points can end up mirrored: the number near one end sends drivers to the other. A reversal is recognised by the side of the road (left / right) WME remembers for each number; positions chosen on purpose (a shared gate, a deep lot) are left alone. An orange pill (🏠 ⇄ and the count of affected numbers) appears next to each such segment, with a card and the "⇄ Fix" button, which brings each point next to its number (the number moves about 10 cm, like a "Nudge"). The check is automatic for the numbers WME has loaded (zoom 19+, "House numbers" layer). For the rest of the visible area use the round button with a house and arrows in the column next to "Layers": it scans and shows the list of affected segments. "?" means a single mirrored number, to be checked on the map. Changes are unsaved (Ctrl+Z undoes); the map may jump briefly to the segment to load the numbers.')
+    );
+    const hnlRow = document.createElement('div');
+    hnlRow.style.cssText = 'margin-bottom:10px;';
+    const hnlTitle = document.createElement('div');
+    hnlTitle.textContent = L('Linii punctate la numerele de imobil', 'Dashed lines at house numbers');
+    const hnlSelect = document.createElement('select');
+    hnlSelect.style.cssText = 'font-size:12px; margin:2px 0; max-width:100%;';
+    [
+      ['off', L('Oprit', 'Off')],
+      ['sel', L('Doar la segmentul selectat', 'Selected segment only')],
+      ['all', L('La toate numerele din vizualizare', 'All numbers in view')],
+    ].forEach(([value, text]) => {
+      const o = document.createElement('option');
+      o.value = value;
+      o.textContent = text;
+      hnlSelect.appendChild(o);
+    });
+    hnlSelect.value = settings.hnLines;
+    hnlSelect.addEventListener('change', () => {
+      settings.hnLines = hnlSelect.value;
+      saveSettings();
+      hnlPoll();
+    });
+    const hnlNote = document.createElement('div');
+    hnlNote.style.cssText = 'font-size:11px; opacity:0.75;';
+    hnlNote.textContent = L('De la zoom 19, cu stratul „Numere de imobil” pornit: o linie leagă fiecare număr de punctul lui de pe drum, unde ajunge navigația.', 'From zoom 19, with the "House numbers" layer on: a line joins each number to its point on the road, where navigation ends.');
+    hnlRow.append(hnlTitle, hnlSelect, hnlNote);
+    wrap.appendChild(hnlRow);
     addToggle(
       'closureByDirection',
       L('Închidere pe sensul de circulație (selecție multiplă)', 'Closure on the driving direction (multi-selection)'),
@@ -4408,6 +4485,7 @@
       pcHide();
       lock1HideMenu();
       rvnHideMenu();
+      hnfHideMenu();
     }
   }
 
@@ -4431,7 +4509,7 @@
         // v0.72.2: the reversed-nodes menu (`RVN_MENU_CLASS`) and the auto
         // card were missing here, so a real mousedown on "Reverse nodes"
         // removed the menu before the click happened (nothing was done).
-        if (ev.target && ev.target.closest && ev.target.closest(`.wme-nal-unpublished-warn-pill, .wme-ro-tools-lock1-menu, .wme-ro-tools-pill-card, .wme-ro-tools-dvg-card, .${RVN_MENU_CLASS}, #wme-ro-tools-rva-card`)) return;
+        if (ev.target && ev.target.closest && ev.target.closest(`.wme-nal-unpublished-warn-pill, .wme-ro-tools-lock1-menu, .wme-ro-tools-pill-card, .wme-ro-tools-dvg-card, .${RVN_MENU_CLASS}, #wme-ro-tools-rva-card, .${HNF_MENU_CLASS}, #${HNF_CARD_ID}`)) return;
         unpublishedWarnModKeys = ev.shiftKey || ev.ctrlKey || ev.metaKey;
         unpublishedWarnMouseDown = true;
         unpublishedWarnApplyPassthrough();
@@ -4595,6 +4673,15 @@
   // v0.56.1: `Segments.getAll()` serializes every loaded segment (10.5 ms
   // for 5424 segments, measured) - the 2 rescans (publish pills, level-1
   // pills) run every second, so they share one copy for 900 ms.
+  // Which road types get map pills at each zoom (v0.83.0). 18+: all. Ids as
+  // in `RT`: 2 PS, 3 Fw, 4 Ramp, 6 MH, 7 mH, 15 Ferry, 18 Railroad.
+  const PILL_TYPES_Z17 = new Set([2, 3, 4, 6, 7, 15, 18]);
+  const PILL_TYPES_Z16 = new Set([3, 4, 6, 7]);
+  function pillRoadTypeShown(roadType, zoom) {
+    if (zoom >= 18) return true;
+    return (zoom >= 17 ? PILL_TYPES_Z17 : PILL_TYPES_Z16).has(roadType);
+  }
+
   let segAllCache = null;
   let segAllCacheT = -1;
   function segAllShared() {
@@ -4626,8 +4713,9 @@
     const wantedIds = new Set();
     const rank = settings.publishPillsFreshRecent ? { pending: 0, fresh: 1, recent: 2 } : { pending: 0 };
     const candidates = [];
+    const zoom = sdk.Map.getZoomLevel();
     for (const segment of segments) {
-      if (excluded.has(segment.id)) continue;
+      if (excluded.has(segment.id) || !pillRoadTypeShown(segment.roadType, zoom)) continue;
       const coords = segment.geometry && segment.geometry.coordinates;
       if (!coords || coords.length < 2) continue;
       const status = getSegmentPublishStatus(segment);
@@ -4810,9 +4898,10 @@
       segments = [];
     }
     const wanted = new Set();
+    const zoom = sdk.Map.getZoomLevel();
     for (const seg of segments) {
       if (wanted.size >= LOCK1_MAX_BADGES) break;
-      if (seg.lockRank !== 0) continue;
+      if (seg.lockRank !== 0 || !pillRoadTypeShown(seg.roadType, zoom)) continue;
       const c = seg.geometry && seg.geometry.coordinates;
       if (!c || c.length < 2 || !isSegmentPathInViewport(c, vw, vh, vx0, vy0)) continue;
       wanted.add(seg.id);
@@ -4828,14 +4917,9 @@
   }
 
   // --- Quick lock menu on hover (v0.50.0) -----------------------------
-  // Paul: "când mă duc cu mouse-ul deasupra [...] să-mi apară [...] niște
-  // butoane deasupra lui cu nivelul de blocare dorit. Și [...] un buton
-  // fix all on screen [...] doar segmentele care sunt blocate la nivel 1
-  // [...] to level 3". One shared menu above the hovered pill: levels for
-  // this segment, and the same levels for ALL level-1 segments visible on
-  // screen (3 highlighted; 2-step confirm). Only levels up to the user's
-  // own rank and only segments the user may edit. Plain edits - they go
-  // into the normal undo / save flow.
+  // One shared menu above the hovered pill. Only levels up to the user's own
+  // rank and only segments the user may edit. Plain edits - they go into the
+  // normal undo / save flow.
   const LOCK1_MENU_CLASS = 'wme-ro-tools-lock1-menu';
   const LOCK1_FIX_ALL_DEFAULT = 3;
 
@@ -4857,8 +4941,7 @@
     }
   }
 
-  // All level-1 segments visible on screen that the user may edit (not
-  // limited to the 150 pills).
+  // Level-1 segments the user may edit.
   function lock1VisibleIds() {
     const { vw, vh, vx0, vy0 } = getMapViewportBounds();
     let segments;
@@ -4867,9 +4950,10 @@
     } catch (e) {
       segments = [];
     }
+    const zoom = sdk.Map.getZoomLevel();
     return segments
       .filter((seg) => {
-        if (seg.lockRank !== 0) return false;
+        if (seg.lockRank !== 0 || !pillRoadTypeShown(seg.roadType, zoom)) return false;
         const c = seg.geometry && seg.geometry.coordinates;
         return c && c.length >= 2 && isSegmentPathInViewport(c, vw, vh, vx0, vy0) && lock1CanEdit(seg.id);
       })
@@ -4912,8 +4996,7 @@
     lock1State.hideT = setTimeout(lock1HideMenu, 300);
   }
 
-  // Level chip of the lock card: a compact icButton ('primary' = the
-  // suggested "all on screen" level).
+  // Level chip of the lock card: a compact icButton ('primary' = highlighted).
   function lock1Chip(label, title, onClick, strong) {
     const b = icButton(label, title, onClick, strong ? 'primary' : 'secondary');
     b.style.minWidth = '22px';
@@ -4962,9 +5045,6 @@
       const r1 = levelRow('🔒', L('Segmentul ăsta:', 'This segment:'));
       levels.forEach((lv) => r1.appendChild(lock1Chip(String(lv), L(`Blochează segmentul la nivelul ${lv}`, `Lock the segment at level ${lv}`), () => lock1Apply([segmentId], lv))));
     }
-    // "All on screen" only for level 6 editors (v0.50.1, Paul: "să apară
-    // doar pentru editorii de nivel 6 [...] Pentru restul [...] doar
-    // segmentul respectiv").
     const ids = max >= 6 ? lock1VisibleIds() : [];
     if (ids.length > 1) {
       const r2 = levelRow('🗺️', L(`Toate ${ids.length} de pe ecran:`, `All ${ids.length} on screen:`));
@@ -5141,6 +5221,21 @@
     return ids.slice(0, 3).join(', ') + (ids.length > 3 ? '…' : '');
   }
 
+  // The reversal cannot keep the "forced" flag of a house number.
+  const RVN_FORCED_RO = 'Are numere de imobil cu poziție forțată (nu le pot păstra la inversare).';
+  const RVN_FORCED_EN = 'It has house numbers with a forced position (they cannot be kept).';
+
+  function rvnNeighboursLoaded(id) {
+    const seg = rvnSeg(id);
+    return (
+      !!seg &&
+      [seg.fromNodeId, seg.toNodeId].every((nodeId) => {
+        const nd = rvnNode(nodeId);
+        return !!nd && nd.connectedSegmentIds.every((x) => !!rvnSeg(x));
+      })
+    );
+  }
+
   // Why a segment cannot be reversed. `deep` also looks at the turns
   // (lane guidance) - used by the card and by the action itself.
   // Returns { seg, reasons: [text], ends: { from: { nodeId, neighbours }, to: {...} } }.
@@ -5171,9 +5266,10 @@
     // the segment it was split from, so the numbers cannot be kept in place.
     // (`hasHouseNumbers` stays false for a number added after the split, so
     // the loaded numbers are looked at too.)
-    if (id < 0 && (seg.hasHouseNumbers || rvnHouseNumbers(id).length)) {
+    if (id < 0 && (seg.hasHouseNumbers || hnfModelList(id).length)) {
       R('Segment nou (nesalvat) cu numere de imobil: salvează întâi, apoi inversează nodurile.', 'New (unsaved) segment with house numbers: save first, then reverse the nodes.');
     }
+    if (seg.hasHouseNumbers && hnfModelList(id).some((h) => h.forced)) R(RVN_FORCED_RO, RVN_FORCED_EN);
     if (seg.hasRestrictions) R('Segmentul are restricții (nu le pot păstra la inversare).', 'The segment has restrictions (they cannot be kept).');
     if (seg.fromNodeLanesCount > 0 || seg.toNodeLanesCount > 0 || seg.flagAttributes.fwdLanesEnabled || seg.flagAttributes.revLanesEnabled) {
       R('Segmentul are propria ghidare pe benzi (nu o pot păstra la inversare).', 'The segment has its own lane guidance (it cannot be kept).');
@@ -5278,11 +5374,9 @@
   }
 
   function rvnRollback(depth) {
-    let n = 0;
-    while (rvnUndoDepth() > depth && n < 60) {
-      sdk.Editing.undo();
-      n++;
-    }
+    // Not a fixed cap: a segment with many house numbers takes many steps.
+    const max = rvnUndoDepth() - depth + 10;
+    for (let n = 0; n < max && rvnUndoDepth() > depth; n++) sdk.Editing.undo();
     return rvnUndoDepth() === depth;
   }
 
@@ -5311,14 +5405,275 @@
     return !!s && (s.isTwoWay || (fwd ? s.isAtoB : s.isBtoA));
   }
 
-  function rvnHouseNumbers(id) {
+  // ---------------------------------------------------------------------
+  // House numbers vs. segment geometry (v0.82.0). Paul: after reversing the
+  // nodes, the destination points of the numbers came out mirrored; they
+  // must go back next to their numbers ("Nudge", as in WME Toolbox).
+  // Live-confirmed (SDK 2.382):
+  //  - `HouseNumbers.fetchHouseNumbers` returns server data but does NOT put
+  //    it in `W.model`, and the move methods need it there
+  //    (DataModelNotFoundError). WME loads it by itself only at zoom 19+
+  //    with the house numbers layer on. (Until 0.81 the reversal read only
+  //    `W.model`, so unloaded numbers passed its check unprotected.)
+  //  - A geometry change remaps destination points by their fraction of the
+  //    line (client side, not sent; the server does the same): a reversed
+  //    line mirrors them.
+  //  - `moveHouseNumberFractionPoint` projects onto the CLOSEST segment of
+  //    the model (it may re-home the number); `moveHouseNumber` with a
+  //    `segmentId` does not. Neither writes `side` in the client, and after
+  //    a reversal the saved `side` was wrong - so the number itself is also
+  //    nudged by one step of the server precision.
+  // ---------------------------------------------------------------------
+  const HNF_LOAD_ZOOM = 19;
+  const HNF_MIN_SHIFT_M = 5; // along the segment: below this it is noise
+  const HNF_MAYBE_SHIFT_M = 10;
+  const HNF_MIRROR_TOL_M = 4;
+  const HNF_EXACT_M = 1.5;
+  const HNF_SIDE_MIN_M = 2; // closer to the road, its side says nothing
+
+  function hnfXY(origin, p) {
+    return [(p[0] - origin[0]) * 111320 * Math.cos((origin[1] * Math.PI) / 180), (p[1] - origin[1]) * 110540];
+  }
+
+  function hnfDist(a, b) {
+    const d = hnfXY(a, b);
+    return Math.hypot(d[0], d[1]);
+  }
+
+  // Nearest point of the polyline: { s: metres from the start, d, len, side }
+  // (side as the server numbers it: 2 = right of the drawing direction).
+  function hnfMeasure(coords, p) {
+    let best = null;
+    let len = 0;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const [ax, ay] = hnfXY(p, coords[i]);
+      const [bx, by] = hnfXY(p, coords[i + 1]);
+      const dx = bx - ax;
+      const dy = by - ay;
+      const l = Math.hypot(dx, dy);
+      const t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (l * l))) : 0;
+      const d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (!best || d < best.d) best = { d, s: len + t * l, side: dx * -ay - dy * -ax < 0 ? 2 : 1 };
+      len += l;
+    }
+    return best ? { s: best.s, d: best.d, side: best.side, len } : null;
+  }
+
+  function hnfPointAt(coords, s) {
+    let acc = 0;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const a = coords[i];
+      const b = coords[i + 1];
+      const l = hnfDist(a, b);
+      if (acc + l >= s || i === coords.length - 2) {
+        const t = l ? Math.max(0, Math.min(1, (s - acc) / l)) : 0;
+        return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+      }
+      acc += l;
+    }
+    return coords[0].slice();
+  }
+
+  // Where the server leaves a destination point after a reversal: at the same
+  // fraction from the other end, measured in raw lon/lat degrees, not in
+  // metres (checked against the segment history, 37 / 37 within 0.1 m).
+  function hnfMirror(coords, p) {
+    const lens = coords.slice(1).map((b, i) => Math.hypot(b[0] - coords[i][0], b[1] - coords[i][1]));
+    const total = lens.reduce((n, l) => n + l, 0);
+    let at = 0;
+    let best = null;
+    let acc = 0;
+    lens.forEach((l, i) => {
+      const a = coords[i];
+      const b = coords[i + 1];
+      const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (l * l))) : 0;
+      const d = Math.hypot(a[0] + t * (b[0] - a[0]) - p[0], a[1] + t * (b[1] - a[1]) - p[1]);
+      if (best === null || d < best) {
+        best = d;
+        at = acc + t * l;
+      }
+      acc += l;
+    });
+    let left = total - at;
+    let i = 0;
+    while (i < lens.length - 1 && left > lens[i]) left -= lens[i++];
+    const t = lens[i] ? Math.max(0, Math.min(1, left / lens[i])) : 0;
+    return [coords[i][0] + t * (coords[i + 1][0] - coords[i][0]), coords[i][1] + t * (coords[i + 1][1] - coords[i][1])];
+  }
+
+  // Mirrored destination points are the signature of a reversed line. The
+  // server keeps the stored side of a number when the line is reversed, so a
+  // number still on its stored side was placed for this line: its point on
+  // the road was chosen on purpose (a gate, a deep lot) and is left alone.
+  // `list`: [{ id, number, forced, side, p, fp }]. Returns null or
+  // { level: 'sure' | 'maybe', forced, targets: [{ id, number, p, to }] }.
+  function hnfEval(coords, list) {
+    if (!coords || coords.length < 2) return null;
+    const rows = [];
+    let forced = 0;
+    list.forEach((h) => {
+      const a = hnfMeasure(coords, h.p);
+      const b = hnfMeasure(coords, h.fp);
+      if (!a || !b) return;
+      const shift = Math.abs(b.s - a.s);
+      if (h.forced) {
+        if (shift > HNF_MIN_SHIFT_M) forced++;
+        return;
+      }
+      // A displaced one must be clearly closer to the mirror than to its own
+      // number (short segments make coincidences otherwise).
+      const m = hnfMeasure(coords, hnfMirror(coords, h.fp)); // before the reversal
+      const err = Math.abs(m.s - a.s);
+      const shaped = err <= HNF_MIRROR_TOL_M && (shift <= HNF_MIN_SHIFT_M || err <= shift / 4);
+      const sided = (h.side === 1 || h.side === 2) && a.d > HNF_SIDE_MIN_M;
+      rows.push({ h, shift, shaped, sided, mirrored: shaped && !(sided && h.side === a.side), back: m.s, len: b.len });
+    });
+    // Without a usable side: a point shared with a number that is not
+    // mirrored is an access point somebody chose.
+    rows.forEach((r) => {
+      if (r.mirrored && !r.sided && rows.some((o) => o !== r && !o.shaped && hnfDist(o.h.fp, r.h.fp) <= 1)) r.mirrored = false;
+    });
+    const match = rows.filter((r) => r.mirrored);
+    const bad = match.filter((r) => r.shift > HNF_MIN_SHIFT_M);
+    if (!bad.some((r) => r.shift > HNF_MAYBE_SHIFT_M)) return null;
+    const proven = bad.filter((r) => r.sided).length; // wrong side too
+    const sure = proven >= 3 || (proven === 2 && match.length >= rows.length * 0.8);
+    const target = (r) => {
+      const margin = Math.min(1, r.len / 2); // stay off the nodes
+      return hnfPointAt(coords, Math.max(margin, Math.min(r.len - margin, r.back)));
+    };
+    return {
+      level: sure ? 'sure' : 'maybe',
+      forced,
+      targets: (sure ? match.filter((r) => r.shift > HNF_EXACT_M) : bad).map((r) => ({ id: r.h.id, number: r.h.number, p: r.h.p, to: target(r) })),
+    };
+  }
+
+  function hnfModelObjects() {
     try {
-      return window.W.model.segmentHouseNumbers
-        .getObjectArray()
-        .filter((h) => h.attributes.segID === id)
-        .map((h) => ({ id: h.attributes.id, num: h.attributes.number, fp: JSON.stringify(h.attributes.fractionPoint), gj: JSON.stringify(h.attributes.geoJSONGeometry), fpRaw: h.attributes.fractionPoint }));
+      return window.W.model.segmentHouseNumbers.getObjectArray();
     } catch (e) {
       return [];
+    }
+  }
+
+  // The loaded numbers (without the ones deleted but not saved yet).
+  function hnfModelAll() {
+    return hnfModelObjects()
+      .filter((h) => !(h.state === 'Delete' || (typeof h.isDeleted === 'function' && h.isDeleted())))
+      .map((h) => {
+        const a = h.attributes;
+        return { id: String(a.id), number: a.number, forced: !!a.forced, side: a.side, seg: a.segID, p: a.geoJSONGeometry && a.geoJSONGeometry.coordinates, fp: a.fractionPoint && a.fractionPoint.coordinates };
+      })
+      .filter((h) => h.p && h.fp);
+  }
+
+  function hnfModelList(segId) {
+    return hnfModelAll().filter((h) => h.seg === segId);
+  }
+
+  // The server's numbers with their stored `side`, which the SDK method
+  // drops: the editor's own endpoint (internal, so checked defensively).
+  // Null when it cannot be read.
+  async function hnfFetchRaw(segmentIds) {
+    try {
+      const res = await window.fetch(`${window.W.Config.paths.houseNumbers}?ids=${segmentIds.join(',')}`, { credentials: 'same-origin' });
+      const data = res.ok ? await res.json() : null;
+      const objects = data && data.segmentHouseNumbers && data.segmentHouseNumbers.objects;
+      if (!Array.isArray(objects)) return null;
+      return objects
+        .filter((h) => h.geometry && h.fractionPoint && h.segID)
+        .map((h) => ({ id: String(h.id), number: h.number, forced: !!h.forced, side: h.side, seg: h.segID, p: h.geometry.coordinates, fp: h.fractionPoint.coordinates }));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function hnfFetch(segmentIds, onProgress) {
+    const out = [];
+    for (let i = 0; i < segmentIds.length; i += 100) {
+      if (onProgress) onProgress(i);
+      const ids = segmentIds.slice(i, i + 100);
+      const raw = await hnfFetchRaw(ids);
+      if (raw) {
+        out.push(...raw);
+        continue;
+      }
+      const part = await sdk.DataModel.HouseNumbers.fetchHouseNumbers({ segmentIds: ids });
+      (part || []).forEach((h) => {
+        if (!h.geometry || !h.fractionPoint) return;
+        out.push({ id: String(h.id), number: h.number, forced: !!h.isForced, side: null, seg: h.segmentId, p: h.geometry.coordinates, fp: h.fractionPoint.coordinates });
+      });
+    }
+    return out;
+  }
+
+  // Are all the server numbers of the segment in `W.model`? If not, make WME
+  // load them (zoom 19 over the segment). Resolves to null (could not) or to
+  // a function that puts the view and the layer back - call it only AFTER
+  // the writes: going back to zoom 17 or lower drops the loaded numbers
+  // (live-confirmed). `HNF_NO_MOVE` = the map was not moved. `coords`: used
+  // when the segment itself is no longer loaded. `withNeighbours`: both end
+  // nodes and the segments connected there must be loaded too.
+  const HNF_NO_MOVE = () => {};
+  async function hnfLoad(segId, expected, coords, withNeighbours) {
+    const loaded = () => {
+      if (!rvnSeg(segId) || (withNeighbours && !rvnNeighboursLoaded(segId))) return false;
+      const have = new Set(hnfModelObjects().map((h) => String(h.attributes.id)));
+      return expected.every((h) => have.has(h.id));
+    };
+    if (loaded()) return HNF_NO_MOVE;
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    const seg = rvnSeg(segId);
+    const c = (seg && seg.geometry && seg.geometry.coordinates) || coords;
+    if (!c || c.length < 2) return null;
+    let restore = () => {};
+    try {
+      const center = sdk.Map.getMapCenter();
+      const zoom = sdk.Map.getZoomLevel();
+      const layer = sdk.LayerSwitcher.getWMELayerVisibility({ layerName: 'houseNumbers' });
+      restore = () => {
+        try {
+          sdk.Map.setMapCenter({ lonLat: center, zoomLevel: zoom });
+          if (!layer) sdk.LayerSwitcher.setWMELayerVisibility({ layerName: 'houseNumbers', isVisible: false });
+        } catch (e) {
+          // the user can move back by hand
+        }
+      };
+      if (!layer) sdk.LayerSwitcher.setWMELayerVisibility({ layerName: 'houseNumbers', isVisible: true });
+      const mid = hnfPointAt(c, hnfMeasure(c, c[0]).len / 2);
+      sdk.Map.setMapCenter({ lonLat: { lon: mid[0], lat: mid[1] }, zoomLevel: HNF_LOAD_ZOOM });
+      for (let i = 0; i < 32 && !loaded(); i++) await wait(250);
+      await wait(1000); // let the segments around settle too
+      if (loaded()) return restore;
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: numerele de imobil ale segmentului ${segId} nu s-au încărcat`, e);
+    }
+    restore();
+    return null;
+  }
+
+  // One step of the server precision (6 decimals) towards the road.
+  function hnfNudged(p, to) {
+    return [+(p[0] + (to[0] >= p[0] ? 1e-6 : -1e-6)).toFixed(7), +(p[1] + (to[1] >= p[1] ? 1e-6 : -1e-6)).toFixed(7)];
+  }
+
+  // Puts the destination point of one number at `it.to` (and nudges the
+  // number). Returns '' or why it could not. Both moves clear `forced`, so
+  // forced numbers must never get here.
+  function hnfMove(segId, it) {
+    const H = sdk.DataModel.HouseNumbers;
+    const now = () => hnfModelList(segId).find((h) => h.id === it.id);
+    try {
+      H.moveHouseNumber({ houseNumberId: it.id, point: { type: 'Point', coordinates: hnfNudged(it.p, it.to) }, segmentId: segId });
+      let h = now();
+      if (!h || hnfDist(h.fp, it.to) > HNF_EXACT_M) H.moveHouseNumberFractionPoint({ houseNumberId: it.id, fractionPoint: { type: 'Point', coordinates: it.to } });
+      h = now();
+      if (!h) return L('numărul nu a rămas pe segment', 'the number did not stay on the segment');
+      if (hnfDist(h.fp, it.to) > 2) return L('destinația nu a ajuns unde trebuia', 'the destination did not land where expected');
+      return '';
+    } catch (e) {
+      return String((e && e.message) || e);
     }
   }
 
@@ -5387,7 +5742,9 @@
   }
 
   // Returns { ok: true, steps } or { ok: false, error }.
-  async function rvnReverse(id) {
+  // `batch` ({ coords, numbered, restores }): the segment may be out of view,
+  // and the caller puts the view back (`restores`).
+  async function rvnReverse(id, batch) {
     const S = sdk.DataModel.Segments;
     const T = sdk.DataModel.Turns;
     const N = sdk.DataModel.Nodes;
@@ -5395,23 +5752,37 @@
     rvnState.busy = true;
     rvnState.hz = null;
     let depth = null;
+    let restoreView = null;
     try {
       if (!sdk.Editing.isEditingAllowed()) return { ok: false, error: L('Editarea nu e permisă acum.', 'Editing is not allowed right now.') };
-      depth = rvnUndoDepth();
-      if (depth == null) return { ok: false, error: L('Nu pot garanta anularea (istoricul WME nu e accesibil) - nu modific nimic.', 'Cannot guarantee the undo (WME history unavailable) - nothing changed.') };
+      if (rvnUndoDepth() == null) return { ok: false, error: L('Nu pot garanta anularea (istoricul WME nu e accesibil) - nu modific nimic.', 'Cannot guarantee the undo (WME history unavailable) - nothing changed.') };
+      // Gets the house numbers into the model. '' or why it could not.
+      const loadNumbers = async () => {
+        try {
+          const expected = await hnfFetch([id]);
+          if (expected.some((h) => h.forced)) return L(RVN_FORCED_RO, RVN_FORCED_EN);
+          restoreView = await hnfLoad(id, expected, batch && batch.coords.get(id), !!batch);
+        } catch (e) {
+          restoreView = null;
+        }
+        return restoreView ? '' : L('Nu am putut încărca numerele de imobil: apropie harta la zoom 19+ pe segment (dacă ai șters numere, salvează întâi) și încearcă din nou.', 'Could not load the house numbers: zoom to 19+ on the segment (if you deleted numbers, save first) and try again.');
+      };
+      const loadFirst = !!batch && batch.numbered.has(id); // it may not be loaded yet
+      if (loadFirst) {
+        const why = await loadNumbers();
+        if (why) return { ok: false, error: why };
+      }
       let a = rvnAnalyze(id, true);
       if (a.reasons.length) return { ok: false, error: a.reasons.join(' ') };
       const seg0 = a.seg;
       if (!(seg0.isBtoA && !seg0.isTwoWay)) return { ok: false, error: L('Segmentul nu mai e sens unic B → A.', 'The segment is no longer one-way B → A.') };
-      if (seg0.hasHouseNumbers) {
-        try {
-          await sdk.DataModel.HouseNumbers.fetchHouseNumbers({ segmentIds: [id] });
-        } catch (e) {
-          return { ok: false, error: L('Nu am putut încărca numerele de imobil ale segmentului.', 'Could not load the segment house numbers.') };
-        }
+      if (!loadFirst && seg0.hasHouseNumbers) {
+        const why = await loadNumbers();
+        if (why) return { ok: false, error: why };
         a = rvnAnalyze(id, true); // the world may have changed while waiting
         if (a.reasons.length) return { ok: false, error: a.reasons.join(' ') };
       }
+      depth = rvnUndoDepth(); // only now: the load above waits
       const seg = a.seg;
       const oldFrom = a.ends.from;
       const oldTo = a.ends.to;
@@ -5428,7 +5799,7 @@
         state: rvnTurnState(t),
         relevant: rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd),
       }));
-      const hnBefore = rvnHouseNumbers(id);
+      const hnBefore = hnfModelList(id);
       const throughNode = (nodeId) => {
         try {
           return T.getTurnsThroughNode({ nodeId })
@@ -5471,7 +5842,7 @@
 
       const fail = (msg) => {
         const undone = rvnRollback(depth);
-        return { ok: false, error: `${msg} ${undone ? L('Nimic nu a fost schimbat.', 'Nothing was changed.') : L('Atenție: anularea nu s-a putut face complet - folosește Ctrl+Z.', 'Warning: the undo could not complete - use Ctrl+Z.')}` };
+        return { ok: false, wrote: true, error: `${msg} ${undone ? L('Nimic nu a fost schimbat.', 'Nothing was changed.') : L('Atenție: anularea nu s-a putut face complet - folosește Ctrl+Z.', 'Warning: the undo could not complete - use Ctrl+Z.')}` };
       };
 
       try {
@@ -5562,32 +5933,26 @@
         } catch (e) {
           // best effort - the flag only says "someone checked the turns"
         }
-        // House numbers must not have moved.
-        const hnAfter = rvnHouseNumbers(id);
-        let hnOk = hnAfter.length === hnBefore.length && hnBefore.every((h) => hnAfter.some((x) => x.id === h.id && x.fp === h.fp && x.gj === h.gj));
-        if (!hnOk) {
-          hnBefore.forEach((h) => {
-            try {
-              sdk.DataModel.HouseNumbers.moveHouseNumberFractionPoint({ houseNumberId: String(h.id), fractionPoint: h.fpRaw });
-            } catch (e) {
-              // checked below
-            }
-          });
-          const again = rvnHouseNumbers(id);
-          hnOk = again.length === hnBefore.length && hnBefore.every((h) => again.some((x) => x.id === h.id && x.fp === h.fp && x.gj === h.gj));
+        // House numbers: the geometry change mirrored every destination
+        // point - put each back next to its number (and nudge the number).
+        for (const h of hnBefore) {
+          const why = hnfMove(id, { id: h.id, p: h.p, to: h.fp });
+          if (why) return fail(L(`Numărul de imobil ${h.number} nu a putut fi păstrat (${why}).`, `House number ${h.number} could not be kept (${why}).`));
         }
-        if (!hnOk) return fail(L('Numerele de imobil s-ar fi mutat.', 'The house numbers would have moved.'));
+        if (hnfModelList(id).length !== hnBefore.length) return fail(L('Lipsesc numere de imobil după inversare.', 'House numbers are missing after the reversal.'));
         // Last look at the geometry.
         const g2 = seg2.geometry.coordinates;
         if (g2.length !== coords.length || g2[0][0] !== reversed[0][0] || g2[0][1] !== reversed[0][1]) return fail(L('Geometria nu are forma așteptată.', 'The geometry does not have the expected shape.'));
         rvnScheduleOlSync(id);
-        return { ok: true, steps: rvnUndoDepth() - depth, lanes: lanesBefore.length };
+        return { ok: true, steps: rvnUndoDepth() - depth, lanes: lanesBefore.length, hns: hnBefore.length };
       } catch (e) {
         console.warn(`${SCRIPT_NAME}: inversarea nodurilor segmentului ${id} a eșuat`, e);
         return fail(L(`Eroare: ${e && e.message ? e.message : e}.`, `Error: ${e && e.message ? e.message : e}.`));
       }
     } finally {
       rvnState.busy = false;
+      if (restoreView && !batch) restoreView();
+      else if (restoreView && restoreView !== HNF_NO_MOVE) batch.restores.push(restoreView);
     }
   }
 
@@ -5599,8 +5964,8 @@
     if (res.ok) {
       phShowToast(
         L(
-          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație.${res.lanes ? ` Benzile (${res.lanes} viraje la noduri) au rămas ca înainte - verifică-le înainte de salvare.` : ''} Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
-          `Segment ${id}: nodes reversed - it is now A → B, same driving direction.${res.lanes ? ` Lanes (${res.lanes} turns at the nodes) are as before - check them before saving.` : ''} Not saved - Ctrl+Z undoes it (${res.steps} steps).`
+          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație.${res.hns ? ` Numere de imobil repuse la locul lor: ${res.hns}.` : ''}${res.lanes ? ` Benzile (${res.lanes} viraje la noduri) au rămas ca înainte - verifică-le înainte de salvare.` : ''} Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
+          `Segment ${id}: nodes reversed - it is now A → B, same driving direction.${res.hns ? ` House numbers put back in place: ${res.hns}.` : ''}${res.lanes ? ` Lanes (${res.lanes} turns at the nodes) are as before - check them before saving.` : ''} Not saved - Ctrl+Z undoes it (${res.steps} steps).`
         ),
         false
       );
@@ -5610,7 +5975,7 @@
     return res;
   }
 
-  // Gate for the bulk reversal (SDK rank is 0-based). Unknown rank = off.
+  // SDK rank is 0-based. Unknown rank = false.
   function rvnBulkAllowed() {
     try {
       return sdk.State.getUserInfo().rank + 1 >= 6;
@@ -5632,16 +5997,14 @@
     }
   }
 
-  // The segments that currently carry a pill (= one-way B -> A, in view) and
-  // are on the same street as `segmentId`.
+  // Pill segments sharing the street of `segmentId`.
   function rvnStreetPillIds(segmentId) {
     const sid = rvnStreetId(segmentId);
     if (sid == null) return [];
     return [...rvnState.badges.keys()].filter((id) => rvnStreetId(id) === sid);
   }
 
-  // The street's segments split into those the reversal accepts (dry run: same
-  // checks as the real run) and those it refuses.
+  // Dry run: the same checks as the real run.
   function rvnStreetPlan(segmentId) {
     const ok = [];
     const skipped = [];
@@ -5652,9 +6015,8 @@
     return { ok, skipped };
   }
 
-  // Reverse the nodes of the street's pill segments, one after the other (each
-  // `rvnReverse` re-checks the segment and rolls itself back on failure; the
-  // result stays unsaved, Ctrl+Z walks it back step by step).
+  // Each `rvnReverse` re-checks its segment and rolls itself back on failure;
+  // the result stays unsaved.
   async function rvnApplyStreet(segmentId) {
     rvnHideMenu();
     if (!rvnBulkAllowed()) return;
@@ -5670,17 +6032,45 @@
     let done = 0;
     let steps = 0;
     const failed = [];
-    for (const id of plan.ok) {
+    const retry = [];
+    // Read now, while everything the dry run saw is still loaded.
+    const batch = { coords: new Map(), numbered: new Set(), restores: [] };
+    plan.ok.forEach((id) => {
+      const seg = rvnSeg(id);
+      batch.coords.set(id, seg && seg.geometry && seg.geometry.coordinates);
+      if (seg && seg.hasHouseNumbers) batch.numbered.add(id);
+    });
+    // Without house numbers first: those need no map move.
+    const order = [...plan.ok].sort((x, y) => Number(batch.numbered.has(x)) - Number(batch.numbered.has(y)));
+    try {
+      for (const id of order) {
+        const res = await rvnReverse(id, batch);
+        rvnState.cache.delete(id);
+        if (res.ok) {
+          done++;
+          steps += res.steps;
+        } else {
+          failed.push(id);
+          if (!res.wrote && batch.numbered.has(id)) retry.push(id);
+        }
+        // let WME process the model change before the next segment
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    } finally {
+      // The first one holds the view from before any move.
+      if (batch.restores.length) batch.restores[0]();
+    }
+    // What could not be loaded from a neighbouring spot gets a second try
+    // from the starting view.
+    for (const id of retry) {
+      for (let i = 0; i < 32 && !rvnNeighboursLoaded(id); i++) await new Promise((r) => setTimeout(r, 250));
       const res = await rvnReverse(id);
       rvnState.cache.delete(id);
       if (res.ok) {
         done++;
         steps += res.steps;
-      } else {
-        failed.push(id);
+        failed.splice(failed.indexOf(id), 1);
       }
-      // let WME process the model change before the next segment
-      await new Promise((r) => setTimeout(r, 0));
     }
     rvnRescan();
     const skippedN = plan.skipped.length + failed.length;
@@ -5778,9 +6168,10 @@
     }
     const wanted = new Set();
     const budget = { left: RVN_MAX_ANALYSES_PER_TICK };
+    const zoom = sdk.Map.getZoomLevel();
     for (const seg of segments) {
       if (wanted.size >= RVN_MAX_BADGES) break;
-      if (!seg.isBtoA || seg.isTwoWay || RVN_NO_PILL_ROAD_TYPES.has(seg.roadType)) continue;
+      if (!seg.isBtoA || seg.isTwoWay || RVN_NO_PILL_ROAD_TYPES.has(seg.roadType) || !pillRoadTypeShown(seg.roadType, zoom)) continue;
       const c = seg.geometry && seg.geometry.coordinates;
       if (!c || c.length < 2 || !isSegmentPathInViewport(c, vw, vh, vx0, vy0)) continue;
       wanted.add(seg.id);
@@ -5939,6 +6330,570 @@
     rvnState.badges.clear();
     rvnState.cache.clear();
     rvnHideMenu();
+  }
+
+  // --- displaced house numbers: detector + "put back" (v0.82.0) -----------
+  // Detects from the numbers WME has loaded (automatically) and, on demand,
+  // from the server data of every segment in view (the scan button).
+
+  // ---------------------------------------------------------------------
+  // Dashed lines from each house number to its point on the road (v0.84.0),
+  // for the selected segments or for all numbers in view, from zoom 19.
+  // ---------------------------------------------------------------------
+  const HNL_LAYER = 'wme-ro-tools-hn-lines';
+  const HNL_MIN_ZOOM = 19;
+  const HNL_POLL_MS = 600;
+  const HNL_MAX = 800;
+  const hnlState = { layer: false, sig: '' };
+
+  function hnlLayer() {
+    if (hnlState.layer) return true;
+    const none = { pointerEvents: 'none' };
+    try {
+      sdk.Map.addLayer({
+        layerName: HNL_LAYER,
+        styleRules: [
+          { predicate: (p) => p.k === 'under', style: { ...none, strokeColor: '#000000', strokeOpacity: 0.45, strokeWidth: 3.5, strokeDashstyle: 'solid' } },
+          { predicate: (p) => p.k === 'dash', style: { ...none, strokeColor: '#ffffff', strokeOpacity: 1, strokeWidth: 1.5, strokeDashstyle: 'dash' } },
+          { predicate: (p) => p.k === 'dot', style: { ...none, pointRadius: 3.5, fillColor: '#ffffff', fillOpacity: 1, strokeColor: '#000000', strokeOpacity: 0.7, strokeWidth: 1 } },
+        ],
+      });
+      hnlState.layer = true;
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: stratul pentru liniile numerelor de imobil nu a putut fi creat.`, e);
+    }
+    return hnlState.layer;
+  }
+
+  function hnlClear() {
+    if (!hnlState.layer || !hnlState.sig) return;
+    hnlState.sig = '';
+    try {
+      sdk.Map.removeAllFeaturesFromLayer({ layerName: HNL_LAYER });
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function hnlPoll() {
+    const mode = settings.hnLines;
+    let ids = null;
+    let ext;
+    try {
+      if ((mode !== 'sel' && mode !== 'all') || Math.round(sdk.Map.getZoomLevel()) < HNL_MIN_ZOOM || !sdk.LayerSwitcher.getWMELayerVisibility({ layerName: 'houseNumbers' })) {
+        hnlClear();
+        return;
+      }
+      if (mode === 'sel') {
+        const sel = sdk.Editing.getSelection();
+        if (!sel || sel.objectType !== 'segment' || !sel.ids.length) {
+          hnlClear();
+          return;
+        }
+        ids = new Set(sel.ids);
+      }
+      ext = sdk.Map.getMapExtent(); // [minLon, minLat, maxLon, maxLat]
+    } catch (e) {
+      return;
+    }
+    const inside = (c) => c[0] >= ext[0] && c[0] <= ext[2] && c[1] >= ext[1] && c[1] <= ext[3];
+    const list = hnfModelAll()
+      .filter((h) => (!ids || ids.has(h.seg)) && (inside(h.p) || inside(h.fp)))
+      .slice(0, HNL_MAX);
+    const sig = list.map((h) => `${h.p[0]},${h.p[1]},${h.fp[0]},${h.fp[1]}`).join('|');
+    if (sig === hnlState.sig) return;
+    if (!list.length) {
+      hnlClear();
+      return;
+    }
+    if (!hnlLayer()) return;
+    const lines = list.filter((h) => h.p[0] !== h.fp[0] || h.p[1] !== h.fp[1]);
+    const line = (k) => lines.map((h, i) => ({ type: 'Feature', id: `hnl-${k}-${i}`, geometry: { type: 'LineString', coordinates: [h.fp, h.p] }, properties: { k } }));
+    const dots = list.map((h, i) => ({ type: 'Feature', id: `hnl-dot-${i}`, geometry: { type: 'Point', coordinates: h.fp }, properties: { k: 'dot' } }));
+    try {
+      sdk.Map.removeAllFeaturesFromLayer({ layerName: HNL_LAYER });
+      sdk.Map.addFeaturesToLayer({ layerName: HNL_LAYER, features: [...line('under'), ...line('dash'), ...dots] });
+      hnlState.sig = sig;
+    } catch (e) {
+      // try again on the next poll
+    }
+  }
+
+  const HNF_PILL_CLASS = 'wme-ro-tools-hnf-pill';
+  const HNF_MENU_CLASS = 'wme-ro-tools-hnf-menu';
+  const HNF_BTN_CLASS = 'wme-ro-tools-hnf-btn';
+  const HNF_CARD_ID = 'wme-ro-tools-hnf-card';
+  const HNF_BUSY_ID = 'wme-ro-tools-hnf-busy';
+  const HNF_COLOR = '#e8590c';
+  const HNF_RESCAN_MS = 1500;
+  const HNF_MAX_BADGES = 60;
+  const HNF_BTN_SVG =
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-6 7 6"/><path d="M7 10v3h10v-3"/><path d="M4 19h16"/><path d="M7 16l-3 3 3 3"/><path d="M17 16l3 3-3 3"/></svg>';
+  // `server`: segment id -> fetched numbers, kept only for flagged segments.
+  const hnfState = { active: false, server: new Map(), found: new Map(), badges: new Map(), intervalId: null, rafId: null, menu: null, menuSeg: null, hideT: null, busy: false, scanning: false, unsaved: 0, dirty: false, lastSig: '', styled: false };
+
+  // Server data with the loaded (possibly edited) numbers on top.
+  function hnfMerged(server, model) {
+    const m = new Map((server || []).map((h) => [h.id, h]));
+    (model || []).forEach((h) => m.set(h.id, h));
+    return [...m.values()];
+  }
+
+  function hnfBySegment(list) {
+    const m = new Map();
+    list.forEach((h) => {
+      if (!m.has(h.seg)) m.set(h.seg, []);
+      m.get(h.seg).push(h);
+    });
+    return m;
+  }
+
+  function hnfEvaluateAll() {
+    const model = hnfBySegment(hnfModelAll());
+    const found = new Map();
+    new Set([...model.keys(), ...hnfState.server.keys()]).forEach((id) => {
+      if (!(id > 0)) return;
+      const seg = rvnSeg(id);
+      if (!seg || !seg.geometry) return;
+      const r = hnfEval(seg.geometry.coordinates, hnfMerged(hnfState.server.get(id), model.get(id)));
+      if (r) found.set(id, r);
+    });
+    hnfState.found = found;
+  }
+
+  async function hnfRefetch(ids) {
+    try {
+      const by = hnfBySegment(await hnfFetch(ids));
+      ids.forEach((id) => {
+        if (by.has(id)) hnfState.server.set(id, by.get(id));
+        else hnfState.server.delete(id);
+      });
+    } catch (e) {
+      hnfState.server.clear();
+    }
+  }
+
+  function hnfStreetName(id) {
+    try {
+      const seg = rvnSeg(id);
+      const st = seg.primaryStreetId != null ? sdk.DataModel.Streets.getById({ streetId: seg.primaryStreetId }) : null;
+      return (st && st.name) || L('Fără nume', 'No name');
+    } catch (e) {
+      return L('Fără nume', 'No name');
+    }
+  }
+
+  function hnfPosition(coords) {
+    const base = computeSegmentBadgePosition(coords);
+    if (!base || base.rawX == null) return null;
+    const len = Math.hypot(base.dx, base.dy) || 1;
+    const ux = base.dx / len;
+    const uy = base.dy / len;
+    const off = SEGMENT_LENGTH_BADGE_SIDE_OFFSET_PX;
+    const along = -34; // the reversed-nodes pill sits at +30
+    const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+    return clampToViewport({ x: base.rawX + uy * off + ux * along, y: base.rawY - ux * off + uy * along }, vw, vh, VIEWPORT_CLAMP_MARGIN_PX, vx0, vy0);
+  }
+
+  function hnfHideMenu() {
+    clearTimeout(hnfState.hideT);
+    hnfState.hideT = null;
+    if (hnfState.menu) hnfState.menu.remove();
+    hnfState.menu = null;
+    hnfState.menuSeg = null;
+  }
+
+  function hnfScheduleHideMenu() {
+    clearTimeout(hnfState.hideT);
+    hnfState.hideT = setTimeout(hnfHideMenu, 300);
+  }
+
+  function hnfNumbersText(targets) {
+    return targets.slice(0, 14).map((t) => t.number).join(', ') + (targets.length > 14 ? '…' : '');
+  }
+
+  function hnfShowMenu(pill, segmentId) {
+    if (hnfState.menu && hnfState.menuSeg === segmentId) {
+      clearTimeout(hnfState.hideT);
+      return;
+    }
+    const r = hnfState.found.get(segmentId);
+    if (!r) return;
+    hnfHideMenu();
+    rvnHideMenu();
+    lock1HideMenu();
+    pcHide();
+    const sure = r.level === 'sure';
+    const card = icCard({
+      className: HNF_MENU_CLASS,
+      width: 300,
+      compact: true,
+      inlineChips: true,
+      interactive: true,
+      accent: HNF_COLOR,
+      title: L('Numere deplasate', 'Displaced numbers'),
+      chips: [{ text: sure ? L('în oglindă', 'mirrored') : L('de verificat', 'to check'), color: HNF_COLOR }],
+    });
+    const menu = card.box;
+    menu.addEventListener('mouseenter', () => clearTimeout(hnfState.hideT));
+    menu.addEventListener('mouseleave', hnfScheduleHideMenu);
+    ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => menu.addEventListener(n, (ev) => ev.stopPropagation()));
+    card.row(
+      'ℹ️',
+      '',
+      sure
+        ? L('Punctele de pe drum sunt în oglindă față de numere - de obicei după inversarea nodurilor.', 'The points on the road are mirrored relative to the numbers - usually after reversing the nodes.')
+        : L('Un număr are punctul de pe drum în oglindă. Poate fi o inversare sau o poziție aleasă intenționat: verifică pe hartă.', 'One number has its point on the road mirrored. It may be a reversal or intended: check on the map.')
+    );
+    card.row('🏠', L('Numere', 'Numbers'), hnfNumbersText(r.targets));
+    if (r.forced) card.row('✋', '', L(`${r.forced} numere cu poziție forțată nu sunt atinse - verifică-le.`, `${r.forced} forced numbers are not touched - check them.`));
+    const foot = card.footer();
+    foot.appendChild(
+      icButton(L(`⇄ Repară (${r.targets.length})`, `⇄ Fix (${r.targets.length})`), L('Aduce punctul de pe drum în dreptul fiecărui număr (nesalvat, Ctrl+Z anulează)', 'Brings the point on the road next to each number (unsaved, Ctrl+Z undoes)'), () => hnfFix([segmentId]), 'primary')
+    );
+    const others = [...hnfState.badges.keys()].filter((id) => hnfState.found.get(id) && hnfState.found.get(id).level === 'sure');
+    if (others.length > 1 && rvnBulkAllowed()) {
+      foot.appendChild(icButton(L(`⇄ Toate de pe hartă (${others.length})`, `⇄ All in view (${others.length})`), L('Întâi vezi lista, apoi confirmi', 'You see the list first, then confirm'), () => hnfShowPlan(others, ''), 'secondary'));
+    }
+    getMapOverlayContainer().appendChild(menu);
+    pcPlace(menu, pill);
+    hnfState.menu = menu;
+    hnfState.menuSeg = segmentId;
+  }
+
+  function hnfCloseCard() {
+    const el = document.getElementById(HNF_CARD_ID);
+    if (el) el.remove();
+  }
+
+  // The segments found by the scan.
+  function hnfShowPlan(ids, scanned) {
+    hnfHideMenu();
+    hnfCloseCard();
+    const entries = ids.filter((id) => hnfState.found.has(id)).map((id) => ({ id, r: hnfState.found.get(id) }));
+    const sure = entries.filter((e) => e.r.level === 'sure');
+    const total = sure.reduce((n, e) => n + e.r.targets.length, 0);
+    const card = icCard({
+      id: HNF_CARD_ID,
+      width: 330,
+      interactive: true,
+      accent: HNF_COLOR,
+      title: L('Numere de imobil deplasate', 'Displaced house numbers'),
+      sub: scanned,
+      onClose: hnfCloseCard,
+    });
+    const box = card.box;
+    ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
+    const list = icEl('div', 'display:flex; flex-direction:column; gap:3px; max-height:220px; overflow:auto;');
+    entries.forEach((e) => {
+      const line = icEl('div', 'cursor:pointer;', `${e.r.level === 'sure' ? '⇄' : '❓'} ${hnfStreetName(e.id)} (${e.id}): ${e.r.targets.length}${e.r.level === 'sure' ? '' : L(' - de verificat', ' - to check')}`);
+      line.title = L('Click: selectează segmentul', 'Click: select the segment');
+      line.addEventListener('click', () => {
+        try {
+          sdk.Editing.setSelection({ selection: { objectType: 'segment', ids: [e.id] } });
+        } catch (err) {
+          // not loaded any more
+        }
+      });
+      list.appendChild(line);
+    });
+    card.section().appendChild(list);
+    const all = rvnBulkAllowed();
+    if (!all && sure.length) card.row('ℹ️', '', L('Repară fiecare segment din pastila lui portocalie (pe străzi apare de la zoom 18).', 'Fix each segment from its orange pill (on streets it shows from zoom 18).'));
+    const foot = card.footer();
+    if (sure.length && all) {
+      foot.appendChild(
+        icButton(
+          L(`⇄ Repară ${total} numere (${sure.length} segm.)`, `⇄ Fix ${total} numbers (${sure.length} seg.)`),
+          L('Nesalvat, Ctrl+Z anulează. Harta se apropie de segmente ca să încarce numerele și revine la final.', 'Unsaved, Ctrl+Z undoes. The map moves close to the segments to load the numbers and comes back at the end.'),
+          () => hnfFix(sure.map((e) => e.id)),
+          'primary'
+        )
+      );
+    }
+    foot.appendChild(icButton(L('Închide', 'Close'), '', hnfCloseCard, 'secondary'));
+    box.style.left = '50%';
+    box.style.top = 'auto';
+    box.style.bottom = '60px';
+    box.style.transform = 'translateX(-50%)';
+    document.body.appendChild(box);
+  }
+
+  // Returns { ok: true, moved } or { ok: false, error }.
+  async function hnfFixOne(segId, coords, restores) {
+    let restoreView = null;
+    try {
+      if (!sdk.Editing.isEditingAllowed()) return { ok: false, error: L('Editarea nu e permisă acum.', 'Editing is not allowed right now.') };
+      restoreView = await hnfLoad(segId, await hnfFetch([segId]), coords);
+      if (!restoreView) return { ok: false, error: L('Numerele nu s-au încărcat: apropie harta la zoom 19+ pe segment și încearcă din nou.', 'The numbers did not load: zoom to 19+ on the segment and try again.') };
+      const depth = rvnUndoDepth();
+      if (depth == null) return { ok: false, error: L('Nu pot garanta anularea (istoricul WME nu e accesibil) - nu modific nimic.', 'Cannot guarantee the undo (WME history unavailable) - nothing changed.') };
+      const seg = rvnSeg(segId);
+      const r = seg && hnfEval(seg.geometry.coordinates, hnfModelList(segId));
+      if (r) {
+        for (const t of r.targets) {
+          const why = hnfMove(segId, t);
+          if (why) {
+            const undone = rvnRollback(depth);
+            return { ok: false, error: `${t.number}: ${why}. ${undone ? L('Nimic nu a fost schimbat.', 'Nothing was changed.') : L('Folosește Ctrl+Z.', 'Use Ctrl+Z.')}` };
+          }
+        }
+      }
+      // The cached server data is the old one until the user saves.
+      hnfState.server.delete(segId);
+      return { ok: true, moved: r ? r.targets.length : 0 };
+    } catch (e) {
+      return { ok: false, error: String((e && e.message) || e) };
+    } finally {
+      if (restoreView && restoreView !== HNF_NO_MOVE) restores.push(restoreView);
+    }
+  }
+
+  async function hnfFix(ids) {
+    if (ids.length > 1 && !rvnBulkAllowed()) return;
+    if (hnfState.busy || rvnState.busy) {
+      phShowToast(L('Altă modificare e în curs.', 'Another change is running.'), true);
+      return;
+    }
+    hnfState.busy = true;
+    hnfHideMenu();
+    hnfCloseCard();
+    let moved = 0;
+    const failed = [];
+    const restores = [];
+    const coords = new Map(
+      ids.map((id) => {
+        const seg = rvnSeg(id);
+        return [id, seg && seg.geometry && seg.geometry.coordinates];
+      })
+    );
+    try {
+      for (const id of ids) {
+        const res = await hnfFixOne(id, coords.get(id), restores);
+        if (res.ok) moved += res.moved;
+        else failed.push({ id, error: res.error });
+      }
+    } finally {
+      // The first one holds the view from before any move.
+      if (restores.length) restores[0]();
+      hnfState.busy = false;
+      hnfRescan();
+    }
+    if (failed.length) {
+      const which = rvnIdList(failed.map((f) => f.id));
+      phShowToast(L(`Numere reparate: ${moved}. Segmente nereparate: ${failed.length} (${which}) - ${failed[0].error}`, `Numbers fixed: ${moved}. Segments not fixed: ${failed.length} (${which}) - ${failed[0].error}`), true);
+    } else {
+      phShowToast(L(`Numere de imobil reparate: ${moved}. Nesalvat - verifică și salvează (Ctrl+Z anulează).`, `House numbers fixed: ${moved}. Not saved - check and save (Ctrl+Z undoes).`), false);
+    }
+  }
+
+  // Stays on screen while the scan runs. Returns { update(done), close() }.
+  function hnfScanProgress(total) {
+    const card = icCard({ id: HNF_BUSY_ID, width: 300, accent: HNF_COLOR, title: L('⏳ Scanare în curs…', '⏳ Scanning…') });
+    const text = card.row('🏠', '', '');
+    const update = (done) => {
+      text.textContent = L(`Așteaptă: verificate ${done} din ${total} segmente cu numere de imobil.`, `Please wait: ${done} of ${total} segments with house numbers checked.`);
+    };
+    update(0);
+    const box = card.box;
+    box.style.left = '50%';
+    box.style.top = 'auto';
+    box.style.bottom = '60px';
+    box.style.transform = 'translateX(-50%)';
+    document.body.appendChild(box);
+    const button = document.querySelector(`.${HNF_BTN_CLASS}`);
+    const busy = (on) => {
+      if (!button) return;
+      button.disabled = on;
+      button.style.cursor = on ? 'wait' : 'pointer';
+      button.style.opacity = on ? '0.5' : '1';
+    };
+    busy(true);
+    return {
+      update,
+      close() {
+        box.remove();
+        busy(false);
+      },
+    };
+  }
+
+  async function hnfScan() {
+    if (hnfState.scanning || hnfState.busy) return;
+    hnfState.scanning = true;
+    hnfCloseCard();
+    let progress = null;
+    try {
+      const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+      const segs = segAllShared().filter((s) => s.id > 0 && s.hasHouseNumbers && s.geometry && isSegmentPathInViewport(s.geometry.coordinates, vw, vh, vx0, vy0));
+      if (!segs.length) {
+        phShowToast(L('Niciun segment cu numere de imobil în zona vizibilă (dacă harta e prea depărtată, apropie-te: zoom 16+).', 'No segment with house numbers in view (if the map is too far out, zoom in: 16+).'), false);
+        return;
+      }
+      progress = hnfScanProgress(segs.length);
+      const server = hnfBySegment(await hnfFetch(segs.map((s) => s.id), progress.update));
+      progress.update(segs.length);
+      const model = hnfBySegment(hnfModelAll());
+      let numbers = 0;
+      const hits = [];
+      segs.forEach((s) => {
+        const list = hnfMerged(server.get(s.id), model.get(s.id));
+        numbers += list.length;
+        if (hnfEval(s.geometry.coordinates, list)) {
+          hnfState.server.set(s.id, server.get(s.id) || []);
+          hits.push(s.id);
+        } else {
+          hnfState.server.delete(s.id);
+        }
+      });
+      hnfRescan();
+      const what = L(`Verificate ${numbers} numere pe ${segs.length} segmente`, `Checked ${numbers} numbers on ${segs.length} segments`);
+      if (hits.length) hnfShowPlan(hits, what);
+      else phShowToast(L(`${what}: niciun număr deplasat.`, `${what}: no displaced number.`), false);
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: scanarea numerelor de imobil a eșuat`, e);
+      phShowToast(L('Scanarea numerelor de imobil a eșuat.', 'The house numbers scan failed.'), true);
+    } finally {
+      if (progress) progress.close();
+      hnfState.scanning = false;
+    }
+  }
+
+  function hnfCreatePill(segmentId) {
+    const el = document.createElement('div');
+    el.className = HNF_PILL_CLASS;
+    el.style.cssText = `position:fixed; left:0; top:0; transform:translate(-50%,-50%); height:22px; padding:0 7px; border-radius:11px; border-width:2px; border-style:solid; display:flex; align-items:center; justify-content:center; white-space:nowrap; cursor:default; font:700 11px/16px ${IC_FONT}; z-index:${OWN_UI_Z_INDEX}; box-shadow:0 1px 4px rgba(0,0,0,0.35); pointer-events:auto;`;
+    applyBadgeTheme(el);
+    el.style.borderColor = HNF_COLOR;
+    const label = document.createElement('span');
+    label.style.color = HNF_COLOR;
+    el.appendChild(label);
+    let dwellT = null;
+    el.addEventListener('mouseenter', (ev) => {
+      if (ev.shiftKey || ev.ctrlKey || ev.metaKey || ev.buttons) return;
+      if (hnfState.menu && hnfState.menuSeg === segmentId) clearTimeout(hnfState.hideT);
+      clearTimeout(dwellT);
+      dwellT = setTimeout(() => {
+        dwellT = null;
+        if (!el.isConnected || !el.matches(':hover') || pillHoverBlocked()) return;
+        hnfShowMenu(el, segmentId);
+      }, PILL_HOVER_DELAY_MS);
+    });
+    el.addEventListener('mouseleave', () => {
+      clearTimeout(dwellT);
+      dwellT = null;
+      hnfScheduleHideMenu();
+    });
+    getMapOverlayContainer().appendChild(el);
+    return el;
+  }
+
+  function hnfEnsureButton() {
+    const box = document.querySelector('.overlay-buttons-container.top');
+    if (!box || box.querySelector(`.${HNF_BTN_CLASS}`)) return;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = HNF_BTN_CLASS;
+    el.innerHTML = HNF_BTN_SVG;
+    el.title = L('Scanează zona vizibilă după numere de imobil deplasate', 'Scan the visible area for displaced house numbers');
+    el.style.cssText =
+      'width:33px; height:33px; padding:0; border:none; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:rgba(60,64,67,0.3) 0 1px 2px 0, rgba(60,64,67,0.15) 0 2px 6px 2px; background-color:var(--background_default, #fff); color:var(--content_default, #202124);';
+    el.addEventListener('click', hnfScan);
+    box.appendChild(el);
+  }
+
+  function hnfRescan() {
+    if (!hnfState.active || hnfState.busy || rvnState.busy) return;
+    hnfEnsureButton();
+    let unsaved = 0;
+    try {
+      unsaved = sdk.Editing.getUnsavedChangesCount();
+    } catch (e) {
+      // keep 0
+    }
+    // Saved (or everything undone): the cached server data may be stale.
+    if (hnfState.unsaved > 0 && unsaved === 0 && hnfState.server.size) hnfRefetch([...hnfState.server.keys()]);
+    hnfState.unsaved = unsaved;
+    hnfEvaluateAll();
+    hnfState.dirty = true;
+    const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+    const wanted = new Set();
+    const zoom = sdk.Map.getZoomLevel();
+    hnfState.found.forEach((r, id) => {
+      if (wanted.size >= HNF_MAX_BADGES) return;
+      const seg = rvnSeg(id);
+      if (!pillRoadTypeShown(seg.roadType, zoom)) return;
+      const c = seg.geometry.coordinates;
+      if (!isSegmentPathInViewport(c, vw, vh, vx0, vy0)) return;
+      wanted.add(id);
+      let el = hnfState.badges.get(id);
+      if (!el) {
+        el = hnfCreatePill(id);
+        hnfState.badges.set(id, el);
+      }
+      const text = `🏠 ${r.level === 'sure' ? '⇄' : '?'} ${r.targets.length}`;
+      if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
+    });
+    hnfState.badges.forEach((el, id) => {
+      if (!wanted.has(id)) {
+        el.remove();
+        hnfState.badges.delete(id);
+      }
+    });
+    if (hnfState.menu && !hnfState.badges.has(hnfState.menuSeg)) hnfHideMenu();
+  }
+
+  function hnfRaf() {
+    if (!hnfState.active) {
+      hnfState.rafId = null;
+      return;
+    }
+    const sig = hnfState.badges.size ? mapViewSig() : '';
+    if (sig !== hnfState.lastSig || hnfState.dirty) {
+      hnfState.lastSig = sig;
+      hnfState.dirty = false;
+      if (hnfState.badges.size) getMapOverlayContainer();
+      hnfState.badges.forEach((el, id) => {
+        const seg = rvnSeg(id);
+        const c = seg && seg.geometry && seg.geometry.coordinates;
+        const pos = c && c.length >= 2 ? hnfPosition(c) : null;
+        if (!pos) {
+          hideOverlay(el);
+          return;
+        }
+        setOverlayPos(el, pos.x, pos.y);
+      });
+    }
+    hnfState.rafId = perfRaf('hnfRaf', hnfRaf);
+  }
+
+  function startHnf() {
+    if (hnfState.active) return;
+    if (!hnfState.styled) {
+      hnfState.styled = true;
+      const st = document.createElement('style');
+      st.textContent = `.${UNPUBLISHED_WARN_PASSTHROUGH_CLASS} .${HNF_PILL_CLASS} { pointer-events: none !important; }`;
+      document.head.appendChild(st);
+    }
+    hnfState.active = true;
+    hnfRescan();
+    if (!hnfState.rafId) hnfState.rafId = perfRaf('hnfRaf', hnfRaf);
+    if (!hnfState.intervalId) hnfState.intervalId = setInterval(perfFn('hnfRescan', hnfRescan), HNF_RESCAN_MS);
+  }
+
+  function stopHnf() {
+    hnfState.active = false;
+    if (hnfState.intervalId) clearInterval(hnfState.intervalId);
+    hnfState.intervalId = null;
+    if (hnfState.rafId) cancelAnimationFrame(hnfState.rafId);
+    hnfState.rafId = null;
+    hnfState.badges.forEach((el) => el.remove());
+    hnfState.badges.clear();
+    hnfState.found = new Map();
+    hnfState.server.clear();
+    hnfHideMenu();
+    hnfCloseCard();
+    document.querySelectorAll(`.${HNF_BTN_CLASS}`).forEach((el) => el.remove());
   }
 
   // ---------------------------------------------------------------------
@@ -10034,11 +10989,16 @@
     if (old && old.dataset.key === key && old.parentElement === host) return;
     if (old) old.remove();
     const codes = [...new Set(picked.map((i) => i.code))].join(', ');
-    const btn = document.createElement('button');
+    // v0.81.4: native wz-button (follows the WME theme, also "WME Dark Mode"),
+    // under the primary name card; the hand-styled <button> was unreadable
+    // on the dark theme.
+    const btn = document.createElement('wz-button');
     btn.id = CS_BTN_ID;
-    btn.type = 'button';
     btn.dataset.key = key;
-    btn.style.cssText = 'display:inline-flex; align-items:center; flex-wrap:wrap; gap:2px; width:auto; margin:0 0 6px 0; padding:3px 10px; font-size:12px; font-weight:600; border:1px solid rgba(128,128,128,.6); border-radius:14px; background:transparent; color:inherit; cursor:pointer;';
+    btn.setAttribute('color', 'primary');
+    btn.setAttribute('size', 'sm');
+    btn.setAttribute('type', 'button');
+    btn.style.cssText = 'display:block; margin:6px 0 8px 0;';
     btn.textContent = L(`✂ Păstrează doar ${codes}`, `✂ Keep only ${codes}`);
     btn.title = L('Numele principal devine doar codul drumului, iar numele local trece în adrese alternative. Se poate aplica la selecție sau la toată localitatea. Nesalvat; Undo îl anulează.', 'The primary name becomes just the road code and the local name moves to the alternate names. Can be applied to the selection or to the whole locality. Unsaved; Undo reverts it.');
     btn.addEventListener('click', (ev) => {
@@ -10051,7 +11011,8 @@
         console.warn(`${SCRIPT_NAME}: nume compus`, e);
       }
     });
-    host.insertBefore(btn, host.firstChild);
+    const preview = host.querySelector(':scope > .preview');
+    host.insertBefore(btn, preview ? preview.nextSibling : host.firstChild);
   }
 
   // ---------------------------------------------------------------------
@@ -11058,7 +12019,143 @@
   // Same pill as the node / segment length, next to the cursor point.
   // ---------------------------------------------------------------------
   const DRAW_LEN_WATCH_MS = 250;
-  const drawLenState = { badge: null, rafId: null };
+  const drawLenState = { badge: null, rafId: null, pills: [], slots: [{ key: null, hit: null }, { key: null, hit: null }] };
+
+  // v0.81.0 (Paul: "desenez un nou drum și vreau să mă conectez la un segment
+  // existent... să apară similar distanța rezultată a celor 2 segmente"):
+  // when a point of the sketch (the one under the cursor, or the first one)
+  // lies ON an existing segment, connecting there splits it in two; two pills
+  // show the length of the pieces, like the "Cut segment" preview. Confirmed
+  // live (0.81.0 probe, WME 2.382): while drawing, the sketch point under the
+  // cursor is snapped onto the segment (distance < 1 mm, even with the mouse
+  // a few px away), and before the first click `handler.line` already holds
+  // that one point. The point is searched with plain planar maths (metres
+  // around the point), only when it moves; segments closer than
+  // DRAW_SPLIT_END_M to the point on either side are treated as "at the node"
+  // (no cut, no pills).
+  const DRAW_SPLIT_TOL_M = 0.6;
+  const DRAW_SPLIT_END_M = 0.5;
+  const DRAW_SPLIT_ALONG_PX = 42;
+  const DRAW_SPLIT_OFF_PX = 18;
+
+  function drawMercToLonLat(x, y) {
+    const R = 6378137;
+    return [((x / R) * 180) / Math.PI, (Math.atan(Math.sinh(y / R)) * 180) / Math.PI];
+  }
+
+  function drawLonLatToMerc(lon, lat) {
+    const R = 6378137;
+    return [(lon * Math.PI * R) / 180, Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * R];
+  }
+
+  // The segment whose line passes through (lon, lat), with the edge and the
+  // position on it, plus the lengths of the two pieces; null when none, or
+  // when the point is at (or within DRAW_SPLIT_END_M of) a segment end.
+  function drawSplitFind(lon, lat) {
+    let segments;
+    try {
+      segments = sdk.DataModel.Segments.getAll();
+    } catch (e) {
+      return null;
+    }
+    if (!segments || !segments.length) return null;
+    const M = 111320;
+    const k = Math.cos((lat * Math.PI) / 180);
+    let best = null;
+    for (const seg of segments) {
+      const c = seg.geometry && seg.geometry.coordinates;
+      if (!c || c.length < 2) continue;
+      for (let i = 1; i < c.length; i++) {
+        const ax = (c[i - 1][0] - lon) * k * M;
+        const ay = (c[i - 1][1] - lat) * M;
+        const dx = (c[i][0] - c[i - 1][0]) * k * M;
+        const dy = (c[i][1] - c[i - 1][1]) * M;
+        const l2 = dx * dx + dy * dy;
+        let t = l2 > 0 ? -(ax * dx + ay * dy) / l2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const dist = Math.hypot(ax + t * dx, ay + t * dy);
+        if (dist <= DRAW_SPLIT_TOL_M && (!best || dist < best.dist)) best = { seg, coords: c, idx: i, t, dist };
+      }
+    }
+    if (!best || cutIsDeletedLocally(best.seg.id)) return null;
+    const len = cutPieceLengths(best);
+    if (len.a < DRAW_SPLIT_END_M || len.b < DRAW_SPLIT_END_M) return null;
+    return { segId: best.seg.id, coords: best.coords, idx: best.idx, a: len.a, b: len.b };
+  }
+
+  function drawSplitHide() {
+    drawLenState.pills.forEach((p) => p.remove());
+    drawLenState.pills = [];
+    drawLenState.slots.forEach((s) => {
+      s.key = null;
+      s.hit = null;
+    });
+  }
+
+  // Two pills for `slot` (0 = point under the cursor, 1 = first point of the
+  // sketch), on both sides of the point along the segment, on the side away
+  // from the line being drawn.
+  function drawSplitShow(d, vp, slot, comp, prevComp) {
+    const base = slot * 2;
+    const hit = drawLenState.slots[slot].hit;
+    const pills = drawLenState.pills;
+    if (!hit) {
+      for (let i = base; i < base + 2; i++) if (pills[i]) pills[i].style.display = 'none';
+      return;
+    }
+    for (let i = base; i < base + 2; i++) {
+      if (!pills[i]) pills[i] = createLengthBadge();
+    }
+    const mp = (lon, lat) => {
+      const m = drawLonLatToMerc(lon, lat);
+      return d.om.getPixelFromLonLat({ lon: m[0], lat: m[1] });
+    };
+    const a = mp(hit.coords[hit.idx - 1][0], hit.coords[hit.idx - 1][1]);
+    const b = mp(hit.coords[hit.idx][0], hit.coords[hit.idx][1]);
+    const p = d.om.getPixelFromLonLat({ lon: comp.x, lat: comp.y });
+    const n = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const ux = (b.x - a.x) / n;
+    const uy = (b.y - a.y) / n;
+    let sign = 1;
+    if (prevComp) {
+      const q = d.om.getPixelFromLonLat({ lon: prevComp.x, lat: prevComp.y });
+      sign = (q.x - p.x) * -uy + (q.y - p.y) * ux > 0 ? -1 : 1;
+    }
+    const place = (el, m, along) => {
+      el.style.display = 'flex';
+      el.textContent = formatLength(m);
+      el.style.left = `${Math.round(vp.left + p.x + along * ux - sign * uy * DRAW_SPLIT_OFF_PX)}px`;
+      el.style.top = `${Math.round(vp.top + p.y + along * uy + sign * ux * DRAW_SPLIT_OFF_PX)}px`;
+    };
+    place(pills[base], hit.a, -DRAW_SPLIT_ALONG_PX);
+    place(pills[base + 1], hit.b, DRAW_SPLIT_ALONG_PX);
+  }
+
+  // Called every frame while a drawing is in progress; the segment search
+  // only runs when the point moved (1 cm).
+  function drawSplitUpdate(d, pts) {
+    const vp = d.om.viewPortDiv ? d.om.viewPortDiv.getBoundingClientRect() : { left: 0, top: 0 };
+    const last = pts[pts.length - 1];
+    const targets = [{ slot: 0, comp: last, prev: pts.length > 1 ? pts[pts.length - 2] : null }];
+    if (pts.length > 1) targets.push({ slot: 1, comp: pts[0], prev: pts[1] });
+    for (let s = 0; s < 2; s++) {
+      const tg = targets.find((x) => x.slot === s);
+      if (!tg) {
+        drawLenState.slots[s].key = null;
+        drawLenState.slots[s].hit = null;
+        drawSplitShow(d, vp, s, last, null);
+        continue;
+      }
+      const key = `${tg.comp.x.toFixed(2)},${tg.comp.y.toFixed(2)}`;
+      const slot = drawLenState.slots[s];
+      if (slot.key !== key) {
+        slot.key = key;
+        const ll = drawMercToLonLat(tg.comp.x, tg.comp.y);
+        slot.hit = drawSplitFind(ll[0], ll[1]);
+      }
+      drawSplitShow(d, vp, s, tg.comp, tg.prev);
+    }
+  }
 
   function drawLenHandler() {
     const om = window.W && window.W.map && (window.W.map.getOLMap ? window.W.map.getOLMap() : window.W.map.olMap);
@@ -11074,14 +12171,24 @@
     }
     if (drawLenState.rafId) cancelAnimationFrame(drawLenState.rafId);
     drawLenState.rafId = null;
+    drawSplitHide();
   }
 
   function drawLenFrame() {
     drawLenState.rafId = null;
-    const d = settings.drawLengthBadge ? drawLenHandler() : null;
+    const d = settings.drawLengthBadge || settings.drawSplitLengths ? drawLenHandler() : null;
     const g = d && d.h.line && d.h.line.geometry;
     const pts = g && g.components;
-    if (!pts || pts.length < 2) {
+    if (d && pts && pts.length && settings.drawSplitLengths) {
+      try {
+        drawSplitUpdate(d, pts);
+      } catch (e) {
+        drawSplitHide();
+      }
+    } else if (drawLenState.pills.length) {
+      drawSplitHide();
+    }
+    if (!settings.drawLengthBadge || !pts || pts.length < 2) {
       if (drawLenState.badge) drawLenState.badge.style.display = 'none';
       if (!d) {
         drawLenHide();
@@ -11110,7 +12217,7 @@
   }
 
   function drawLenWatch() {
-    if (!settings.drawLengthBadge) {
+    if (!settings.drawLengthBadge && !settings.drawSplitLengths) {
       if (drawLenState.badge || drawLenState.rafId) drawLenHide();
       return;
     }
@@ -21382,7 +22489,10 @@
     head.style.cssText = 'display:flex; align-items:center; gap:6px;';
     const alert = document.createElement('wz-alert');
     alert.setAttribute('level', 'page');
-    alert.setAttribute('variant', mode === 'saved' ? 'danger' : 'warning');
+    // v0.81.0: the check can also be asked for by hand (button / symbol), so
+    // a JB with every pair allowed gets a green "all good" header.
+    const allOk = mode !== 'saved' && entries.length === 1 && !entries[0].bad.length;
+    alert.setAttribute('variant', mode === 'saved' ? 'danger' : allOk ? 'success' : 'warning');
     alert.style.cssText = 'flex:1; min-width:0;';
     const at = document.createElement('span');
     at.setAttribute('slot', 'header');
@@ -21390,14 +22500,23 @@
       at.textContent = L(`Salvat: ${entries.length === 1 ? 'un Junction Box are' : `${entries.length} Junction Box-uri au`} ${nBad} ${nBad === 1 ? 'pereche intrare → ieșire nepermisă' : 'perechi intrare → ieșire nepermise'}`, `Saved: ${entries.length === 1 ? 'a Junction Box has' : `${entries.length} Junction Boxes have`} ${nBad} entry → exit ${nBad === 1 ? 'pair' : 'pairs'} not allowed`);
     } else {
       const e0 = entries[0];
-      at.textContent = L(`Junction Box: ${e0.total - e0.bad.length} din ${e0.total} perechi intrare → ieșire permise`, `Junction Box: ${e0.total - e0.bad.length} of ${e0.total} entry → exit pairs allowed`);
+      if (allOk) {
+        at.textContent = e0.total
+          ? L(`Junction Box: toate cele ${e0.total} perechi intrare → ieșire sunt permise`, `Junction Box: all ${e0.total} entry → exit pairs are allowed`)
+          : L('Junction Box: nicio pereche intrare → ieșire găsită (segmente neîncărcate?)', 'Junction Box: no entry → exit pair found (segments not loaded?)');
+      } else {
+        at.textContent = L(`Junction Box: ${e0.total - e0.bad.length} din ${e0.total} perechi intrare → ieșire permise`, `Junction Box: ${e0.total - e0.bad.length} of ${e0.total} entry → exit pairs allowed`);
+      }
     }
     alert.appendChild(at);
     head.appendChild(alert);
     head.appendChild(
-      savedWarnIconButton('w-icon-x', mode === 'saved' ? L('Închide', 'Close') : L('Ascunde (reapare dacă rutele se schimbă)', 'Hide (comes back if the routes change)'), () => {
+      savedWarnIconButton('w-icon-x', mode === 'saved' ? L('Închide', 'Close') : L('Ascunde (reapare dacă traseele se schimbă)', 'Hide (comes back if the routes change)'), () => {
         if (mode === 'saved') jbState.saved = null;
-        else jbState.dismissedSig = jbState.sig;
+        else {
+          jbState.dismissedSig = jbState.sig;
+          jbState.manual = null;
+        }
         jbState.sig = '';
         jbHide();
       })
@@ -21406,7 +22525,7 @@
     if (mode === 'saved') {
       const note = document.createElement('div');
       note.style.cssText = 'opacity:0.8; margin-top:6px;';
-      note.textContent = L('După salvare WME ar trebui să lase toate rutele permise - verifică dacă e intenționat (ex. o bretea care ocolește intersecția) sau e bug-ul care dezactivează ruta principală.', 'After saving WME should leave all routes allowed - check whether it is intended (e.g. a slip road around the junction) or the bug that disables the main route.');
+      note.textContent = L('După salvare WME ar trebui să lase toate traseele permise - verifică dacă e intenționat (ex. o bretea care ocolește intersecția) sau e bug-ul care dezactivează traseul principal.', 'After saving WME should leave all routes allowed - check whether it is intended (e.g. a slip road around the junction) or the bug that disables the main route.');
       box.appendChild(note);
     }
     entries.forEach((e) => {
@@ -21458,7 +22577,7 @@
           // (it only confuses), an explicit label instead.
           const isU = !!r.isUTurn || p.from === p.to;
           chip.textContent = `${p.ok ? '✓' : '✕'} ${isU ? L('↩ U-turn (către ea însăși)', '↩ U-turn (to itself)') : `${jbSegName(p.to)}${side(p.to)}`}`;
-          const alts = r.alts > 1 ? L(` · ${r.alts} rute posibile`, ` · ${r.alts} possible routes`) : '';
+          const alts = r.alts > 1 ? L(` · ${r.alts} trasee posibile`, ` · ${r.alts} possible routes`) : '';
           const info = L(`segment ${p.from} → ${p.to}${r.isUTurn ? ' · întoarcere (U-turn)' : ''}${alts}`, `segment ${p.from} → ${p.to}${r.isUTurn ? ' · U-turn' : ''}${alts}`);
           chip.title = p.ok ? `${L('permis', 'allowed')} · ${info}` : `${jbReason(r)} · ${info}`;
           chip.style.cssText = p.ok
@@ -21474,17 +22593,293 @@
     });
   }
 
+  // --- check on demand (v0.81.0) -----------------------------------------
+  // Paul: "un buton care să deschidă această fereastră [...] un fel de
+  // 'reality check' să mă asigur că toate perechile de viraje sunt permise
+  // [...] în bara laterală după selectarea unui JB dar și pe ecran un
+  // simbol". A button in the JB's side panel (native `.junction-actions`
+  // row, live-checked on WME 2.382) and a round symbol over the selected JB
+  // open / close the same window, also when every pair is allowed (green
+  // header). `jbState.manual` = the JB whose window was asked for by hand.
+  const JB_BTN_ID = 'wme-ro-tools-jb-btn';
+  const JB_SYM_CLASS = 'wme-ro-tools-jb-sym';
+  const JB_SYM_OFFSET_PX = 34;
+  jbState.manual = null;
+  jbState.syms = new Map();
+  jbState.symRaf = null;
+  jbState.symSig = '';
+  jbState.symDirty = false;
+  // v0.81.3 (Paul: "indicatorul deasupra JB să apară și când mă duc cu mouse
+  // deasupra"): the symbol also shows for the JB under the mouse. Hover =
+  // the pointer (map coordinates) inside the JB polygon; the polygons are
+  // cached (rebuilt every 1.5 s) and the test runs at most every 100 ms.
+  jbState.hover = null;
+  jbState.hoverTimer = null;
+  jbState.hoverBound = false;
+  jbState.hoverLast = 0;
+  jbState.hoverPolys = { t: -1e9, list: [] };
+  jbState.overSym = false;
+
+  function jbHoverPolys() {
+    const now = performance.now();
+    if (now - jbState.hoverPolys.t < 1500) return jbState.hoverPolys.list;
+    const list = [];
+    try {
+      (sdk.DataModel.BigJunctions.getAll() || []).forEach((jb) => {
+        const ring = jb.geometry && jb.geometry.coordinates && jb.geometry.coordinates[0];
+        if (!ring || ring.length < 3) return;
+        let x0 = Infinity;
+        let y0 = Infinity;
+        let x1 = -Infinity;
+        let y1 = -Infinity;
+        ring.forEach((p) => {
+          if (p[0] < x0) x0 = p[0];
+          if (p[0] > x1) x1 = p[0];
+          if (p[1] < y0) y0 = p[1];
+          if (p[1] > y1) y1 = p[1];
+        });
+        list.push({ id: jb.id, ring, x0, y0, x1, y1 });
+      });
+    } catch (e) {
+      // not ready - next time
+    }
+    jbState.hoverPolys = { t: now, list };
+    return list;
+  }
+
+  function jbPointInRing(ring, x, y) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0];
+      const yi = ring[i][1];
+      const xj = ring[j][0];
+      const yj = ring[j][1];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function jbHoverSet(id) {
+    if (id === jbState.hover) return;
+    jbState.hover = id;
+    jbPoll();
+  }
+
+  // The symbol sits above the JB: leaving the polygon towards it must not
+  // make it vanish, so clearing is delayed and cancelled over the symbol.
+  function jbHoverLeaveLater() {
+    if (jbState.hover == null || jbState.hoverTimer || jbState.overSym) return;
+    jbState.hoverTimer = setTimeout(() => {
+      jbState.hoverTimer = null;
+      if (!jbState.overSym) jbHoverSet(null);
+    }, 450);
+  }
+
+  function jbHoverMove(ev) {
+    if (!settings.jbCheckButton || ev.buttons) return;
+    const now = performance.now();
+    if (now - jbState.hoverLast < 100) return;
+    jbState.hoverLast = now;
+    let id = null;
+    try {
+      if (!sdk.Editing.isDrawingInProgress()) {
+        const ll = sdk.Map.getLonLatFromPixel({ x: ev.clientX, y: ev.clientY });
+        if (ll) {
+          const hit = jbHoverPolys().find((p) => ll.lon >= p.x0 && ll.lon <= p.x1 && ll.lat >= p.y0 && ll.lat <= p.y1 && jbPointInRing(p.ring, ll.lon, ll.lat));
+          if (hit) id = hit.id;
+        }
+      }
+    } catch (e) {
+      id = null;
+    }
+    if (id != null) {
+      if (jbState.hoverTimer) {
+        clearTimeout(jbState.hoverTimer);
+        jbState.hoverTimer = null;
+      }
+      jbHoverSet(id);
+    } else {
+      jbHoverLeaveLater();
+    }
+  }
+
+  function jbHoverBind() {
+    if (jbState.hoverBound) return;
+    const el = sdk.Map.getMapViewportElement ? sdk.Map.getMapViewportElement() : null;
+    if (!el) return;
+    el.addEventListener('mousemove', jbHoverMove, true);
+    jbState.hoverBound = true;
+  }
+
+  function jbSelectedId() {
+    try {
+      const sel = sdk.Editing.getSelection();
+      return sel && sel.objectType === 'bigJunction' && sel.ids && sel.ids.length === 1 ? sel.ids[0] : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function jbToggleCheck(id) {
+    if (document.getElementById(JB_WARN_ID)) {
+      // Open: close it (hidden until the routes change, like the ✕).
+      jbState.manual = null;
+      jbState.dismissedSig = jbState.sig;
+      jbState.sig = '';
+      jbHide();
+      return;
+    }
+    jbState.manual = id;
+    jbState.dismissedSig = '';
+    jbState.sig = '';
+    jbPoll();
+  }
+
+  function jbStatusText(r) {
+    return L(`${r.total - r.bad.length}/${r.total} perechi permise`, `${r.total - r.bad.length}/${r.total} pairs allowed`);
+  }
+
+  // Button in the panel of the selected JB; `r` = routes result or null.
+  function jbButtonSync(id, r) {
+    const old = document.getElementById(JB_BTN_ID);
+    const host = id != null && r ? document.querySelector('#edit-panel .junction-actions') : null;
+    if (!host) {
+      if (old) old.remove();
+      return;
+    }
+    const label = `✔ ${L('Verifică traseele', 'Check routes')} (${r.total - r.bad.length}/${r.total})`;
+    if (old && old.parentElement === host && old.dataset.id === String(id)) {
+      if (old.textContent !== label) old.textContent = label;
+      return;
+    }
+    if (old) old.remove();
+    const btn = document.createElement('wz-button');
+    btn.id = JB_BTN_ID;
+    btn.dataset.id = String(id);
+    btn.setAttribute('color', 'primary');
+    btn.setAttribute('size', 'md');
+    btn.setAttribute('type', 'button');
+    btn.title = L('Deschide fereastra cu toate traseele Junction Box-ului (dinspre ce segment, spre ce segment): care sunt permise și care nu (click din nou o închide).', 'Opens the window with all routes of the Junction Box (from which segment, to which segment): which are allowed and which are not (click again to close it).');
+    btn.textContent = label;
+    btn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const cur = jbSelectedId();
+      if (cur != null) jbToggleCheck(cur);
+    });
+    host.appendChild(btn);
+  }
+
+  function jbSymRemoveAll() {
+    jbState.syms.forEach((s) => s.el.remove());
+    jbState.syms.clear();
+  }
+
+  // items: [{ id, r }] - one round symbol per JB (selected, or unsaved).
+  function jbSymSync(items) {
+    const want = new Set(items.map((i) => i.id));
+    jbState.syms.forEach((s, id) => {
+      if (!want.has(id)) {
+        s.el.remove();
+        jbState.syms.delete(id);
+      }
+    });
+    items.forEach((it) => {
+      let s = jbState.syms.get(it.id);
+      if (!s) {
+        const el = document.createElement('div');
+        el.className = JB_SYM_CLASS;
+        el.style.cssText = `position:fixed; left:0; top:0; transform:translate(-50%,-50%); width:26px; height:26px; border-radius:50%; display:none; align-items:center; justify-content:center; font:700 14px/1 Arial, sans-serif; color:#fff; border:2px solid #fff; box-shadow:0 1px 5px rgba(0,0,0,0.5); cursor:pointer; pointer-events:auto; z-index:${OWN_UI_Z_INDEX};`;
+        ['mousedown', 'mouseup', 'dblclick', 'wheel'].forEach((n) => el.addEventListener(n, (ev) => ev.stopPropagation()));
+        el.addEventListener('mouseenter', () => {
+          jbState.overSym = true;
+          if (jbState.hoverTimer) {
+            clearTimeout(jbState.hoverTimer);
+            jbState.hoverTimer = null;
+          }
+        });
+        el.addEventListener('mouseleave', () => {
+          jbState.overSym = false;
+          jbHoverLeaveLater();
+        });
+        el.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const sid = Number(el.dataset.id);
+          if (jbSelectedId() !== sid) {
+            try {
+              sdk.Editing.setSelection({ selection: { objectType: 'bigJunction', ids: [sid] } });
+            } catch (e) {
+              // not loaded
+            }
+          }
+          jbToggleCheck(sid);
+          // Selection not applied yet (asynchronous): ask again once it is.
+          if (jbSelectedId() !== sid) setTimeout(() => jbSelectedId() === sid && jbState.manual !== sid && jbToggleCheck(sid), 200);
+        });
+        el.dataset.id = String(it.id);
+        s = { el, center: null };
+        jbState.syms.set(it.id, s);
+      }
+      const bad = it.r.bad.length;
+      const bg = !it.r.total ? '#8a8f98' : bad ? '#e5484d' : '#2ea043';
+      const ch = !it.r.total ? '?' : bad ? '⚠' : '✔';
+      const title = `Junction Box: ${jbStatusText(it.r)}${L(' - click pentru detalii', ' - click for details')}`;
+      if (s.el.style.background !== bg) s.el.style.background = bg;
+      if (s.el.textContent !== ch) s.el.textContent = ch;
+      if (s.el.title !== title) s.el.title = title;
+      const c = jbCenter(it.id);
+      if (c && (!s.center || s.center[0] !== c[0] || s.center[1] !== c[1])) {
+        s.center = c;
+        jbState.symDirty = true;
+      }
+      if (!s.placed) {
+        s.placed = true;
+        jbState.symDirty = true;
+      }
+    });
+    if (jbState.syms.size && !jbState.symRaf) jbState.symRaf = perfRaf('jbSymRaf', jbSymRaf);
+  }
+
+  function jbSymRaf() {
+    if (!jbState.syms.size) {
+      jbState.symRaf = null;
+      return;
+    }
+    const sig = mapViewSig();
+    if (sig !== jbState.symSig || jbState.symDirty) {
+      jbState.symSig = sig;
+      jbState.symDirty = false;
+      const host = getMapOverlayContainer();
+      jbState.syms.forEach((s) => {
+        if (s.el.parentElement !== host) host.appendChild(s.el);
+        if (!s.center) {
+          hideOverlay(s.el);
+          return;
+        }
+        const p = fastPx(s.center[0], s.center[1]);
+        setOverlayPos(s.el, Math.round(p.x), Math.round(p.y - JB_SYM_OFFSET_PX));
+      });
+    }
+    jbState.symRaf = perfRaf('jbSymRaf', jbSymRaf);
+  }
+
   function jbPoll() {
-    if (!settings.jbWarnings) {
-      if (jbState.sig) {
+    const auto = settings.jbWarnings;
+    const manualOk = settings.jbCheckButton;
+    if (!auto && !manualOk) {
+      if (jbState.sig || jbState.saved || jbState.manual != null) {
         jbState.sig = '';
         jbState.saved = null;
+        jbState.manual = null;
         jbHide();
       }
+      jbButtonSync(null, null);
+      jbSymRemoveAll();
       return;
     }
     // After a save with a problem: that list stays until closed.
-    if (jbState.saved) {
+    if (auto && jbState.saved) {
       const sig = `saved|${jbState.saved.map((e) => `${e.id}:${e.bad.length}`).join(',')}`;
       if (sig !== jbState.sig || !document.getElementById(JB_WARN_ID)) {
         jbState.sig = sig;
@@ -21494,19 +22889,33 @@
     }
     // The selected JB, else a JB created / changed and not saved yet (v0.47.4:
     // also right after creating one, even if WME does not select it).
-    let sel = null;
-    try {
-      sel = sdk.Editing.getSelection();
-    } catch (e) {
-      sel = null;
-    }
-    const selId = sel && sel.objectType === 'bigJunction' && sel.ids && sel.ids.length === 1 ? sel.ids[0] : null;
-    const ids = selId != null ? [selId] : jbUnsavedIds();
+    const selId = jbSelectedId();
+    // The by-hand check follows the selection: another JB / none = closed.
+    if (!manualOk || selId == null || jbState.manual !== selId) jbState.manual = null;
+    const ids = selId != null ? [selId] : auto ? jbUnsavedIds() : [];
     const entries = [];
+    const items = [];
     ids.forEach((id) => {
       const r = jbRoutes(id);
-      if (r.bad.length) entries.push({ id, bad: r.bad, total: r.total, pairList: r.pairList });
+      items.push({ id, r });
+      if ((auto && r.bad.length) || id === jbState.manual) entries.push({ id, bad: r.bad, total: r.total, pairList: r.pairList });
     });
+    // The JB under the mouse: symbol only, never a window by itself.
+    if (manualOk) {
+      jbHoverBind();
+      const hov = jbState.hover;
+      if (hov != null && !ids.includes(hov)) items.push({ id: hov, r: jbRoutes(hov) });
+    } else if (jbState.hover != null) {
+      jbState.hover = null;
+    }
+    if (manualOk) {
+      const selItem = items.find((i) => i.id === selId);
+      jbButtonSync(selId, selItem ? selItem.r : null);
+      jbSymSync(items);
+    } else {
+      jbButtonSync(null, null);
+      jbSymRemoveAll();
+    }
     const sig = entries.map((e) => `${e.id}|${e.total}|${e.bad.map((x) => `${x.id}:${(x.restrictions || []).length}`).join(',')}`).join(';');
     if (sig === jbState.sig && (document.getElementById(JB_WARN_ID) || !entries.length || sig === jbState.dismissedSig)) return;
     jbState.sig = sig;
@@ -21615,7 +23024,9 @@
 
   const esState = {
     lastCtx: null, // last read suggestion context (kept while the dialog is open)
-    pendingRejectId: null, // suggestion rejected - move it to the list once the window closes
+    rejectDialogId: null, // suggestion whose rejection dialog was opened
+    rejectDialogObj: null, // its WME model object (live status)
+    pendingRejectId: null, // its confirm button was clicked (not proof of rejection)
     pendingApproveId: null, // suggestion approved - drop its draft once the window closes
     listOpen: true,
     listCollapsed: false,
@@ -22189,7 +23600,8 @@
     // The suggester's name is only in the window header ("Sursa: <name>");
     // `createdBy` is a numeric user id.
     const who = panel.querySelector('wz-caption wz-a');
-    return { esId: at.id, author: (who && who.textContent.trim()) || '', createdOn: at.createdOn || null, note: String(at.description || '').trim(), items };
+    // esObj is the live model object - never stored (see d.snapshot).
+    return { esId: at.id, esObj: es, author: (who && who.textContent.trim()) || '', createdOn: at.createdOn || null, note: String(at.description || '').trim(), items };
   }
 
   function esItemLine(it) {
@@ -22884,6 +24296,9 @@
     const w = dlg.querySelector('wz-textarea');
     const inner = w && w.shadowRoot && w.shadowRoot.querySelector('textarea');
     if (!w) return;
+    esState.rejectDialogId = ctx.esId;
+    esState.rejectDialogObj = ctx.esObj || null;
+    esState.pendingRejectId = null;
     if (w.shadowRoot && !w.shadowRoot.querySelector('style[data-ro-tools]')) {
       const st = document.createElement('style');
       st.setAttribute('data-ro-tools', '1');
@@ -23019,9 +24434,10 @@
       esSaveDraft(ctx.esId, dd);
       refreshUsed();
     });
-    // The native "Respinge" of the dialog: after the window closes, the
-    // changes go to the "apply" list.
-    const rejBtn = [...dlg.querySelectorAll('wz-button')].find((b) => /^\s*(Respinge|Reject)\s*$/i.test(b.textContent));
+    // The dialog's confirm button, found by type: its text is "Confirmă
+    // respingerea", not "Respinge" (v0.82.1). The draft keeps the final text.
+    const dlgBtns = [...dlg.querySelectorAll('wz-button')];
+    const rejBtn = dlgBtns.find((b) => b.getAttribute('type') === 'submit') || dlgBtns.find((b) => /respingerea|confirm rejection|^\s*reject\s*$/i.test(b.textContent));
     if (rejBtn) {
       rejBtn.addEventListener(
         'click',
@@ -23037,6 +24453,25 @@
   }
 
   // --- list of rejected suggestions (top right) -------------------------
+  // 'rejected', 'open' or 'unknown'. Rejecting is an unsaved WME action that
+  // changes the status of the suggestion object at once. The object from the
+  // window and the one in the repository are both asked.
+  function esRejectState(esId, held) {
+    let repo = null;
+    try {
+      repo = window.W.model.editSuggestions.getObjectById(esId);
+    } catch (e) {
+      repo = null;
+    }
+    try {
+      const objs = [repo, held].filter((o) => o && typeof o.isRejected === 'function');
+      if (objs.some((o) => o.isRejected())) return 'rejected';
+      return objs.length && (objs[0].isNew() || objs[0].isOpen()) ? 'open' : 'unknown';
+    } catch (e) {
+      return 'unknown';
+    }
+  }
+
   function esQueue() {
     return esLoadJson(LS_ES_QUEUE, []) || [];
   }
@@ -23339,14 +24774,34 @@
     }
     const dlg = document.querySelector(ES_DIALOG_SEL);
     if (dlg && esState.lastCtx) esEnhanceDialog(dlg, esState.lastCtx);
-    // After a rejection: once the dialog and the window are gone, the
-    // changes go to the list at the top right.
-    if (esState.pendingRejectId && !dlg && !panel) {
-      const id = esState.pendingRejectId;
-      esState.pendingRejectId = null;
-      esCloseAnalysis();
-      esQueueAdd(id);
-      esDeleteDraft(id);
+    // After the rejection dialog closes, the changes of a rejected suggestion
+    // go to the list at the top right. The click alone is not proof (without
+    // a reason the dialog stays open, and "Anulează" then closes the whole
+    // window), so it is overruled when the status still says "open".
+    const rejId = esState.rejectDialogId;
+    if (rejId && !dlg) {
+      const state = esRejectState(rejId, esState.rejectDialogObj);
+      const clicked = esState.pendingRejectId === rejId;
+      const add = state === 'rejected' || (clicked && !panel && state !== 'open');
+      if (add) {
+        esCloseAnalysis();
+        esQueueAdd(rejId);
+        esDeleteDraft(rejId);
+      }
+      if (add || !panel) {
+        if (clicked && state !== 'rejected') {
+          let status = null;
+          try {
+            status = esState.rejectDialogObj.getStatus();
+          } catch (e) {
+            status = null;
+          }
+          console.warn(`${SCRIPT_NAME}: respingere confirmată, dar starea sugestiei e „${status}” (${state}).`);
+        }
+        esState.rejectDialogId = null;
+        esState.rejectDialogObj = null;
+        esState.pendingRejectId = null;
+      }
     }
     if (esState.pendingApproveId && !panel) {
       esDeleteDraft(esState.pendingApproveId);
@@ -23498,6 +24953,7 @@
     if (settings.unpublishedSegmentsWarning) startUnpublishedWarnWatchdog();
     if (settings.lock1Badges) startLock1Badges();
     if (settings.reverseNodesBadges) startRvnBadges();
+    if (settings.hnShiftDetect) startHnf();
     if (settings.reverseNodesAuto) startRva();
     if (settings.closureByDirection) startRcd();
     if (settings.phToolbar) startPhBar();
@@ -23542,6 +24998,7 @@
     setInterval(perfFn('emPoll', emPoll), EM_POLL_MS);
     setInterval(perfFn('lvbPoll', lvbPoll), LVB_POLL_MS);
     setInterval(perfFn('lvaPoll', lvaPoll), LVA_POLL_MS);
+    setInterval(perfFn('hnLinesPoll', hnlPoll), HNL_POLL_MS);
     setInterval(perfFn('rsPoll', rsPoll), RS_POLL_MS);
     setInterval(perfFn('csPoll', csPoll), CS_POLL_MS);
     srPoll();

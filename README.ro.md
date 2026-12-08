@@ -24,7 +24,7 @@ Orice funcție se poate porni sau opri din tab-ul scriptului din panoul **Script
 ### Lungimi și unghiuri
 - **Nod selectat.** Când selectezi un nod cu două sau mai multe segmente, fiecare segment conectat își arată lungimea. Cât timp tragi nodul, unghiurile dintre segmente se văd în timp real.
 - **Segment(e) selectat(e).** La un singur segment selectat, lungimea totală apare lângă el și se actualizează în timp real când tragi nodurile sau punctele de geometrie. La mai multe segmente, fiecare își arată lungimea.
-- **Desenarea unui segment nou.** Cât desenezi un drum nou, o pastilă lângă cursor arată lungimea de până atunci, în timp real.
+- **Desenarea unui segment nou.** Cât desenezi un drum nou, o pastilă lângă cursor arată lungimea de până atunci, în timp real. Când punctul de sub cursor e pe un segment existent (conectarea acolo îl taie în două), alte două pastile arată lungimea celor două segmente rezultate, ca la „Taie segmentul”.
 
 ### Deschide un link (🔗 lângă căutare)
 Lipești (sau iei din clipboard cu **📋 Lipește**) un permalink WME (www sau beta, orice limbă), un link Google Maps (și linkuri scurte `maps.app.goo.gl`), un link din aplicația Waze / Live Map sau coordonate GPS și mergi acolo **fără reîncărcarea paginii**.
@@ -61,14 +61,20 @@ O pastilă portocalie mică (lacăt + 1) lângă fiecare segment vizibil blocat 
 Când selectezi un segment sau un nod, lângă săgeata verde a unui viraj ale cărui benzi au la *Voce* altceva decât „Implicit Waze” apare un difuzor: tăiat pentru „Fără voce”, simplu pentru „Cu voce”. Fără nicio selecție, iconițele apar pentru toate virajele de felul acesta din zona vizibilă (de la zoom 16), pe segmentul de intrare, puțin înainte de intersecție. Folosește doar datele pe care WME le-a încărcat deja.
 
 ### Avertizare rute nepermise în Junction Box
-Când selectezi, creezi sau modifici un Junction Box și vreo pereche intrare → ieșire **nu are nicio rută permisă**, o fereastră arată toate perechile, grupate pe segmentul de intrare: ieșirile sunt pastile verzi ✓ (permise) sau roșii ✕ (nepermise), întoarcerea U-turn e scrisă explicit, iar mouse-ul pe o pastilă desenează ruta pe hartă. Se numără perechile, nu rutele: între aceeași intrare și ieșire pot exista mai multe rute prin box și doar una poate fi permisă. După salvare, avertizarea rămâne dacă JB-ul salvat mai are astfel de perechi.
+Când selectezi, creezi sau modifici un Junction Box și vreo pereche intrare → ieșire **nu are nicio rută permisă**, o fereastră arată toate perechile, grupate pe segmentul de intrare: ieșirile sunt pastile verzi ✓ (permise) sau roșii ✕ (nepermise), întoarcerea U-turn e scrisă explicit, iar mouse-ul pe o pastilă desenează ruta pe hartă. Se numără perechile, nu rutele: între aceeași intrare și ieșire pot exista mai multe rute prin box și doar una poate fi permisă. După salvare, avertizarea rămâne dacă JB-ul salvat mai are astfel de perechi. La un JB selectat, butonul **✔ Verifică traseele (17/20)** din panoul lateral și un simbol rotund pe hartă (verde ✔ / roșu ⚠, și la mouse deasupra unui JB) deschid aceeași fereastră la cerere, și când toate perechile sunt permise - un „reality check” rapid.
 
 ### Noduri inversate (⇄)
 Pe segmentele sens unic **B → A** din vizualizarea curentă apare o pastilă albastră cu două săgeți. La hover se deschide un card cu **↔ Inversează nodurile**: segmentul devine A → B, cu **același sens de circulație** (aceleași verificări ca în restul scriptului). Când treci un segment cu dublu sens pe sens unic B → A, un card „Inversez nodurile?” oferă același lucru, cu bifa „Aplică automat în această sesiune de editare”. Se poate opri din setări. Segmentele spre care un viraj vecin are ghidare pe benzi (ex. o ieșire de pe drum rapid) se pot inversa și ele: benzile se memorează, se refac după inversare și se verifică; dacă nu ies identic, totul se anulează. Pastila nu apare pe segmentele pietonale, pe drumurile de parcare și pe cele private.
 
+### Numere de imobil deplasate
+Fiecare număr de imobil are un punct pe drum, unde ajunge navigația. La inversarea nodurilor scriptul repune aceste puncte în dreptul numerelor. Pentru segmentele deja afectate (punctele în oglindă), o pastilă portocalie oferă **⇄ Repară**, iar butonul rotund cu casă și săgeți de lângă „Straturi” scanează zona vizibilă și listează segmentele afectate. O inversare se recunoaște după partea de drum (stânga / dreapta) pe care WME o ține minte pentru fiecare număr; pozițiile alese intenționat (o poartă comună, o curte în adâncime) sunt lăsate cum sunt. Modificările rămân nesalvate.
+
+**Linii punctate la numere:** de la zoom 19, o linie leagă fiecare număr de punctul lui de pe drum. Din setări alegi: oprit, doar la segmentul selectat (implicit) sau la toate numerele din vizualizare.
+
 ### Hartă mai aerisită
 - **Iconițe mai mici:** problemele de hartă la jumătate, pericolele permanente puțin mai mici, pinii mari în stil vechi ai camerelor și trecerilor CF la mărimea celorlalte pericole.
 - **Semafoarele în fundal:** se desenează sub segmente și nu mai prind clicul, așa că poți selecta segmentul, nodul sau problema de lângă ele. Ține apăsat **Alt** ca să le aduci deasupra și să selectezi unul.
+- **Pastilele după zoom:** pastilele scriptului de pe segmente apar toate de la zoom 18; la 17 doar de la Primary Street în sus (plus rampe, bac și cale ferată); mai departe doar de la Minor Highway în sus (plus rampe).
 
 ### Bara de butoane rapide
 Lângă lungimea segmentului selectat apare un rând de iconițe, pe care îl poți muta de mânerul „⋮”. Comută dintr-un click cele mai folosite proprietăți ale segmentului:

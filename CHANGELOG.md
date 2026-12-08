@@ -23,6 +23,34 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-08 - v0.84.0 - Linii la numerele de imobil
+
+- Nou: linii punctate de la fiecare număr de imobil la punctul lui de pe drum, de la zoom 19. Din setări alegi: oprit, doar la segmentul selectat (implicit) sau la toate numerele din vizualizare.
+- Corectat: detectorul de numere deplasate și „⇄ Repară” recunosc și mută corect punctele și pe segmentele cu cot (până acum nu le semnalau sau le lăsau decalate cu câțiva metri).
+
+## 2026-12-08 - v0.83.0 - Pastile după zoom și „Scanare în curs”
+
+- Pastilele de pe hartă (publicare, blocare nivel 1, noduri inversate, numere deplasate) țin cont de zoom: 18+ toate; 17 doar Primary Street în sus, plus rampe, bac și cale ferată; 16 și mai departe doar Minor Highway în sus, plus rampe.
+- Scanarea numerelor de imobil arată o fereastră „Scanare în curs” cu progresul; butonul e inactiv până se termină.
+
+## 2026-12-08 - v0.82.4 - Numere de imobil deplasate: fără alarme false
+
+- Detectorul nu mai semnalează (și nu mai mută) pozițiile alese intenționat, de exemplu un număr din adâncimea unei curți care folosește aceeași intrare ca vecinul. Un număr contează ca deplasat doar dacă și partea de drum salvată pentru el nu se mai potrivește cu sensul segmentului, cum se întâmplă după o inversare.
+
+## 2026-12-08 - v0.82.1 - Sugestii respinse: lista de aplicat apare din nou
+
+- Fix: după respingerea unei sugestii de hartă, lista „Sugestii respinse” cu modificările de aplicat nu mai apărea în interfața românească (butonul de confirmare se numește „Confirmă respingerea”, iar scriptul căuta „Respinge”). Acum butonul e recunoscut indiferent de limbă, iar sugestia intră în listă doar dacă a fost într-adevăr respinsă.
+
+## 2026-12-08 - v0.82.0 - Numere de imobil: reparare la inversare + detector
+
+- **Corectură:** la inversarea nodurilor, numerele de imobil care nu erau încărcate pe hartă (zoom sub 19 sau strat oprit) nu erau protejate, iar punctele lor de pe drum ajungeau în oglindă. Acum scriptul le încarcă întâi (harta poate sări scurt la segment) și repune fiecare punct în dreptul numărului; dacă nu le poate încărca, nu inversează.
+- **Detector de numere deplasate:** segmentele cu puncte în oglindă primesc o pastilă portocalie cu „⇄ Repară”. Un buton rotund nou, lângă „Straturi”, scanează zona vizibilă și arată segmentele afectate. Modificările sunt nesalvate (Ctrl+Z).
+
+## 2026-12-06 - v0.81.0 - JB: „Verifică traseele” la cerere + lungimi la conectarea unui drum nou
+
+- **Junction Box:** la un JB selectat apare butonul „✔ Verifică traseele (17/20)” în panoul din stânga (lângă „Backup / Restaurare proprietăți”) și un simbol rotund pe hartă, deasupra JB-ului (verde ✔ dacă toate perechile sunt permise, roșu ⚠ dacă nu; apare și când ții mouse-ul deasupra unui JB). Click pe oricare deschide fereastra cu toate perechile, și când toate sunt permise (antet verde); al doilea click o închide. Avertizarea automată rămâne neschimbată (apare doar când o pereche nu e permisă). Opțiune nouă în setări: „Junction Box: buton și simbol „Verifică traseele””.
+- **Desenarea unui segment nou:** când punctul de sub cursor e pe un segment existent (conectarea acolo îl taie în două), două pastile arată în timp real lungimea celor două segmente rezultate, ca la „Taie segmentul”. Apar și la primul punct al desenului, dacă ai început de pe un segment; nu apar când punctul e chiar în nodul unui segment. Opțiune nouă: „Desenare segment: lungimea celor două bucăți la conectare”.
+
 ## 2026-12-06 - v0.80.2 - Butonul pentru nume compuse: „✂ Păstrează doar DN67”
 
 - Eticheta butonului (și opțiunea din setări, titlul confirmării, mențiunea din „Ce e nou”) s-a schimbat din „Reduce la DN67” în „Păstrează doar DN67” (alegerea lui Paul; „reduce” nu i-a plăcut). Comportamentul e neschimbat.
