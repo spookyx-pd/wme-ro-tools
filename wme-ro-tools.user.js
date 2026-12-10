@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.89.1
+// @version      0.93.2
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.89.1';
+  const SCRIPT_VERSION = '0.93.2';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,18 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.93', items: [
+      L('Lista de străzi din panoul segmentului arată întâi străzile cele mai apropiate de segmentele selectate, și pe măsură ce scrii.', 'The street list in the segment panel shows the streets closest to the selected segments first, also while you type.'),
+    ] },
+    { v: '0.92', items: [
+      L('Convertește în giratoriu: desenezi bucla pe geometria reală (oval, os de câine, orice formă fără intersectare), selectezi segmentele și apeși butonul de lângă ele; un singur Ctrl+Z o anulează.', 'Convert to roundabout: draw the loop on the real geometry (oval, dog bone, any shape that does not cross itself), select the segments and press the button next to them; a single Ctrl+Z undoes it.'),
+    ] },
+    { v: '0.91', items: [
+      L('Căutarea de locații: rezultatele Waze / Google sunt sortate după distanța față de centrul hărții, pe două rânduri (nume / distanță și adresă), cu iconiță G sau W în loc de text.', 'Location search: Waze / Google results are sorted by distance from the map center, on two rows (name / distance and address), with a G or W badge instead of text.'),
+    ] },
+    { v: '0.90', items: [
+      L('Mutarea unui nod: când îl tragi peste un segment (conectarea îl taie în două), două pastile arată în timp real lungimea celor două segmente rezultate, ca la „Taie segmentul” și la desenare.', 'Moving a node: when you drag it over a segment (connecting splits it in two), two pills show the length of the two resulting segments in real time, as with "Cut segment" and when drawing.'),
+    ] },
     { v: '0.89', items: [
       L('„HN rapid” merge și fără segment selectat: Start, iar primul click pe hartă alege strada.', '"Quick HN" also works with no segment selected: Start, and the first map click picks the street.'),
     ] },
@@ -418,11 +430,15 @@
     hnfRescan: L('Numere deplasate - căutare', 'Displaced numbers - scan'),
     hnLinesPoll: L('Linii la numere de imobil', 'House number lines'),
     rcdPoll: L('Închidere pe sens - selecție', 'Closure by direction - selection'),
+    rtcPoll: L('Convertește în giratoriu - selecție', 'Convert to roundabout - selection'),
+    slsSort: L('Lista de străzi - ordonare', 'Street list - sorting'),
+    selBarPlace: L('Butoanele selecției - așezare', 'Selection buttons - placement'),
     phBarPoll: L('Bara ⚠️PH - poziție', 'PH toolbar - position'),
     rvaSnap: L('Inversare automată noduri - instantaneu', 'Automatic node reversal - snapshot'),
     segmentRafLoop: L('Segment selectat - insignă lungime', 'Selected segment - length badge'),
     multiSegmentRafLoop: L('Segmente selectate - lungimi', 'Selected segments - lengths'),
     rafLoop: L('Nod selectat - unghiuri / lungimi', 'Selected node - angles / lengths'),
+    nsplitFrame: L('Mutare nod - pastile de tăiere', 'Moving a node - split pills'),
     moveNodesLengthBadgesRafLoop: L('Mutare noduri - lungimi', 'Moving nodes - lengths'),
     drawLenFrame: L('Desenare segment - lungime', 'Drawing a segment - length'),
     drawLenWatch: L('Desenare segment - detectare', 'Drawing a segment - detection'),
@@ -790,6 +806,7 @@
         mk(L('⏹ Oprește', '⏹ Stop'), L('Oprește analiza și arată rezultatele', 'Stop the analysis and show the results'), () => perfAnStop(true))
       );
       document.body.appendChild(el);
+      ownTopPlace(el);
     }
     const txt = el.querySelector('.ro-perf-an-txt');
     const s = L(`🔬 Analiza scripturilor rulează · ${perfFmtDur(performance.now() - perfAn.t0)}`, `🔬 Script analysis running · ${perfFmtDur(performance.now() - perfAn.t0)}`);
@@ -1292,6 +1309,9 @@
     // v0.47.5: live length pill while drawing a new segment.
     drawLengthBadge: true,
     drawSplitLengths: true,
+    nodeSplitLengths: true,
+    convertRoundabout: true,
+    streetListByDistance: true,
     // v0.51: Edit / Delete buttons when hovering a road closure marker.
     closureQuickActions: true,
     // v0.48: smaller map icons (map problems at half size, permanent
@@ -1530,7 +1550,7 @@
   // v0.88.0: the options sorted into collapsible categories, with a search
   // box. An option missing from this list still shows, under the last one.
   const SETTINGS_GROUPS = [
-    { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'roadShieldButton', 'compoundNameButton'] },
+    { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'nodeSplitLengths', 'convertRoundabout', 'streetListByDistance', 'roadShieldButton', 'compoundNameButton'] },
     { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines'] },
     { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'closureQuickActions', 'turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
     { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
@@ -1862,6 +1882,10 @@
           else stopHnf();
           return;
         }
+        if (key === 'convertRoundabout') {
+          if (checkbox.checked) startRtc();
+          else stopRtc();
+        }
         if (key === 'closureByDirection') {
           if (checkbox.checked) startRcd();
           else stopRcd();
@@ -2187,6 +2211,24 @@
       L('Când desenezi un drum nou și punctul de sub cursor se leagă de un segment existent (conectarea îl taie în două), apar două pastile cu lungimea celor două segmente care ar rezulta, una spre capătul A și una spre capătul B al segmentului tăiat, actualizate în timp real, ca la „Taie segmentul”. Apar și la primul punct al desenului, dacă ai început de pe un segment. Nu apar când punctul e chiar în nodul unui segment (acolo nu se taie nimic).', 'When you draw a new road and the point under the cursor connects to an existing segment (connecting splits it in two), two pills show the length of the two segments that would result, one towards end A and one towards end B of the split segment, updated live, as with "Cut segment". They also show at the first point of the drawing, if you started on a segment. They do not show when the point is exactly on a segment node (nothing is split there).')
     );
     addToggle(
+      'nodeSplitLengths',
+      L('Mutare nod: lungimea celor două bucăți la conectare', 'Moving a node: length of the two pieces when connecting'),
+      L('Când tragi un nod peste un segment existent, două pastile arată lungimea segmentelor care ar rezulta din tăierea lui.', 'When you drag a node over an existing segment, two pills show the length of the segments that would result from splitting it.'),
+      L('Când tragi un nod și îl duci peste un segment existent (la eliberare nodul se leagă de el și segmentul se taie în două), apar două pastile cu lungimea celor două segmente care ar rezulta, una spre capătul A și una spre capătul B al segmentului tăiat, actualizate în timp real, ca la „Taie segmentul”. Funcționează pentru orice nod selectat, și pentru capete de drum cu un singur segment. Nu apar când nodul e aproape de un nod al segmentului (acolo nu se taie nimic) și nici pe segmentele conectate la nodul tras.', 'When you drag a node over an existing segment (on release the node connects to it and the segment is split in two), two pills show the length of the two segments that would result, one towards the A end and one towards the B end of the split segment, updated in real time, as with "Cut segment". It works for any selected node, including road ends with a single segment. They do not appear when the node is close to a node of that segment (nothing is split there), nor on segments connected to the dragged node.'),
+    );
+    addToggle(
+      'convertRoundabout',
+      L('Convertește în giratoriu (segmentele selectate)', 'Convert to roundabout (selected segments)'),
+      L('Când selectezi segmentele unei bucle închise, apare un buton care o transformă în sens giratoriu, păstrându-i forma.', 'When you select the segments of a closed loop, a button appears that turns it into a roundabout, keeping its shape.'),
+      L('Pentru giratorii alungite sau cu formă neregulată: desenezi bucla din segmente pe geometria reală, cu drumurile legate în noduri, selectezi toate segmentele buclei și apeși „🔄 Convertește în giratoriu” (lângă segmentele selectate). Segmentele devin sens unic în sensul de circulație al țării (antiorar în România; orar unde se circulă pe stânga, ex. Marea Britanie), virajele contra sensului se închid și sunt legate într-un singur giratoriu. Totul e nesalvat și se anulează cu un singur Ctrl+Z. Nu merge dacă bucla se intersectează cu ea însăși (un „8” se face din două). Există și o comandă în Scurtături Tastatură, fără tastă implicită. Folosește părți interne din WME: dacă o actualizare le schimbă, nu se modifică nimic.', 'For elongated or irregular roundabouts: draw the loop from segments on the real geometry, with the roads connected at nodes, select all the loop segments and press "🔄 Convert to roundabout" (next to the selected segments). The segments become one-way in the driving rotation of the country (counter-clockwise in Romania; clockwise where traffic keeps left, e.g. the UK), turns against it are closed and they are joined into one roundabout. Everything is unsaved and a single Ctrl+Z undoes it. It does not work if the loop crosses itself (make a figure 8 as two). A command is also listed in Keyboard Shortcuts, with no default key. It uses internal parts of WME: if an update changes them, nothing is modified.')
+    );
+    addToggle(
+      'streetListByDistance',
+      L('Lista de străzi: cele mai apropiate primele', 'Street list: closest first'),
+      L('În câmpul „Stradă” al segmentului, sugestiile sunt ordonate după distanța față de segmentele selectate.', 'In the segment’s "Street" field, suggestions are ordered by distance from the selected segments.'),
+      L('WME ordonează sugestiile de străzi după asemănarea cu textul din câmp, așa că strada de alături ajunge adesea la finalul listei. Cu opțiunea pornită, la deschiderea listei străzile apar de la cea mai apropiată de segmentele selectate (cele legate de ele primele). Când scrii, potrivirile vin primele, tot după distanță (diacriticele și prefixele „Str.”, „Șos.” etc. nu contează), apoi restul. Se aplică și la numele alternative. Numele noi se introduc ca înainte.', 'WME orders street suggestions by how similar they are to the field text, so the street next door often ends up at the bottom. With this on, the list opens with the streets closest to the selected segments first (connected ones at the top). While you type, matches come first, again by distance (diacritics and prefixes such as "Str.", "Șos." do not matter), then the rest. Alternate names too. New names are entered as before.')
+    );
+    addToggle(
       'searchHelper',
       L('Căutare locație îmbunătățită', 'Better location search'),
       L('Fără salturi la click în afară, rezultate de pe hartă, distanță, ID segment / loc, istoric.', 'No jumps on clicking outside, results from the map, distance, segment / place ID, history.'),
@@ -2296,7 +2338,7 @@
       'closureByDirection',
       L('Închidere pe sensul de circulație (selecție multiplă)', 'Closure on the driving direction (multi-selection)'),
       L('La 2+ segmente selectate apare un buton care adaugă câte o închidere pe sensul în care circulă fiecare segment (nu pe A → B la toate).', 'With 2+ segments selected a button appears that adds one closure on the direction each segment is driven (not A → B on all of them).'),
-      L('Când selectezi două sau mai multe segmente, WME aplică direcția aleasă în formular (implicit A → B) tuturor, deci un sens unic B → A primește închidere pe sensul pe care nu circulă nimeni. Butonul „🚧 Închidere pe sens” (jos, la mijlocul hărții) deschide o fereastră cu motiv, început, sfârșit și „Dezactivează detecția traficului”, apoi adaugă câte o închidere pe sensul de circulație al fiecărui segment: sens unic A → B = înainte, sens unic B → A = înapoi, două sensuri = ambele (două închideri). Închiderile se adaugă NESALVATE (le vezi în panou, salvezi tu; Ctrl+Z le anulează); dacă ceva nu merge, totul se anulează. Există și o comandă în Scurtături Tastatură („Închidere pe sensul de circulație”), fără tastă implicită, care merge și pe un singur segment selectat.', 'When you select two or more segments, WME applies the direction chosen in the form (A → B by default) to all of them, so a one-way B → A gets a closure on the direction nobody drives. The "🚧 Closure by direction" button (bottom, middle of the map) opens a window with reason, start, end and "Disable traffic detection", then adds one closure on the driving direction of each segment: one-way A → B = forward, one-way B → A = reverse, two-way = both (two closures). The closures are added UNSAVED (you see them in the panel and save yourself; Ctrl+Z undoes them); if anything fails, everything is undone. A command is also listed in Keyboard Shortcuts ("Closure on the driving direction"), with no default key, which also works on a single selected segment.')
+      L('Când selectezi două sau mai multe segmente, WME aplică direcția aleasă în formular (implicit A → B) tuturor, deci un sens unic B → A primește închidere pe sensul pe care nu circulă nimeni. Butonul „🚧 Închidere pe sens” (lângă segmentele selectate) deschide o fereastră cu motiv, început, sfârșit și „Dezactivează detecția traficului”, apoi adaugă câte o închidere pe sensul de circulație al fiecărui segment: sens unic A → B = înainte, sens unic B → A = înapoi, două sensuri = ambele (două închideri). Închiderile se adaugă NESALVATE (le vezi în panou, salvezi tu; Ctrl+Z le anulează); dacă ceva nu merge, totul se anulează. Există și o comandă în Scurtături Tastatură („Închidere pe sensul de circulație”), fără tastă implicită, care merge și pe un singur segment selectat.', 'When you select two or more segments, WME applies the direction chosen in the form (A → B by default) to all of them, so a one-way B → A gets a closure on the direction nobody drives. The "🚧 Closure by direction" button (next to the selected segments) opens a window with reason, start, end and "Disable traffic detection", then adds one closure on the driving direction of each segment: one-way A → B = forward, one-way B → A = reverse, two-way = both (two closures). The closures are added UNSAVED (you see them in the panel and save yourself; Ctrl+Z undoes them); if anything fails, everything is undone. A command is also listed in Keyboard Shortcuts ("Closure on the driving direction"), with no default key, which also works on a single selected segment.')
     );
     addToggle(
       'phToolbar',
@@ -4300,6 +4342,67 @@
   // chips), onClose (adds a ✕) }.
   // Returns { box, head, row(icon, label, content, dim), section(css),
   // footer() }; `content` is a string or a Node.
+  // Notifications and questions go at the top of the map, under WME's location
+  // bar (the bottom of the map is covered by other toolbars, e.g. Toolbox).
+  function ownTopY() {
+    let y = 0;
+    try {
+      const bar = document.querySelector('#topbar-container, .topbar-container');
+      if (bar) {
+        const r = bar.getBoundingClientRect();
+        if (r.height > 0 && r.bottom < window.innerHeight / 2) y = r.bottom;
+      }
+      if (!y) y = sdk.Map.getMapViewportElement().getBoundingClientRect().top + 30;
+    } catch (e) {
+      y = 0;
+    }
+    return Math.round((y || 72) + 14);
+  }
+
+  // WME's "Search this area" button (issues) sits in the middle of the map
+  // header, down to ~110 px under it, and shows only after a pan: its band is
+  // always left free (live WME 2.382: #map-header-controls-region).
+  const SEARCH_AREA_HALF_W = 170;
+  function ownSearchZoneBottom() {
+    const region = document.querySelector('#map-header-controls-region');
+    if (!region) return 0;
+    let bottom = region.getBoundingClientRect().top + 110;
+    for (const child of region.children) {
+      const r = child.getBoundingClientRect();
+      if (r.height > 0 && r.height < 120) bottom = Math.max(bottom, r.bottom);
+    }
+    return Math.round(bottom + 8);
+  }
+
+  // align: 'center' (default) or 'right' of the map area. extraY: pixels below the safe top.
+  function ownTopPlace(el, extraY, align) {
+    let left = 0;
+    let right = window.innerWidth;
+    try {
+      const r = sdk.Map.getMapViewportElement().getBoundingClientRect();
+      if (r.width > 0) {
+        left = r.left;
+        right = r.right;
+      }
+    } catch (e) {
+      // keep the window as the map area
+    }
+    const top = Math.max(ownTopY(), align === 'right' ? 0 : ownSearchZoneBottom()) + (extraY || 0);
+    el.style.top = `${top}px`;
+    el.style.bottom = 'auto';
+    el.style.maxHeight = `calc(100vh - ${top + 12}px)`;
+    el.style.overflowY = 'auto';
+    if (align === 'right') {
+      el.style.left = 'auto';
+      el.style.right = `${Math.max(8, Math.round(window.innerWidth - right + 16))}px`;
+      el.style.transform = 'none';
+    } else {
+      el.style.left = `${Math.round((left + right) / 2)}px`;
+      el.style.right = 'auto';
+      el.style.transform = 'translateX(-50%)';
+    }
+  }
+
   function icCard(opts) {
     const o = opts || {};
     const box = icEl(
@@ -6492,7 +6595,7 @@
     const zoom = sdk.Map.getZoomLevel();
     for (const seg of segments) {
       if (wanted.size >= RVN_MAX_BADGES) break;
-      if (!seg.isBtoA || seg.isTwoWay || RVN_NO_PILL_ROAD_TYPES.has(seg.roadType) || !pillRoadTypeShown(seg.roadType, zoom)) continue;
+      if (!seg.isBtoA || seg.isTwoWay || seg.junctionId != null || RVN_NO_PILL_ROAD_TYPES.has(seg.roadType) || !pillRoadTypeShown(seg.roadType, zoom)) continue;
       const c = seg.geometry && seg.geometry.coordinates;
       if (!c || c.length < 2 || !isSegmentPathInViewport(c, vw, vh, vx0, vy0)) continue;
       wanted.add(seg.id);
@@ -6547,6 +6650,7 @@
       interactive: true,
       accent: ok ? IC_ACCENT : '#8a8f98',
       title: L('Noduri inversate', 'Reversed nodes'),
+      sub: hnfStreetName(segmentId), // nearby roads: which street the card is about
       chips: [{ text: 'B → A', color: ok ? IC_ACCENT : '#8a8f98' }],
     });
     const menu = card.box;
@@ -6953,10 +7057,7 @@
       );
     }
     foot.appendChild(icButton(L('Închide', 'Close'), '', hnfCloseCard, 'secondary'));
-    box.style.left = '50%';
-    box.style.top = 'auto';
-    box.style.bottom = '60px';
-    box.style.transform = 'translateX(-50%)';
+    ownTopPlace(box);
     document.body.appendChild(box);
   }
 
@@ -7048,10 +7149,7 @@
     };
     update(0);
     const box = card.box;
-    box.style.left = '50%';
-    box.style.top = 'auto';
-    box.style.bottom = '60px';
-    box.style.transform = 'translateX(-50%)';
+    ownTopPlace(box);
     document.body.appendChild(box);
     const button = document.querySelector(`.${HNF_BTN_CLASS}`);
     const busy = (on) => {
@@ -7344,7 +7442,8 @@
 
   function rvaStillOneWayBtoA(id) {
     const s = rvnSeg(id);
-    return !!(s && s.isBtoA && !s.isTwoWay);
+    // Not in a roundabout: its direction follows the ring.
+    return !!(s && s.isBtoA && !s.isTwoWay && s.junctionId == null);
   }
 
   function rvaFlush() {
@@ -7451,10 +7550,7 @@
       )
     );
     foot.appendChild(icButton(L('Nu acum', 'Not now'), L('Lasă segmentul B → A', 'Leave the segment B → A'), rvaCloseCard, 'secondary'));
-    box.style.left = '50%';
-    box.style.top = 'auto';
-    box.style.bottom = '72px';
-    box.style.transform = 'translateX(-50%)';
+    ownTopPlace(box);
     document.body.appendChild(box);
   }
 
@@ -7723,28 +7819,110 @@
       )
     );
     foot.appendChild(icButton(L('Anulează', 'Cancel'), '', rcdCloseCard, 'secondary'));
-    box.style.left = '50%';
-    box.style.top = 'auto';
-    box.style.bottom = '72px';
-    box.style.transform = 'translateX(-50%)';
+    ownTopPlace(box);
     document.body.appendChild(box);
   }
 
-  // A small button at the bottom of the map while 2+ segments are selected.
+  // v0.91.1: the same action as a button inside the native "Closures" tab,
+  // under "Add a new closure" - where the native form is used. Live: with 5
+  // one-way A -> B segments the native form saved closures on only 2 and
+  // reported "Cannot add road closure since segment reverse direction is
+  // forbidden" (it seems to derive each segment's direction along the chain
+  // of connected segments, so one that is entered backwards gets a reverse
+  // closure). The native `.add-closure-button` sits in
+  // `div.addClosuresButtonsContainer--<hash>`; React may re-render it, so
+  // the poll puts the button back when it is missing.
+  const RCD_TABBTN_CLASS = 'wme-ro-tools-rcd-tabbtn';
+
+  function rcdSyncTabButton(count) {
+    const old = document.querySelector(`.${RCD_TABBTN_CLASS}`);
+    const host = count >= 2 ? document.querySelector('wz-button.add-closure-button') : null;
+    if (!host || !host.parentElement || host.offsetParent === null) {
+      if (old) old.remove();
+      return;
+    }
+    const label = L(`🚧 Închidere pe sensul de circulație (${count})`, `🚧 Closure on the driving direction (${count})`);
+    if (old && old.previousElementSibling === host) {
+      if (old.textContent !== label) old.textContent = label;
+      return;
+    }
+    if (old) old.remove();
+    const b = document.createElement('wz-button');
+    b.className = RCD_TABBTN_CLASS;
+    b.setAttribute('color', 'secondary');
+    b.setAttribute('size', 'md');
+    b.title = L('Adaugă (nesalvat) câte o închidere pe sensul de circulație al fiecărui segment selectat, ca să nu rămână segmente fără închidere', 'Add (unsaved) one closure on the driving direction of each selected segment, so no segment is left without a closure');
+    b.textContent = label;
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      rcdOpenCard();
+    });
+    host.after(b);
+  }
+
+  // The buttons of a multi-selection (closure by direction, convert to
+  // roundabout) sit in one row next to the selected segments: above them,
+  // else below. Re-placed by their polls and when the map moves.
+  const SEL_BAR_GAP = 48; // clears the node markers and length pills
+  function selBarPlace() {
+    const wraps = [RCD_CHIP_ID, RTC_CHIP_ID].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!wraps.length) return;
+    const segs = rcdSelectedSegments();
+    if (!segs.length) return;
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const s of segs) {
+      for (const [lon, lat] of s.geometry.coordinates) {
+        const p = fastPx(lon, lat);
+        if (p.x < x0) x0 = p.x;
+        if (p.x > x1) x1 = p.x;
+        if (p.y < y0) y0 = p.y;
+        if (p.y > y1) y1 = p.y;
+      }
+    }
+    const { vw, vh, vx0, vy0 } = getMapViewportBounds();
+    const width = wraps.reduce((sum, w) => sum + w.offsetWidth, 6 * (wraps.length - 1));
+    const height = Math.max(...wraps.map((w) => w.offsetHeight));
+    const centre = (Math.max(x0, vx0) + Math.min(x1, vx0 + vw)) / 2;
+    // 56 / 70 px: WME's map buttons on the right and toolbars at the bottom.
+    const left = Math.max(vx0 + 8, Math.min(centre - width / 2, vx0 + vw - width - 56));
+    const mapCentre = vx0 + vw / 2;
+    const underSearch = left < mapCentre + SEARCH_AREA_HALF_W && left + width > mapCentre - SEARCH_AREA_HALF_W;
+    const minTop = Math.max(ownTopY(), underSearch ? ownSearchZoneBottom() : 0);
+    const maxTop = vy0 + vh - height - 70;
+    let top = y0 - SEL_BAR_GAP - height;
+    if (top < minTop && y1 + SEL_BAR_GAP <= maxTop) top = y1 + SEL_BAR_GAP;
+    top = Math.round(Math.max(minTop, Math.min(top, maxTop)));
+    let x = Math.round(left);
+    for (const w of wraps) {
+      if (w.style.left !== `${x}px`) w.style.left = `${x}px`;
+      if (w.style.top !== `${top}px`) w.style.top = `${top}px`;
+      x += w.offsetWidth + 6;
+    }
+  }
+
+  // A small button next to the selection while 2+ segments are selected.
   function rcdPoll() {
     if (!rcdState.active) return;
     const segs = rcdSelectedSegments();
+    rcdSyncTabButton(segs.length);
     const sig = segs.length >= 2 ? segs.map((s) => s.id).join(',') : '';
-    if (sig === rcdState.sig) return;
+    if (sig === rcdState.sig) {
+      selBarPlace();
+      return;
+    }
     rcdState.sig = sig;
     rcdRemoveChip();
     rcdCloseCard();
     if (!sig) return;
-    const wrap = icEl('div', `position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:${OWN_UI_MENU_Z_INDEX - 1}; pointer-events:auto;`);
+    const wrap = icEl('div', `position:fixed; z-index:${OWN_UI_MENU_Z_INDEX - 1}; pointer-events:auto; background:var(--background_default, #fff); border-radius:8px;`);
     wrap.id = RCD_CHIP_ID;
     ['mousedown', 'mouseup', 'dblclick', 'wheel'].forEach((n) => wrap.addEventListener(n, (ev) => ev.stopPropagation()));
     wrap.appendChild(icButton(L(`🚧 Închidere pe sens (${segs.length})`, `🚧 Closure by direction (${segs.length})`), L('Adaugă câte o închidere pe sensul de circulație al fiecărui segment selectat', "Add one closure on the driving direction of each selected segment"), rcdOpenCard, 'secondary'));
     document.body.appendChild(wrap);
+    selBarPlace();
   }
 
   function startRcd() {
@@ -7761,12 +7939,464 @@
     rcdState.sig = '';
     rcdRemoveChip();
     rcdCloseCard();
+    rcdSyncTabButton(0);
   }
 
   function registerClosureByDirectionShortcut() {
     const id = `${SCRIPT_ID}-closure-by-direction`;
     if (scState.ids.has(id)) return;
     scCreate(id, scSavedKeys(id, ''), L('Închidere pe sensul de circulație (segmentele selectate)', 'Closure on the driving direction (selected segments)'), rcdOpenCard);
+  }
+
+  // ---------------------------------------------------------------------
+  // Convert drawn segments into a roundabout (v0.92.0). Paul: an elongated
+  // roundabout had to be made round and reshaped segment by segment; he
+  // wants to draw the loop on the real geometry and convert it. A WME
+  // roundabout is a `Junction` object { id, segIDs, geoJSONGeometry: Point
+  // [0, 0] } plus `junctionID` on each segment (live, WME 2.382). The SDK
+  // can only create round / elliptic ones (`createRoundabout`), so this uses
+  // the model's own actions, all in ONE MultiAction (one Ctrl+Z):
+  // CreateObjectLegacy(junction), UpdateObject per segment (junctionID and
+  // one-way in the ring's rotation) and SetTurn for the turns the native
+  // roundabout closes. Any simple loop works (oval, stadium, dog bone).
+  // The classes that WME does not export are taken from the running app
+  // (see rtcClasses); if one is missing nothing is changed.
+  // ---------------------------------------------------------------------
+  const RTC_CHIP_ID = 'wme-ro-tools-rtc-chip';
+  const RTC_CARD_ID = 'wme-ro-tools-rtc-card';
+  const RTC_POLL_MS = 700;
+  const rtcState = { active: false, intervalId: null, sig: '', junctionClass: null };
+
+  // The selected segments as one closed simple loop, in traversal order
+  // ([{ seg, from, to }]), or null.
+  function rtcCycle(segs) {
+    if (segs.length < 2) return null;
+    const at = new Map();
+    for (const s of segs) {
+      if (s.fromNodeId == null || s.toNodeId == null || s.fromNodeId === s.toNodeId) return null;
+      [s.fromNodeId, s.toNodeId].forEach((n) => {
+        if (!at.has(n)) at.set(n, []);
+        at.get(n).push(s);
+      });
+    }
+    if (at.size !== segs.length || [...at.values()].some((list) => list.length !== 2)) return null;
+    const order = [];
+    let s = segs[0];
+    let node = s.fromNodeId;
+    for (let i = 0; i < segs.length && s; i++) {
+      const next = s.fromNodeId === node ? s.toNodeId : s.fromNodeId;
+      order.push({ seg: s, from: node, to: next });
+      node = next;
+      const cur = s;
+      s = at.get(node).find((x) => x.id !== cur.id);
+    }
+    return order.length === segs.length && new Set(order.map((o) => o.seg.id)).size === segs.length && node === segs[0].fromNodeId ? order : null;
+  }
+
+  // The loop's points in traversal order, without repeating the joints.
+  function rtcRingPoints(order) {
+    const pts = [];
+    order.forEach((o) => {
+      const c = o.seg.geometry.coordinates.slice();
+      if (o.seg.fromNodeId !== o.from) c.reverse();
+      c.slice(0, -1).forEach((p) => pts.push(p));
+    });
+    return pts;
+  }
+
+  function rtcSelfCrosses(pts) {
+    const side = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue;
+        const a = pts[i];
+        const b = pts[(i + 1) % n];
+        const c = pts[j];
+        const d = pts[(j + 1) % n];
+        if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return true;
+      }
+    }
+    return false;
+  }
+
+  function rtcLeftHand() {
+    try {
+      const c = sdk.DataModel.Countries.getTopCountry();
+      if (c && c.isLeftHandTraffic) return true;
+    } catch (e) {
+      // ignore
+    }
+    return !!(window.W && window.W.model && window.W.model.isLeftHand);
+  }
+
+  // Everything the card shows and the conversion needs, read only.
+  function rtcAnalyze() {
+    const S = sdk.DataModel.Segments;
+    const segs = rcdSelectedSegments();
+    const blockers = [];
+    const warnings = [];
+    const B = (ro, en) => blockers.push(L(ro, en));
+    const order = rtcCycle(segs);
+    if (!order) {
+      B('Selecția nu e o singură buclă închisă: în fiecare nod al buclei trebuie să se întâlnească exact două segmente selectate.', 'The selection is not one closed loop: exactly two selected segments must meet at every node of the loop.');
+      return { segs, blockers, warnings, order: null };
+    }
+    const each = (test) => segs.filter(test).map((s) => s.id);
+    const safe = (fn) => {
+      try {
+        return fn();
+      } catch (e) {
+        return false;
+      }
+    };
+    const inRab = each((s) => s.junctionId != null);
+    if (inRab.length) B(`Segmente care sunt deja într-un sens giratoriu: ${rvnIdList(inRab)}.`, `Segments already in a roundabout: ${rvnIdList(inRab)}.`);
+    const closed = each((s) => s.hasClosures);
+    if (closed.length) B(`Segmente cu închideri: ${rvnIdList(closed)}.`, `Segments with closures: ${rvnIdList(closed)}.`);
+    const inBox = each((s) => safe(() => S.connectsToBigJunction({ segmentId: s.id }) || S.isContainedInBigJunction({ segmentId: s.id })));
+    if (inBox.length) B('Face parte dintr-o Boxă de Intersecție.', 'Part of a Junction Box.');
+    const locked = each((s) => ['EDIT_PROPERTIES', 'EDIT_DIRECTIONS', 'EDIT_CONNECTIONS'].some((p) => safe(() => S.hasPermissions({ segmentId: s.id, permission: p }) === false)));
+    if (locked.length) B(`Nu ai dreptul să editezi: ${rvnIdList(locked)}.`, `You may not edit: ${rvnIdList(locked)}.`);
+    const notRoad = each((s) => safe(() => S.isRoadTypeDrivable({ roadType: s.roadType }) === false));
+    if (notRoad.length) B(`Segmente care nu sunt drumuri pentru mașini: ${rvnIdList(notRoad)}.`, `Segments that are not drivable roads: ${rvnIdList(notRoad)}.`);
+
+    const points = rtcRingPoints(order);
+    if (rtcSelfCrosses(points)) B('Bucla se intersectează cu ea însăși (o formă de „8” se face din două giratorii).', 'The loop crosses itself (a figure 8 has to be made as two roundabouts).');
+    // Signed area (longitude scaled): > 0 means counter-clockwise.
+    const k = Math.cos((points[0][1] * Math.PI) / 180);
+    const area = points.reduce((sum, p, i) => {
+      const q = points[(i + 1) % points.length];
+      return sum + (p[0] - points[0][0]) * k * (q[1] - points[0][1]) - (q[0] - points[0][0]) * k * (p[1] - points[0][1]);
+    }, 0);
+    const ccw = !rtcLeftHand();
+    const ring = area > 0 === ccw ? order : order.slice().reverse().map((o) => ({ seg: o.seg, from: o.to, to: o.from }));
+
+    const plan = ring.map((o) => {
+      const needAB = o.seg.fromNodeId === o.from;
+      const ok = !o.seg.isTwoWay && (needAB ? o.seg.isAtoB : o.seg.isBtoA);
+      const opposite = !o.seg.isTwoWay && (needAB ? o.seg.isBtoA : o.seg.isAtoB);
+      return { id: o.seg.id, from: o.from, to: o.to, needAB, ok, opposite };
+    });
+    const opposite = plan.filter((p) => p.opposite).length;
+    if (opposite) warnings.push(L(`${opposite} segment(e) cu sens unic invers își schimbă sensul - verifică limitele de viteză.`, `${opposite} segment(s) one-way the other way get flipped - check their speed limits.`));
+    if (segs.some((s) => s.hasRestrictions)) warnings.push(L('Unele segmente au restricții: verifică-le după conversie.', 'Some segments have restrictions: check them after converting.'));
+    if (segs.some((s) => s.hasHouseNumbers)) warnings.push(L('Unele segmente au numere de imobil: nu se pun de obicei pe un giratoriu.', 'Some segments have house numbers: they are usually not put on a roundabout.'));
+    const ringIds = new Set(plan.map((p) => p.id));
+    const approaches = new Set();
+    plan.forEach((p) => {
+      const nd = rvnNode(p.from);
+      if (nd) nd.connectedSegmentIds.forEach((x) => !ringIds.has(x) && approaches.add(x));
+    });
+    if (!approaches.size) warnings.push(L('Niciun drum nu se leagă de buclă.', 'No road connects to the loop.'));
+    return { segs, blockers, warnings, order, ring: plan, points, ccw, approaches: approaches.size };
+  }
+
+  // The turns the native roundabout closes (against the rotation) and the
+  // continuation along the ring.
+  function rtcTurnChanges(ring) {
+    const T = sdk.DataModel.Turns;
+    const changes = [];
+    ring.forEach((p, i) => {
+      const nodeId = p.from;
+      const out = p.id; // the ring segment leaving the node
+      const inn = ring[(i + ring.length - 1) % ring.length].id; // arriving
+      T.getTurnsThroughNode({ nodeId }).forEach((t) => {
+        if (t.fromSegmentId === t.toSegmentId) return;
+        let want = null;
+        if (t.fromSegmentId === out || t.toSegmentId === inn) want = false;
+        else if (t.fromSegmentId === inn && t.toSegmentId === out) want = true;
+        if (want !== null && !!t.isAllowed !== want) changes.push({ id: t.id, allow: want });
+      });
+    });
+    return changes;
+  }
+
+  function rtcFindAction(actions, name) {
+    for (const a of actions || []) {
+      if (a && a.constructor && a.constructor.name === name) return a.constructor;
+      const sub = a && a.subActions ? rtcFindAction(a.subActions, name) : null;
+      if (sub) return sub;
+    }
+    return null;
+  }
+
+  function rtcJunctionClass() {
+    if (rtcState.junctionClass) return rtcState.junctionClass;
+    const loaded = window.W.model.junctions.getObjectArray()[0];
+    if (loaded) {
+      rtcState.junctionClass = loaded.constructor;
+      return rtcState.junctionClass;
+    }
+    // None on screen: take the class from WME's webpack modules.
+    let req = null;
+    window.webpackChunkeditor.push([
+      [Symbol('wme-ro-tools')],
+      {},
+      (r) => {
+        req = r;
+      },
+    ]);
+    const id = req && Object.keys(req.m).find((m) => /class Junction\b/.test(String(req.m[m])));
+    const found = id ? Object.values(req(id)).find((v) => typeof v === 'function' && v.name === 'Junction') : null;
+    rtcState.junctionClass = found || null;
+    return rtcState.junctionClass;
+  }
+
+  // { Junction, Create, Update, Multi } or null. `near` = a point of the
+  // loop, used only if no segment was added in this session yet (a
+  // temporary segment is added and undone to get the creation action).
+  function rtcClasses(near) {
+    try {
+      const am = window.W.model.actionManager;
+      let Create = rtcFindAction(am.getActions(), 'CreateObjectLegacy');
+      if (!Create) {
+        const depth = rvnUndoDepth();
+        sdk.DataModel.Segments.addSegment({
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [near[0] + 0.0002, near[1]],
+              [near[0] + 0.0004, near[1]],
+            ],
+          },
+          roadType: 1,
+        });
+        Create = rtcFindAction(am.getActions(), 'CreateObjectLegacy');
+        rvnRollback(depth);
+      }
+      const c = {
+        Junction: rtcJunctionClass(),
+        Create,
+        Update: window.require('Waze/Action/UpdateObject'),
+        Multi: window.require('Waze/Action/MultiAction'),
+      };
+      return c.Junction && c.Create && c.Update && c.Multi ? c : null;
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: clasele pentru giratoriu nu au fost găsite`, e);
+      return null;
+    }
+  }
+
+  // Builds the SetTurn action of a change without leaving it applied: the
+  // SDK makes it, we keep the new Turn and undo, then it goes into our
+  // MultiAction.
+  function rtcTurnAction(change) {
+    const depth = rvnUndoDepth();
+    try {
+      sdk.DataModel.Turns.updateTurn({ turnId: change.id, isAllowed: change.allow });
+      const act = window.W.model.actionManager.getActions().slice(-1)[0];
+      if (!act || act.actionName !== 'SET_TURN' || !act._turn) return null;
+      const Turn = act.constructor;
+      const turn = act._turn;
+      if (!rvnRollback(depth)) return null;
+      const M = window.W.model;
+      return new Turn(M.getTurnGraph ? M.getTurnGraph() : M.turnGraph, turn);
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: virajul ${change.id} nu a putut fi schimbat`, e);
+      return null;
+    } finally {
+      if (rvnUndoDepth() > depth) rvnRollback(depth);
+    }
+  }
+
+  // The probe steps above (add / change, then undo) stay on WME's redo stack
+  // (a new edit does not clear it, live-checked), so Ctrl+Y would replay
+  // them. Drops the entries that were not there before.
+  function rtcTrimRedo(before) {
+    try {
+      const stack = window.W.model.actionManager._redoStack;
+      while (stack.length && !before.includes(stack[stack.length - 1])) stack.pop();
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: istoricul Redo nu a putut fi curățat`, e);
+    }
+  }
+
+  function rtcConvert(a) {
+    if (!sdk.Editing.isEditingAllowed()) return { ok: false, error: L('Editarea nu e permisă acum.', 'Editing is not allowed right now.') };
+    if (rvnUndoDepth() == null) return { ok: false, error: L('Nu pot garanta anularea (istoricul WME nu e accesibil) - nu modific nimic.', 'Cannot guarantee the undo (WME history unavailable) - nothing changed.') };
+    const am = window.W.model.actionManager;
+    const redoBefore = am._redoStack ? am._redoStack.slice() : [];
+    const classes = rtcClasses(a.points[0]);
+    if (!classes) rtcTrimRedo(redoBefore);
+    if (!classes) return { ok: false, error: L('WME s-a schimbat: nu pot crea giratoriul. Nu am modificat nimic.', 'WME has changed: cannot create the roundabout. Nothing was changed.') };
+    const M = window.W.model;
+    const changes = rtcTurnChanges(a.ring);
+    const turnActions = changes.map(rtcTurnAction);
+    rtcTrimRedo(redoBefore);
+    const depth = rvnUndoDepth(); // only now: the steps above undo themselves
+    const fail = (msg) => {
+      const undone = rvnRollback(depth);
+      rtcTrimRedo(redoBefore); // a failed conversion must not be redone
+      return { ok: false, error: `${msg} ${undone ? L('Nimic nu a fost schimbat.', 'Nothing was changed.') : L('Atenție: folosește Ctrl+Z.', 'Warning: use Ctrl+Z.')}` };
+    };
+    try {
+      const ids = a.ring.map((p) => p.id);
+      const jid = M.junctions.generateUniqueID();
+      const junction = new classes.Junction({ geoJSONGeometry: { type: 'Point', coordinates: [0, 0] }, id: jid, segIDs: ids });
+      const actions = [new classes.Create(junction)];
+      a.ring.forEach((p) => {
+        const attrs = { junctionID: jid };
+        if (!p.ok) {
+          attrs.fwdDirection = p.needAB;
+          attrs.revDirection = !p.needAB;
+        }
+        actions.push(new classes.Update(M.segments.getObjectById(p.id), attrs));
+      });
+      turnActions.forEach((t) => t && actions.push(t));
+      if (!M.actionManager.add(new classes.Multi(actions))) return fail(L('WME a refuzat conversia.', 'WME refused the conversion.'));
+      const good = a.ring.every((p) => {
+        const s = rvnSeg(p.id);
+        return !!s && s.junctionId === jid && !s.isTwoWay && (p.needAB ? s.isAtoB : s.isBtoA);
+      });
+      if (!good || !sdk.DataModel.Junctions.getById({ junctionId: jid })) return fail(L('Giratoriul nu a ieșit cum trebuie.', 'The roundabout did not come out right.'));
+      let open = 0;
+      changes.forEach((c) => {
+        const t = sdk.DataModel.Turns.getById({ turnId: c.id });
+        if (!t || !!t.isAllowed !== c.allow) open++;
+      });
+      // Entries / exits somebody closed before: reported, not changed.
+      const ringIds = new Set(ids);
+      let blocked = 0;
+      a.ring.forEach((p, i) => {
+        const inn = a.ring[(i + a.ring.length - 1) % a.ring.length].id;
+        sdk.DataModel.Turns.getTurnsThroughNode({ nodeId: p.from }).forEach((t) => {
+          const exit = t.fromSegmentId === inn && !ringIds.has(t.toSegmentId);
+          const entry = t.toSegmentId === p.id && !ringIds.has(t.fromSegmentId);
+          if ((exit || entry) && !t.isAllowed && rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd)) blocked++;
+        });
+      });
+      return { ok: true, blocked, open };
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: conversia în giratoriu a eșuat`, e);
+      return fail(L(`Eroare: ${e && e.message ? e.message : e}.`, `Error: ${e && e.message ? e.message : e}.`));
+    }
+  }
+
+  function rtcCloseCard() {
+    const c = document.getElementById(RTC_CARD_ID);
+    if (c) c.remove();
+  }
+
+  function rtcRemoveChip() {
+    const c = document.getElementById(RTC_CHIP_ID);
+    if (c) c.remove();
+  }
+
+  function rtcOpenCard() {
+    rtcCloseCard();
+    rcdCloseCard();
+    const a = rtcAnalyze();
+    if (a.segs.length < 2) {
+      phShowToast(L('Selectează toate segmentele buclei care trebuie să devină giratoriu.', 'Select all the segments of the loop that should become a roundabout.'), true);
+      return;
+    }
+    const card = icCard({
+      id: RTC_CARD_ID,
+      width: 380,
+      interactive: true,
+      accent: '#2e9e57',
+      title: L('Convertește în giratoriu', 'Convert to roundabout'),
+      chips: [{ text: `${a.segs.length} ${L('segmente', 'segments')}`, color: '#2e9e57' }],
+      inlineChips: false,
+      onClose: rtcCloseCard,
+    });
+    const box = card.box;
+    ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel', 'keydown', 'keyup', 'keypress'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
+    if (!a.blockers.length) {
+      const flips = a.ring.filter((p) => !p.ok).length;
+      card.row(
+        '🔄',
+        '',
+        L(
+          `Sens unic ${a.ccw ? 'antiorar' : 'orar'} pe toată bucla (${flips} segmente își schimbă direcția); virajele contra sensului se închid.`,
+          `One-way ${a.ccw ? 'counter-clockwise' : 'clockwise'} around the loop (${flips} segments change direction); turns against it are closed.`
+        )
+      );
+      card.row('🛣️', '', a.approaches === 1 ? L('1 drum legat de buclă.', '1 road connected to the loop.') : L(`${a.approaches} drumuri legate de buclă.`, `${a.approaches} roads connected to the loop.`));
+    }
+    a.warnings.forEach((w) => card.row('⚠️', '', w));
+    a.blockers.forEach((w) => card.row('⛔', '', w));
+    card.section().appendChild(icEl('div', 'opacity:0.7;', L('Se face nesalvat, într-un singur pas (Ctrl+Z); salvezi tu.', 'Done unsaved, in one step (Ctrl+Z); you save it yourself.')));
+    const foot = card.footer();
+    if (!a.blockers.length) {
+      foot.appendChild(
+        icButton(
+          L('🔄 Convertește', '🔄 Convert'),
+          L('Creează sensul giratoriu din segmentele selectate', 'Create the roundabout from the selected segments'),
+          () => {
+            // The map may have changed while the card was open.
+            const now = rtcAnalyze();
+            rtcCloseCard();
+            if (now.blockers.length) {
+              phShowToast(now.blockers.join(' '), true);
+              return;
+            }
+            const res = rtcConvert(now);
+            if (!res.ok) {
+              phShowToast(res.error, true);
+              return;
+            }
+            rtcRemoveChip();
+            const extra = [
+              res.blocked ? L(`${res.blocked} intrări / ieșiri sunt închise - verifică virajele.`, `${res.blocked} entries / exits are closed - check the turns.`) : '',
+              res.open ? L(`${res.open} viraje nu au putut fi setate.`, `${res.open} turns could not be set.`) : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            phShowToast(`${L('Giratoriu creat (nesalvat). Ctrl+Z îl anulează.', 'Roundabout created (unsaved). Ctrl+Z undoes it.')} ${extra}`.trim(), !!extra);
+          },
+          'primary'
+        )
+      );
+    }
+    foot.appendChild(icButton(L('Anulează', 'Cancel'), '', rtcCloseCard, 'secondary'));
+    ownTopPlace(box);
+    document.body.appendChild(box);
+  }
+
+  // The button shows only when the selection is a closed loop that is not a
+  // roundabout yet.
+  function rtcPoll() {
+    if (!rtcState.active) return;
+    const segs = rcdSelectedSegments();
+    const sig = segs.length >= 2 ? segs.map((s) => `${s.id}:${s.junctionId}:${s.fromNodeId}:${s.toNodeId}`).join(',') : '';
+    if (sig === rtcState.sig) {
+      selBarPlace();
+      return;
+    }
+    rtcState.sig = sig;
+    rtcRemoveChip();
+    rtcCloseCard();
+    if (!sig || segs.some((s) => s.junctionId != null) || !rtcCycle(segs)) return;
+    const wrap = icEl('div', `position:fixed; z-index:${OWN_UI_MENU_Z_INDEX - 1}; pointer-events:auto; background:var(--background_default, #fff); border-radius:8px;`);
+    wrap.id = RTC_CHIP_ID;
+    ['mousedown', 'mouseup', 'dblclick', 'wheel'].forEach((n) => wrap.addEventListener(n, (ev) => ev.stopPropagation()));
+    wrap.appendChild(icButton(L(`🔄 Convertește în giratoriu (${segs.length})`, `🔄 Convert to roundabout (${segs.length})`), L('Bucla selectată devine sens giratoriu, cu geometria ei', 'The selected loop becomes a roundabout, keeping its geometry'), rtcOpenCard, 'secondary'));
+    document.body.appendChild(wrap);
+    selBarPlace();
+  }
+
+  function startRtc() {
+    if (rtcState.active) return;
+    rtcState.active = true;
+    rtcState.sig = '';
+    rtcState.intervalId = setInterval(perfFn('rtcPoll', rtcPoll), RTC_POLL_MS);
+  }
+
+  function stopRtc() {
+    rtcState.active = false;
+    if (rtcState.intervalId) clearInterval(rtcState.intervalId);
+    rtcState.intervalId = null;
+    rtcState.sig = '';
+    rtcRemoveChip();
+    rtcCloseCard();
+  }
+
+  function registerConvertRoundaboutShortcut() {
+    const id = `${SCRIPT_ID}-convert-roundabout`;
+    if (scState.ids.has(id)) return;
+    scCreate(id, scSavedKeys(id, ''), L('Convertește în giratoriu (bucla selectată)', 'Convert to roundabout (selected loop)'), rtcOpenCard);
   }
 
   // ---------------------------------------------------------------------
@@ -8790,6 +9420,178 @@
       a.shouldSerialize = false;
     });
     hmfState.marked.clear();
+  }
+
+  // ---------------------------------------------------------------------
+  // Street list closest first (v0.93.0). Paul: the name he looks for is
+  // usually near the bottom of WME's street suggestions. The field
+  // (`wz-autocomplete.street-name` / `.alt-street-name`) gets every street
+  // of the area from `getItems` and, in its "Fuzzy" mode, re-orders them by
+  // text similarity itself; in "PreMatched" mode it keeps our order (live,
+  // WME 2.382). So `getItems` is wrapped on the element (its React side sets
+  // it again on re-renders, hence the accessor) and the mode switched only
+  // while we have something to sort by. Everything stays listed; typing
+  // and Enter on a new name behave as before.
+  // ---------------------------------------------------------------------
+  const SLS_CACHE_MS = 5000;
+  const SLS_FAR_M = 1500;
+  // Street type words say nothing about which street is meant.
+  const SLS_GENERIC = new Set(['str', 'strada', 'sos', 'soseaua', 'bd', 'bdul', 'bulevardul', 'int', 'intr', 'intrarea', 'al', 'aleea', 'cal', 'calea', 'dr', 'drum', 'drumul', 'piata', 'spl', 'splaiul', 'fdt', 'fundatura']);
+  const slsCache = { key: '', at: 0, scores: null };
+
+  const slsNorm = (s) => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+  // streetId (string) -> distance in meters from the selected segments; ties
+  // (connected streets) broken by the distance from their middle. Only the
+  // streets in `wanted`. A dense city has ~7000 loaded segments (30 ms
+  // live, central Bucharest, 100 selected): squared distances, a segment
+  // whose box cannot beat what its streets already have is skipped, and far
+  // ones only get the distance between the boxes.
+  function slsScores(segs, wanted) {
+    const key = `${segs.map((s) => s.id).join(',')}|${wanted.size}`;
+    if (key === slsCache.key && Date.now() - slsCache.at < SLS_CACHE_MS) return slsCache.scores;
+    const origin = segs[0].geometry.coordinates[0];
+    const kx = 111320 * Math.cos((origin[1] * Math.PI) / 180);
+    const xy = (p) => [(p[0] - origin[0]) * kx, (p[1] - origin[1]) * 110540];
+    const toEdge2 = (p, a, b) => {
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const len = dx * dx + dy * dy;
+      let t = len ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = p[0] - a[0] - t * dx;
+      const ey = p[1] - a[1] - t * dy;
+      return ex * ex + ey * ey;
+    };
+    const box = (pts) => {
+      const r = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const p of pts) {
+        if (p[0] < r[0]) r[0] = p[0];
+        if (p[1] < r[1]) r[1] = p[1];
+        if (p[0] > r[2]) r[2] = p[0];
+        if (p[1] > r[3]) r[3] = p[1];
+      }
+      return r;
+    };
+    const lines = segs.map((s) => s.geometry.coordinates.map(xy));
+    const own = lines.flat();
+    const sel = box(own);
+    const mid = own.reduce((m, p) => [m[0] + p[0] / own.length, m[1] + p[1] / own.length], [0, 0]);
+    const scores = new Map();
+    for (const seg of sdk.DataModel.Segments.getAll()) {
+      const keys = [seg.primaryStreetId, ...(seg.alternateStreetIds || [])].filter((id) => id != null).map(String).filter((k) => wanted.has(k));
+      const c = seg.geometry && seg.geometry.coordinates;
+      if (!keys.length || !c) continue;
+      const line = c.map(xy);
+      const b = box(line);
+      const gap = Math.hypot(Math.max(0, b[0] - sel[2], sel[0] - b[2]), Math.max(0, b[1] - sel[3], sel[1] - b[3]));
+      if (keys.every((k) => scores.get(k) < gap - 1)) continue;
+      let score = gap;
+      if (gap <= SLS_FAR_M) {
+        let d = Infinity;
+        let dm = Infinity;
+        for (let i = 1; i < line.length; i++) {
+          dm = Math.min(dm, toEdge2(mid, line[i - 1], line[i]));
+          for (const p of own) d = Math.min(d, toEdge2(p, line[i - 1], line[i]));
+        }
+        for (const l of lines) {
+          for (let i = 1; i < l.length; i++) for (const p of line) d = Math.min(d, toEdge2(p, l[i - 1], l[i]));
+        }
+        score = Math.round(Math.sqrt(d)) + Math.sqrt(dm) * 1e-6;
+      }
+      for (const k of keys) {
+        if (!scores.has(k) || score < scores.get(k)) scores.set(k, score);
+      }
+    }
+    slsCache.key = key;
+    slsCache.at = Date.now();
+    slsCache.scores = scores;
+    return scores;
+  }
+
+  // 0 = all words typed are in the name, 1 = some, 2 = the letters in order
+  // (a typo), 3 = no match.
+  function slsTier(name, words) {
+    if (!words.length) return 0;
+    const t = slsNorm(name);
+    const hits = words.filter((w) => t.includes(w)).length;
+    if (hits === words.length) return 0;
+    if (hits) return 1;
+    const all = words.join('');
+    if (all.length < 3) return 3;
+    let i = 0;
+    for (const ch of t) if (ch === all[i]) i++;
+    return i === all.length ? 2 : 3;
+  }
+
+  // The items in our order, or null to leave WME's behaviour.
+  function slsSort(el, items, query) {
+    if (!settings.streetListByDistance || !Array.isArray(items)) return null;
+    const segs = rcdSelectedSegments();
+    if (!segs.length) return null;
+    const scores = slsScores(segs, new Set(items.map((it) => String(it.id))));
+    if (!scores.size) return null;
+    let q = slsNorm(query);
+    // The list opened on the current name (or "Fără"): nothing was typed.
+    const v = el.value;
+    if (q === 'fara' || (v && v.id != null && slsNorm(v.text) === q)) q = '';
+    let words = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const named = words.filter((w) => !SLS_GENERIC.has(w));
+    if (named.length) words = named;
+    return items
+      .map((it) => ({ it, tier: slsTier(it.text, words), d: scores.has(String(it.id)) ? scores.get(String(it.id)) : Number.MAX_SAFE_INTEGER }))
+      .sort((a, b) => a.tier - b.tier || a.d - b.d)
+      .map((x) => x.it);
+  }
+
+  function slsWrap(el, orig) {
+    if (typeof orig !== 'function' || orig.__roSls) return orig;
+    const fn = async function slsGetItems(query) {
+      const items = await orig.call(this, query);
+      let sorted = null;
+      try {
+        sorted = perfRun('slsSort', slsSort, [el, items, query]);
+      } catch (e) {
+        console.warn(`${SCRIPT_NAME}: lista de străzi nu a putut fi ordonată`, e);
+      }
+      el.mode = sorted ? 'PreMatched' : el.__roSlsMode;
+      return sorted || items;
+    };
+    fn.__roSls = true;
+    return fn;
+  }
+
+  function slsPatch(el) {
+    if (el.__roSlsMode) return;
+    const prop = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'getItems');
+    if (!prop || !prop.get || !prop.set || typeof el.getItems !== 'function') return;
+    el.__roSlsMode = el.mode || 'Fuzzy';
+    Object.defineProperty(el, 'getItems', {
+      configurable: true,
+      get() {
+        return prop.get.call(this);
+      },
+      set(fn) {
+        prop.set.call(this, slsWrap(this, fn));
+      },
+    });
+    el.getItems = prop.get.call(el);
+  }
+
+  function slsOnField(ev) {
+    if (!settings.streetListByDistance || typeof ev.composedPath !== 'function') return;
+    const host = ev.composedPath().find((e) => e && e.tagName === 'WZ-AUTOCOMPLETE' && e.classList && (e.classList.contains('street-name') || e.classList.contains('alt-street-name')));
+    if (!host) return;
+    try {
+      slsPatch(host);
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: lista de străzi nu a putut fi pregătită`, e);
+    }
+  }
+
+  function startSls() {
+    // Capture on the document: runs before the field opens its list.
+    ['focusin', 'pointerdown', 'input'].forEach((t) => document.addEventListener(t, slsOnField, true));
   }
 
   // ---------------------------------------------------------------------
@@ -9979,7 +10781,23 @@
   const SR_HISTORY_KEY = 'wme-ro-tools-search-history';
   const SR_HISTORY_MAX = 15;
   const SR_LOCAL_MAX = 6;
-  const srState = { el: null, origGetItems: null, custom: new Map(), placeMap: null, enter: false, bound: false };
+  const srState = { el: null, origGetItems: null, custom: new Map(), itemMeta: new Map(), placeMap: null, enter: false, bound: false };
+
+  // Round "G" / "W" badge (data URI) used as the result's image.
+  const srBadgeCache = {};
+  function srSourceBadge(src) {
+    if (!srBadgeCache[src]) {
+      const google = src === 'Google';
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="' +
+        (google ? '#4285F4' : '#05C8F7') +
+        '"/><text x="12" y="16.8" font-family="Arial,sans-serif" font-weight="700" font-size="13" text-anchor="middle" fill="#fff">' +
+        (google ? 'G' : 'W') +
+        '</text></svg>';
+      srBadgeCache[src] = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    }
+    return srBadgeCache[src];
+  }
 
   function srFold(s) {
     return String(s || '')
@@ -10245,20 +11063,44 @@
       }
       const map = srPlaceMap();
       const center = srCenter();
+      srState.itemMeta.clear();
+      // v0.91.0: two rows (name / distance + address), a G / W badge instead
+      // of the "Waze" / "Google" text, nearest first.
+      const dists = new Map();
       items = items.map((it) => {
         const pl = map && map.get(it.id);
         if (!pl) return it;
         const c = pl.geometry && pl.geometry.coordinate && pl.geometry.coordinate[0];
-        const parts = [];
         const src = pl.source === 1 || /^waze\./.test(pl.poiId || '') ? 'Waze' : pl.source === 2 || /^google/i.test(pl.poiId || '') ? 'Google' : '';
-        if (src) parts.push(src);
-        if (c && center) parts.push(plFmtDist(plDistM(center, { lat: c.y, lon: c.x })));
+        const dist = c && center ? plDistM(center, { lat: c.y, lon: c.x }) : null;
+        if (dist != null) dists.set(it.id, dist);
         const a = pl.address || {};
         // Street + house number when the line doesn't already start with it.
         let sec = it.secondaryText || '';
         const street = [a.street, a.houseNumber].filter(Boolean).join(' ');
         if (street && pl.displayName && !srFold(sec).startsWith(srFold(street))) sec = `${street}, ${sec}`;
-        return { ...it, secondaryText: `${sec}${parts.length ? ` · ${parts.join(' · ')}` : ''}` };
+        // Name = the result's own title (Google) or the first part of the
+        // address line (Waze); the rest of the address goes on row 2 without
+        // repeats and without the country.
+        const rest = sec.split(',').map((p) => p.trim()).filter(Boolean);
+        let name = it.text || '';
+        if (name) {
+          if (rest.length && (srFold(rest[0]) === srFold(name) || srFold(name).startsWith(srFold(rest[0])))) rest.shift();
+        } else {
+          name = rest.shift() || '';
+        }
+        const tidy = rest.filter((p, i) => srFold(p) !== srFold(rest[i - 1] || '') && !/^rom[aâ]nia$/i.test(p));
+        const distTxt = dist != null ? plFmtDist(dist) : '';
+        const secondary = [distTxt, tidy.join(', ')].filter(Boolean).join(' · ');
+        srState.itemMeta.set(it.id, { label: name, sub: tidy.join(', ') });
+        const out = { ...it, text: name || it.text, secondaryText: secondary || it.secondaryText };
+        if (src) out.imagePath = srSourceBadge(src);
+        return out;
+      });
+      items.sort((x, y) => {
+        const dx = dists.has(x.id) ? dists.get(x.id) : Infinity;
+        const dy = dists.has(y.id) ? dists.get(y.id) : Infinity;
+        return dx === dy ? 0 : dx - dy;
       });
       return [...special, ...local, ...items];
     };
@@ -10440,8 +11282,9 @@
         lat = Number(m[2]);
       }
     }
-    const label = item.text || (item.secondaryText || '').split(' · ')[0] || '';
-    const sub = item.text ? (item.secondaryText || '').split(' · ')[0] : '';
+    const meta = srState.itemMeta.get(item.id);
+    const label = (meta && meta.label) || item.text || (item.secondaryText || '').split(' · ')[0] || '';
+    const sub = meta ? meta.sub : item.text ? (item.secondaryText || '').split(' · ')[0] : '';
     if (label && lat != null) srHistoryAdd({ kind: 'place', label, sub, lat, lon });
     srClearBox();
   }
@@ -12376,6 +13219,125 @@
   // point under the cursor; `getGeodesicLength(mapProjection)` gives metres.
   // Same pill as the node / segment length, next to the cursor point.
   // ---------------------------------------------------------------------
+  // v0.90.0 (Paul: dragging Str. Nicolae Bălcescu's node onto Str. Mioriței
+  // splits Str. Mioriței in two - "afișarea distanței celor 2 segmente
+  // rezultate, live"): while the selected node is dragged (live position in
+  // the legacy node layer differs from the frozen SDK position) and lies on
+  // another segment, two pills show the pieces, like the draw / cut previews.
+  // Separate from the angle/length loop on purpose: that one skips nodes with
+  // a single segment, and a road end dragged onto a road is the common case.
+  const NSPLIT_TOL_PX = 8;
+  const nsplit = { nodeId: null, rafId: null, pills: [], key: null, hit: null, sign: 1 };
+
+  function nsplitHide() {
+    nsplit.pills.forEach((p) => {
+      p.style.display = 'none';
+    });
+    nsplit.key = null;
+    nsplit.hit = null;
+  }
+
+  function nsplitStop() {
+    if (nsplit.rafId) cancelAnimationFrame(nsplit.rafId);
+    nsplit.rafId = null;
+    nsplit.pills.forEach((p) => p.remove());
+    nsplit.pills = [];
+    nsplit.nodeId = null;
+    nsplit.key = null;
+    nsplit.hit = null;
+  }
+
+  // Pixel direction (unit) from the node towards the first connected segment's
+  // neighbouring point: the pills go on the opposite side.
+  function nsplitOwnSide(node, ux, uy, p) {
+    try {
+      const sid = node.connectedSegmentIds && node.connectedSegmentIds[0];
+      const sg = sid != null ? sdk.DataModel.Segments.getById({ segmentId: sid }) : null;
+      const c = sg && sg.geometry && sg.geometry.coordinates;
+      if (!c || c.length < 2) return 1;
+      const q = sg.fromNodeId === node.id ? c[1] : c[c.length - 2];
+      const qp = sdk.Map.getPixelFromLonLat({ lonLat: { lon: q[0], lat: q[1] } });
+      return (qp.x - p.x) * -uy + (qp.y - p.y) * ux > 0 ? -1 : 1;
+    } catch (e) {
+      return 1;
+    }
+  }
+
+  function nsplitUpdate(live, node) {
+    const key = `${live[0].toFixed(7)},${live[1].toFixed(7)}`;
+    const p = sdk.Map.getPixelFromLonLat({ lonLat: { lon: live[0], lat: live[1] } });
+    if (key !== nsplit.key) {
+      nsplit.key = key;
+      let tol = DRAW_SPLIT_TOL_M;
+      const p2 = sdk.Map.getPixelFromLonLat({ lonLat: { lon: live[0] + 0.0001, lat: live[1] } });
+      const px = Math.abs(p2.x - p.x);
+      if (px > 0) tol = Math.max(tol, (NSPLIT_TOL_PX * haversineMeters(live[0], live[1], live[0] + 0.0001, live[1])) / px);
+      nsplit.hit = drawSplitFind(live[0], live[1], { tolM: tol, endM: tol, exclude: new Set(node.connectedSegmentIds || []) });
+      nsplit.sign = 1;
+    }
+    const hit = nsplit.hit;
+    if (!hit) {
+      nsplit.pills.forEach((el) => {
+        el.style.display = 'none';
+      });
+      return;
+    }
+    while (nsplit.pills.length < 2) nsplit.pills.push(createLengthBadge());
+    const a = sdk.Map.getPixelFromLonLat({ lonLat: { lon: hit.coords[hit.idx - 1][0], lat: hit.coords[hit.idx - 1][1] } });
+    const b = sdk.Map.getPixelFromLonLat({ lonLat: { lon: hit.coords[hit.idx][0], lat: hit.coords[hit.idx][1] } });
+    const n = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const ux = (b.x - a.x) / n;
+    const uy = (b.y - a.y) / n;
+    if (nsplit.sign === 1) nsplit.sign = nsplitOwnSide(node, ux, uy, p);
+    const sign = nsplit.sign;
+    const place = (el, m, along) => {
+      el.style.display = 'flex';
+      el.textContent = formatLength(m);
+      el.style.left = `${Math.round(p.x + along * ux - sign * uy * DRAW_SPLIT_OFF_PX)}px`;
+      el.style.top = `${Math.round(p.y + along * uy + sign * ux * DRAW_SPLIT_OFF_PX)}px`;
+    };
+    place(nsplit.pills[0], hit.a, -DRAW_SPLIT_ALONG_PX);
+    place(nsplit.pills[1], hit.b, DRAW_SPLIT_ALONG_PX);
+  }
+
+  function nsplitFrame() {
+    nsplit.rafId = null;
+    if (!nsplit.nodeId || !settings.nodeSplitLengths) {
+      nsplitStop();
+      return;
+    }
+    const live = getLiveNodeLonLat(nsplit.nodeId);
+    if (!live) {
+      nsplitStop();
+      return;
+    }
+    let node = null;
+    let dragging = false;
+    try {
+      node = sdk.DataModel.Nodes.getById({ nodeId: nsplit.nodeId });
+      if (node) {
+        const c = node.geometry.coordinates;
+        dragging = haversineMeters(live[0], live[1], c[0], c[1]) > DRAG_THRESHOLD_M;
+      }
+    } catch (e) {
+      dragging = false;
+    }
+    try {
+      if (dragging && node) nsplitUpdate(live, node);
+      else if (nsplit.pills.length) nsplitHide();
+    } catch (e) {
+      nsplitHide();
+    }
+    nsplit.rafId = perfRaf('nsplitFrame', nsplitFrame);
+  }
+
+  function nsplitStart(nodeId) {
+    if (nsplit.nodeId === nodeId && nsplit.rafId) return;
+    nsplitStop();
+    nsplit.nodeId = nodeId;
+    nsplit.rafId = perfRaf('nsplitFrame', nsplitFrame);
+  }
+
   const DRAW_LEN_WATCH_MS = 250;
   const drawLenState = { badge: null, rafId: null, pills: [], slots: [{ key: null, hit: null }, { key: null, hit: null }] };
 
@@ -12409,7 +13371,10 @@
   // The segment whose line passes through (lon, lat), with the edge and the
   // position on it, plus the lengths of the two pieces; null when none, or
   // when the point is at (or within DRAW_SPLIT_END_M of) a segment end.
-  function drawSplitFind(lon, lat) {
+  function drawSplitFind(lon, lat, opts) {
+    const o = opts || {};
+    const tolM = o.tolM || DRAW_SPLIT_TOL_M;
+    const endM = o.endM || DRAW_SPLIT_END_M;
     let segments;
     try {
       segments = sdk.DataModel.Segments.getAll();
@@ -12423,6 +13388,7 @@
     for (const seg of segments) {
       const c = seg.geometry && seg.geometry.coordinates;
       if (!c || c.length < 2) continue;
+      if (o.exclude && o.exclude.has(seg.id)) continue;
       for (let i = 1; i < c.length; i++) {
         const ax = (c[i - 1][0] - lon) * k * M;
         const ay = (c[i - 1][1] - lat) * M;
@@ -12432,12 +13398,12 @@
         let t = l2 > 0 ? -(ax * dx + ay * dy) / l2 : 0;
         t = Math.max(0, Math.min(1, t));
         const dist = Math.hypot(ax + t * dx, ay + t * dy);
-        if (dist <= DRAW_SPLIT_TOL_M && (!best || dist < best.dist)) best = { seg, coords: c, idx: i, t, dist };
+        if (dist <= tolM && (!best || dist < best.dist)) best = { seg, coords: c, idx: i, t, dist };
       }
     }
     if (!best || cutIsDeletedLocally(best.seg.id)) return null;
     const len = cutPieceLengths(best);
-    if (len.a < DRAW_SPLIT_END_M || len.b < DRAW_SPLIT_END_M) return null;
+    if (len.a < endM || len.b < endM) return null;
     return { segId: best.seg.id, coords: best.coords, idx: best.idx, a: len.a, b: len.b };
   }
 
@@ -13038,7 +14004,7 @@
   let phToastTimeoutId = null;
   // Optional `anchorRect` (DOMRect): if given, the toast appears right
   // below that rect (e.g. the "Mutare noduri" panel) instead of the
-  // default bottom-right corner, so panel-related warnings show up near
+  // default top of the map, so panel-related warnings show up near
   // where the user is working.
   function phShowToast(message, isError, anchorRect) {
     if (phToastTimeoutId) clearTimeout(phToastTimeoutId);
@@ -13068,6 +14034,7 @@
       if (phToastEl === toast) phToastEl = null;
     });
     document.body.appendChild(toast);
+    if (!anchorRect) ownTopPlace(toast);
     if (anchorRect) {
       const toastRect = toast.getBoundingClientRect();
       const vw = window.innerWidth;
@@ -15082,6 +16049,30 @@
     hnState.keySegmentId = segmentId;
   }
 
+  // The panel opened by the key goes away when WME leaves its "add a house
+  // number" mode (one number added by hand, or Esc). Deferred: Start leaves
+  // that mode too, just before `hnState.active` is set. Clicks inside the
+  // panel do not leave the mode (live-checked).
+  function hnOnNativeAddChange(model, adding) {
+    if (adding) return;
+    setTimeout(() => {
+      try {
+        if (window.W.app.get('isAddingHouseNumber')) return;
+      } catch (e) {
+        return;
+      }
+      if (hnState.panel && hnState.pickStreet && !hnState.active) closeHnPanel();
+    }, 0);
+  }
+
+  function hnWatchNativeAdd() {
+    try {
+      window.W.app.on('change:isAddingHouseNumber', hnOnNativeAddChange);
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: HN rapid - modul de adăugare WME nu poate fi urmărit`, e);
+    }
+  }
+
   // The street to start on, for a panel opened by the key.
   function hnKeyStartSegmentId() {
     const selected = hnSelectedSegmentId();
@@ -16237,8 +17228,7 @@
       alertEl.style.left = `${Math.round(left)}px`;
       alertEl.style.top = `${Math.round(top)}px`;
     } else {
-      alertEl.style.bottom = '20px';
-      alertEl.style.right = '20px';
+      ownTopPlace(alertEl, 0, 'right');
     }
     hnState.alertEl = alertEl;
   }
@@ -17200,6 +18190,7 @@
     panel.appendChild(closeBtn);
 
     document.body.appendChild(panel);
+    ownTopPlace(panel, 0, 'right');
     uturnAlertEl = panel;
     uturnAlertTimeoutId = setTimeout(removeUturnAlert, UTURN_ALERT_AUTOHIDE_MS);
   }
@@ -17287,6 +18278,9 @@
     const isSingleNode = sel && sel.objectType === 'node' && sel.ids && sel.ids.length === 1;
     const isSingleSegment = sel && sel.objectType === 'segment' && sel.ids && sel.ids.length === 1;
     const isMultiSegment = sel && sel.objectType === 'segment' && sel.ids && sel.ids.length > 1;
+
+    if (isSingleNode && settings.nodeSplitLengths) nsplitStart(sel.ids[0]);
+    else if (nsplit.nodeId) nsplitStop();
 
     if (isSingleNode) {
       if (segmentState.segmentId) deactivateSegment();
@@ -25580,6 +26574,7 @@
       }, L('Nu mai arăta pentru această versiune', "Don't show again for this version"))
     );
     document.body.appendChild(box);
+    ownTopPlace(box);
   }
 
   // `force`: from the settings tab - ignores the interval and a dismissed
@@ -25617,6 +26612,7 @@
     phEnsureShortcuts();
     scStartSync();
     window.addEventListener('keydown', hnKeyOnDown, true);
+    hnWatchNativeAdd();
     if (settings.forceSidebarOpen) startForceSidebarOpenWatchdog();
     if (settings.unpublishedSegmentsWarning) startUnpublishedWarnWatchdog();
     if (settings.lock1Badges) startLock1Badges();
@@ -25624,6 +26620,10 @@
     if (settings.hnShiftDetect) startHnf();
     if (settings.reverseNodesAuto) startRva();
     if (settings.closureByDirection) startRcd();
+    if (settings.convertRoundabout) startRtc();
+    ['wme-map-move-end', 'wme-map-zoom-changed'].forEach((eventName) => sdk.Events.on({ eventName, eventHandler: perfFn('selBarPlace', selBarPlace) }));
+    startSls();
+    registerConvertRoundaboutShortcut();
     if (settings.phToolbar) startPhBar();
     registerClosureByDirectionShortcut();
     if (settings.mapNoteTitles || settings.mapNoteHover) startMapNotes();

@@ -23,6 +23,49 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-10 - v0.93.2 - Butoanele selecției lângă segmente
+
+- „Închidere pe sens” și „Convertește în giratoriu” apar pe un singur rând lângă segmentele selectate (deasupra lor, altfel dedesubt), nu sus la mijlocul hărții.
+- Butoanele, ferestrele și notificările lasă liberă zona în care WME afișează „Caută în această zonă”.
+
+## 2026-12-10 - v0.93.1 - Giratoriu: texte pentru circulația pe stânga
+
+- „Convertește în giratoriu” urmează partea de circulație a țării în care editezi: antiorar la circulația pe dreapta, orar la circulația pe stânga (ex. Marea Britanie). Funcționa deja; explicația din setări spunea doar „antiorar în România”.
+- „1 drum legat de buclă” în fereastra de conversie.
+
+## 2026-12-10 - v0.93.0 - Străzile cele mai apropiate primele; fereastra HN se închide singură
+
+- Lista de sugestii din câmpul „Stradă” (și numele alternative) arată întâi străzile cele mai apropiate de segmentele selectate. Când scrii, potrivirile vin primele, tot după distanță; diacriticele și „Str.” / „Șos.” nu contează. Opțiune în Setări > Segmente și noduri (pornită implicit).
+- Fereastra „HN rapid” deschisă cu tasta de numere de imobil se închide singură când WME iese din modul de adăugare (după un număr pus manual sau cu Esc), dacă secvența nu a fost pornită.
+
+## 2026-12-10 - v0.92.0 - Convertește în giratoriu
+
+- Desenezi bucla pe geometria reală (oval, stadion, os de câine, orice formă care nu se intersectează cu ea însăși), selectezi toate segmentele ei și apeși „🔄 Convertește în giratoriu” (sus, la mijlocul hărții). Segmentele devin sens unic în sensul de circulație (antiorar în România), virajele contra sensului se închid și sunt legate într-un singur giratoriu. Totul rămâne nesalvat și se anulează cu un singur Ctrl+Z.
+- Opțiune în Setări > Segmente și noduri (pornită implicit) și comandă în Scurtături Tastatură, fără tastă implicită.
+- Segmentele din sensuri giratorii nu mai primesc pastila ⇄ și nu mai declanșează întrebarea „Inversez nodurile?”.
+
+## 2026-12-09 - v0.91.1 - „Închidere pe sens” și în tabul „Drumuri închise”
+
+- La 2+ segmente selectate, butonul „🚧 Închidere pe sensul de circulație (N)” apare acum și în tabul „Drumuri închise”, sub „Adaugă o nouă închidere”. Formularul nativ WME poate pune închiderea doar pe o parte din segmente (mesajul „Cannot add road closure since segment reverse direction is forbidden”), chiar și când toate sunt sens unic A → B; butonul nostru adaugă (nesalvat) câte o închidere pe sensul fiecărui segment.
+
+## 2026-12-09 - v0.91.0 - Căutare de locații: sortare după distanță și afișare pe două rânduri
+
+- Rezultatele Waze și Google din căutarea de locații sunt sortate după distanța față de centrul hărții (cele mai apropiate primele; înainte rămâneau în ordinea WME, cu cele Waze îndepărtate înaintea celor Google din apropiere).
+- Fiecare rezultat e pe două rânduri: numele deasupra, iar dedesubt distanța și adresa (fără țară și fără repetiții). Textul „Waze” / „Google” e înlocuit cu o iconiță rotundă W / G. Rezultatele „pe hartă” rămân primele.
+- Nicio opțiune nouă: se aplică odată cu „Căutare locație îmbunătățită”.
+
+## 2026-12-09 - v0.90.0 - Mutarea unui nod: lungimea celor două bucăți la conectare
+
+- Când tragi un nod peste un segment existent (la eliberare nodul se leagă de el și segmentul se taie în două), două pastile arată în timp real lungimea celor două segmente rezultate, ca la „Taie segmentul” și la desenare. Funcționează și pentru capete de drum cu un singur segment. Opțiune nouă în Setări > Segmente și noduri: „Mutare nod: lungimea celor două bucăți la conectare” (pornită implicit).
+
+## 2026-12-09 - v0.89.3 - Notificările și întrebările apar sus pe hartă
+
+- Notificările (toast), ferestrele care cer o confirmare, indicatorul „Închidere pe sens”, avertismentele și bannerul de actualizare apar acum în partea de sus a hărții, sub bara cu numele localității, nu jos. Jos erau acoperite de alte bare de unelte (ex. Toolbox).
+
+## 2026-12-09 - v0.89.2 - Numele străzii pe cardul „Noduri inversate”
+
+- Cardul care se deschide la pastila „B → A” arată sub titlu numele străzii segmentului, ca să știi la care dintre drumurile apropiate se referă.
+
 ## 2026-12-08 - v0.89.1 - H nu mai preia adăugarea clasică
 
 - La H apare panoul „HN rapid”, dar adăugarea clasică a unui număr merge ca înainte. „HN rapid” preia click-urile doar după Start.
