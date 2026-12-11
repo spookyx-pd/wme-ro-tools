@@ -23,6 +23,30 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-11 - v0.95.1 - Inversarea nodurilor păstrează „Viraj Dificil”
+
+- Bug: segmentele cu un viraj marcat „Viraj Dificil” nu se puteau inversa („defaultType must be BLOCKED or FREE”). Acum virajul e pus la loc cu restricția lui.
+- Dacă restricția nu poate fi refăcută (sau rangul nu permite), scriptul spune asta dinainte, fără să modifice nimic.
+
+## 2026-12-11 - v0.95.0 - Închideri grupate și compacte
+
+- Tabul „Drumuri închise”: sus închiderea activă (încadrată cu roșu), apoi „Viitoare” (în ordinea în care încep), apoi „Trecute” (cele mai noi primele).
+- Fișe pe 2 rânduri (3 cu descriere): interval, sens, cine a pus închiderea (cu nivelul).
+- Se poate opri din setări („Închideri grupate și compacte”).
+
+## 2026-12-10 - v0.94.1 - HN rapid: buton „Resetează”
+
+- Lângă Start: golește prefixul și revine la număr, crescător, toate numerele, start la 1.
+
+## 2026-12-10 - v0.94.0 - Inversarea nodurilor și la segmentele cu semafor
+
+- Segmentele cu semafor se pot inversa. Semaforul rămâne la același capăt al străzii, pentru același sens de circulație (WME îl muta în oglindă, la celălalt capăt; scriptul îl readuce).
+- Camerele și celelalte pericole permanente de pe segment blochează în continuare inversarea.
+
+## 2026-12-10 - v0.93.3 - Junction Box: portocaliu când sunt oprite doar întoarcerile U
+
+- Când într-un JB sunt nepermise numai întoarceri U (una sau mai multe), pastilele lor și simbolul de avertizare de pe hartă sunt portocalii, nu roșii. Dacă mai e nepermisă și altă pereche, rămân roșii.
+
 ## 2026-12-10 - v0.93.2 - Butoanele selecției lângă segmente
 
 - „Închidere pe sens” și „Convertește în giratoriu” apar pe un singur rând lângă segmentele selectate (deasupra lor, altfel dedesubt), nu sus la mijlocul hărții.

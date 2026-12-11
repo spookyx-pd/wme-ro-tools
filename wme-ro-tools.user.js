@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.93.2
+// @version      0.95.1
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -44,7 +44,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.93.2';
+  const SCRIPT_VERSION = '0.95.1';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -126,6 +126,12 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.95', items: [
+      L('Tabul „Drumuri închise”: întâi închiderea activă, apoi cele viitoare și cele trecute, pe fișe compacte cu numele celui care le-a pus.', '"Closures" tab: the active closure first, then the upcoming and past ones, as compact cards with who added them.'),
+    ] },
+    { v: '0.94', items: [
+      L('Noduri inversate: se pot inversa și segmentele cu semafor; semaforul rămâne la același capăt al străzii, cu sensul păstrat.', 'Reversed nodes: segments with a traffic light can be reversed too; the light stays at the same end of the street, facing the same traffic.'),
+    ] },
     { v: '0.93', items: [
       L('Lista de străzi din panoul segmentului arată întâi străzile cele mai apropiate de segmentele selectate, și pe măsură ce scrii.', 'The street list in the segment panel shows the streets closest to the selected segments first, also while you type.'),
     ] },
@@ -432,6 +438,7 @@
     rcdPoll: L('Închidere pe sens - selecție', 'Closure by direction - selection'),
     rtcPoll: L('Convertește în giratoriu - selecție', 'Convert to roundabout - selection'),
     slsSort: L('Lista de străzi - ordonare', 'Street list - sorting'),
+    clsApply: L('Lista de închideri - grupare', 'Closure list - grouping'),
     selBarPlace: L('Butoanele selecției - așezare', 'Selection buttons - placement'),
     phBarPoll: L('Bara ⚠️PH - poziție', 'PH toolbar - position'),
     rvaSnap: L('Inversare automată noduri - instantaneu', 'Automatic node reversal - snapshot'),
@@ -1314,6 +1321,7 @@
     streetListByDistance: true,
     // v0.51: Edit / Delete buttons when hovering a road closure marker.
     closureQuickActions: true,
+    closuresGrouped: true,
     // v0.48: smaller map icons (map problems at half size, permanent
     // hazards ~10% smaller, camera / railroad pins at normal hazard size).
     compactMapIcons: true,
@@ -1552,7 +1560,7 @@
   const SETTINGS_GROUPS = [
     { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'nodeSplitLengths', 'convertRoundabout', 'streetListByDistance', 'roadShieldButton', 'compoundNameButton'] },
     { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines'] },
-    { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'closureQuickActions', 'turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
+    { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
     { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
     { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
     { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool'] },
@@ -2094,7 +2102,7 @@
       'jbCheckButton',
       L('Junction Box: buton și simbol „Verifică traseele”', 'Junction Box: "Check routes" button and symbol'),
       L('La un JB selectat: buton în panou și simbol pe hartă care deschid fereastra cu toate perechile intrare → ieșire, și când toate sunt permise.', 'With a JB selected: a button in the panel and a symbol on the map that open the window with all entry → exit pairs, also when all of them are allowed.'),
-      L('Cât timp e selectat un Junction Box apar două lucruri: butonul „✔ Verifică traseele (17/20)” în panoul din stânga (printre „Backup / Restaurare proprietăți”) și un simbol rotund deasupra JB-ului pe hartă (verde ✔ dacă toate perechile sunt permise, roșu ⚠ dacă nu; apare și când ții mouse-ul deasupra unui JB, fără să-l selectezi). Click pe oricare deschide fereastra cu toate perechile - dinspre ce segment, spre ce segment, ✓ permisă / ✕ nepermisă - și o închide la al doilea click; fereastra are antet verde când totul e în regulă. E un „reality check” făcut la cerere, independent de avertizarea automată de mai sus (care apare doar când o pereche nu e permisă). Se închide singură când selectezi altceva.', 'While a Junction Box is selected two things appear: the "✔ Check routes (17/20)" button in the left panel (among "Backup / Restore properties") and a round symbol over the JB on the map (green ✔ if all pairs are allowed, red ⚠ if not; it also shows when you hover a JB, without selecting it). Clicking either opens the window with all the pairs - from which segment, to which segment, ✓ allowed / ✕ not allowed - and closes it on the second click; the window has a green header when everything is fine. It is a "reality check" done on request, independent of the automatic warning above (which only shows when a pair is not allowed). It closes by itself when you select something else.')
+      L('Cât timp e selectat un Junction Box apar două lucruri: butonul „✔ Verifică traseele (17/20)” în panoul din stânga (printre „Backup / Restaurare proprietăți”) și un simbol rotund deasupra JB-ului pe hartă (verde ✔ dacă toate perechile sunt permise, portocaliu ⚠ dacă sunt închise doar întoarceri U, roșu ⚠ dacă sunt închise și altele; apare și când ții mouse-ul deasupra unui JB, fără să-l selectezi). Click pe oricare deschide fereastra cu toate perechile - dinspre ce segment, spre ce segment, ✓ permisă / ✕ nepermisă - și o închide la al doilea click; fereastra are antet verde când totul e în regulă. E un „reality check” făcut la cerere, independent de avertizarea automată de mai sus (care apare doar când o pereche nu e permisă). Se închide singură când selectezi altceva.', 'While a Junction Box is selected two things appear: the "✔ Check routes (17/20)" button in the left panel (among "Backup / Restore properties") and a round symbol over the JB on the map (green ✔ if all pairs are allowed, orange ⚠ if only U-turns are closed, red ⚠ if other pairs are closed too; it also shows when you hover a JB, without selecting it). Clicking either opens the window with all the pairs - from which segment, to which segment, ✓ allowed / ✕ not allowed - and closes it on the second click; the window has a green header when everything is fine. It is a "reality check" done on request, independent of the automatic warning above (which only shows when a pair is not allowed). It closes by itself when you select something else.')
     );
     addToggle(
       'jbWarnings',
@@ -2191,6 +2199,12 @@
       L('Avertizare segmente nepublicate, pe toată zona vizibilă', 'Unpublished segments warning, across the whole visible area'),
       L('Pastilă ⚠️ lângă fiecare segment vizibil nepublicat încă pe Livemap.', '⚠️ pill next to every visible segment not yet published on Livemap.'),
       L('O pastilă rotundă lângă FIECARE segment vizibil pe hartă a cărui ultimă modificare NU a ajuns încă pe Livemap (nu doar la segmentul selectat - asta face deja "Indicator stare publicare pe Livemap" de mai sus). Poziționată lângă segment, fără să-l acopere (ca pastila de lungime). Trece cu mouse-ul peste ea: se extinde și arată exact "Ultima actualizare: ... de <utilizator>" (ca la istoricul segmentului), cu link către profilul utilizatorului. Funcționează independent de orice selecție - poate rămâne activă tot timpul.', 'A round pill next to EVERY segment visible on the map whose last edit has NOT reached Livemap yet (not just the selected segment - that is what "Livemap publish status indicator" above does). Placed next to the segment without covering it (like the length pill). Hover over it: it expands and shows exactly "Last update: ... by <user>" (as in the segment history), with a link to the user\'s profile. Works independently of any selection - can stay on all the time.')
+    );
+    addToggle(
+      'closuresGrouped',
+      L('Închideri grupate și compacte', 'Grouped, compact closures'),
+      L('În tabul „Drumuri închise”: întâi cea activă, apoi viitoarele și cele trecute, cu numele autorului.', 'In the "Closures" tab: the active one first, then the upcoming and the past ones, with the author.'),
+      L('Rearanjează lista din tabul „Drumuri închise” al segmentului: sus închiderea activă, încadrată cu roșu; apoi „Viitoare”, în ordinea în care încep; apoi „Trecute”, de la cele mai noi la cele mai vechi. Fiecare fișă ocupă două rânduri (trei dacă are descriere): intervalul, sensul și cine a pus închiderea, cu nivelul. Click pe fișă și meniul ⋮ merg ca în WME. Dezactivată, lista revine la forma WME.', 'Rearranges the list in the segment\'s "Closures" tab: the active closure on top, outlined in red; then "Upcoming", in starting order; then "Past", newest first. Each card takes two lines (three with a description): period, direction and who added the closure, with their level. Clicking a card and the ⋮ menu work as in WME. When disabled, the list goes back to WME\'s own layout.')
     );
     addToggle(
       'closureQuickActions',
@@ -2298,7 +2312,7 @@
       'reverseNodesBadges',
       L('Indicator noduri inversate (sens unic B → A)', 'Reversed nodes indicator (one-way B → A)'),
       L('Pastilă lângă fiecare segment sens unic B → A vizibil; cu mouse-ul deasupra poți inversa nodurile (devine A → B, același sens de circulație).', 'A pill next to every visible one-way B → A segment; hover it to reverse the nodes (it becomes A → B, same driving direction).'),
-      L('Un segment sens unic cu traficul de la nodul B spre nodul A are nodurile „inversate”: de ex. la o închidere pe mai multe segmente, WME arată capetele A → B ale primului segment și segmentul B → A rămâne pe dinafară. O pastilă albastră cu două săgeți apare lângă fiecare astfel de segment vizibil (cel mult 120), cu excepția drumurilor de parcare, private și pietonale. Cu mouse-ul deasupra (după o scurtă pauză) apare un card cu butonul „↔ Inversează nodurile”: segmentul devine A → B, cu același sens de circulație, iar vitezele, virajele (permise / interzise, restricții), numărul de benzi și numerele de imobil rămân la fel; capetele rămân legate de aceleași noduri. Ghidarea pe benzi a virajelor care intră în segment (de la vecini) se reface după inversare și se verifică. Dacă nu se poate păstra ceva (închideri pe segment sau pe un segment conectat, Boxă de Intersecție sau sens giratoriu, benzi proprii pe segment sau benzi cu voce / unghi forțat spre el, pericole permanente sau camere pe segment, restricții pe segment, segmente conectate neîncărcate, lipsă de drepturi), pastila e gri, butonul e dezactivat, iar cardul spune de ce. Modificarea e nesalvată (Ctrl+Z o anulează, în câțiva pași); dacă ceva nu iese la verificare, totul se anulează singur. În Scurtături Tastatură apare și o comandă („Inversează nodurile segmentului selectat”), fără tastă implicită.', 'A one-way segment with traffic from node B to node A has "reversed" nodes: e.g. for a closure on several segments WME shows the A → B ends of the first segment and the B → A one is left out. A blue pill with two arrows appears next to every such visible segment (at most 120), except parking lot, private and pedestrian roads. Hover it (after a short rest) for a card with the "↔ Reverse nodes" button: the segment becomes A → B with the same driving direction, and speed limits, turns (allowed / disallowed, restrictions), lane counts and house numbers stay the same; the ends stay tied to the same nodes. Lane guidance of the neighbours’ turns into the segment is restored after the reversal and checked. If something cannot be kept (closures on the segment or a connected one, Junction Box or roundabout, lanes of the segment itself or lanes with voice / angle override into it, permanent hazards or cameras on the segment, segment restrictions, connected segments not loaded, missing rights) the pill is grey, the button disabled, and the card says why. The change is unsaved (Ctrl+Z undoes it, in a few steps); if a check fails afterwards, everything is undone automatically. A command ("Reverse the nodes of the selected segment") is also listed in Keyboard Shortcuts, with no default key.')
+      L('Un segment sens unic cu traficul de la nodul B spre nodul A are nodurile „inversate”: de ex. la o închidere pe mai multe segmente, WME arată capetele A → B ale primului segment și segmentul B → A rămâne pe dinafară. O pastilă albastră cu două săgeți apare lângă fiecare astfel de segment vizibil (cel mult 120), cu excepția drumurilor de parcare, private și pietonale. Cu mouse-ul deasupra (după o scurtă pauză) apare un card cu butonul „↔ Inversează nodurile”: segmentul devine A → B, cu același sens de circulație, iar vitezele, virajele (permise / interzise, restricții), numărul de benzi și numerele de imobil rămân la fel; capetele rămân legate de aceleași noduri. Ghidarea pe benzi a virajelor care intră în segment (de la vecini) se reface după inversare și se verifică. Semaforul de pe segment rămâne la același capăt al străzii, pentru același sens de circulație (verifică-l înainte de salvare). Dacă nu se poate păstra ceva (închideri pe segment sau pe un segment conectat, Boxă de Intersecție sau sens giratoriu, benzi proprii pe segment sau benzi cu voce / unghi forțat spre el, camere sau alte pericole permanente decât semaforul pe segment, restricții pe segment, segmente conectate neîncărcate, lipsă de drepturi), pastila e gri, butonul e dezactivat, iar cardul spune de ce. Modificarea e nesalvată (Ctrl+Z o anulează, în câțiva pași); dacă ceva nu iese la verificare, totul se anulează singur. În Scurtături Tastatură apare și o comandă („Inversează nodurile segmentului selectat”), fără tastă implicită.', 'A one-way segment with traffic from node B to node A has "reversed" nodes: e.g. for a closure on several segments WME shows the A → B ends of the first segment and the B → A one is left out. A blue pill with two arrows appears next to every such visible segment (at most 120), except parking lot, private and pedestrian roads. Hover it (after a short rest) for a card with the "↔ Reverse nodes" button: the segment becomes A → B with the same driving direction, and speed limits, turns (allowed / disallowed, restrictions), lane counts and house numbers stay the same; the ends stay tied to the same nodes. Lane guidance of the neighbours’ turns into the segment is restored after the reversal and checked. A traffic light on the segment stays at the same end of the street, for the same traffic (check it before saving). If something cannot be kept (closures on the segment or a connected one, Junction Box or roundabout, lanes of the segment itself or lanes with voice / angle override into it, cameras or permanent hazards other than traffic lights on the segment, segment restrictions, connected segments not loaded, missing rights) the pill is grey, the button disabled, and the card says why. The change is unsaved (Ctrl+Z undoes it, in a few steps); if a check fails afterwards, everything is undone automatically. A command ("Reverse the nodes of the selected segment") is also listed in Keyboard Shortcuts, with no default key.')
     );
     addToggle(
       'hnShiftDetect',
@@ -5416,9 +5430,9 @@
   //    (`actionManager._undoStack` depth) and nothing is left half done.
   // It refuses (and the card says why) when it could not keep a property:
   // closures on the segment or a neighbour, Junction Box / roundabout,
-  // lane guidance, permanent hazards on the segment (the SDK cannot update
-  // their direction), segment restrictions, speed cameras, rank / node
-  // permissions, neighbours not loaded.
+  // lane guidance, permanent hazards other than traffic lights, segment
+  // restrictions, speed cameras, rank / node permissions, neighbours not
+  // loaded. Traffic lights go with the segment (v0.94.0): see below.
   // ---------------------------------------------------------------------
   const RVN_PILL_CLASS = 'wme-ro-tools-rvn-pill';
   const RVN_MENU_CLASS = 'wme-ro-tools-rvn-menu';
@@ -5458,21 +5472,135 @@
     }
   }
 
-  // Segment ids that carry a permanent hazard (SDK: read-only, so a
-  // hazard's direction cannot be flipped with the segment).
+  // Permanent hazards. The SDK only reads them, so a traffic light is put
+  // right with WME's own UpdateObject action; other kinds block the reversal.
+  // Live (WME 2.382): reversing the geometry makes WME turn a light's
+  // direction FWD <-> REV, but also mirror its point to the other end of the
+  // segment; the automatic point updates are marked "do not send".
+  const RVN_TL_TYPE = 12;
+
+  // The hazards in the data model (without the deleted ones), or null.
+  function rvnHazards() {
+    try {
+      return window.W.model.permanentHazards.getObjectArray().filter((o) => !(o.state === 'Delete' || (typeof o.isDeleted === 'function' && o.isDeleted())));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Segment ids with a hazard the script cannot reverse.
   function rvnHazardSegs() {
     if (!rvnState.hz) {
       const set = new Set();
+      const list = rvnHazards();
       try {
         sdk.DataModel.PermanentHazards.getAll().forEach((h) => {
-          if (h.segmentId != null) set.add(h.segmentId);
+          if (h.segmentId != null && (h.type !== 'TRAFFIC_LIGHT' || !list)) set.add(h.segmentId);
         });
       } catch (e) {
         // ignore - treated as "none"
       }
+      (list || []).forEach((o) => {
+        if (o.attributes.segmentId != null && o.attributes.type !== RVN_TL_TYPE) set.add(o.attributes.segmentId);
+      });
       rvnState.hz = set;
     }
     return rvnState.hz;
+  }
+
+  const rvnLights = (segId) => (rvnHazards() || []).filter((o) => o.attributes.segmentId === segId && o.attributes.type === RVN_TL_TYPE);
+
+  function rvnUpdateObject() {
+    try {
+      return window.require('Waze/Action/UpdateObject');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // `Turns.updateTurn` writes only BLOCKED / FREE restrictions. A turn with
+  // another kind ("difficult turn") is rewritten with WME's own SetTurn
+  // action, from WME's turn data taken before the reversal (v0.95.1).
+  const rvnSdkCanWrite = (t) => (t.restrictions || []).every((r) => r.defaultType === 'BLOCKED' || r.defaultType === 'FREE');
+
+  function rvnSetTurnAction() {
+    try {
+      return window.require('Waze/Model/Graph/Actions/SetTurn');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // WME's own turn object for an SDK turn (through the node the "from"
+  // segment leads to).
+  function rvnWmeTurn(t) {
+    const model = window.W.model;
+    const from = model.segments.getObjectById(t.fromSegmentId);
+    const to = model.segments.getObjectById(t.toSegmentId);
+    const node = model.nodes.getObjectById(from.attributes[t.fromSegmentFwd ? 'toNodeID' : 'fromNodeID']);
+    return model.getTurnGraph().getTurnThroughNode(node, from, to);
+  }
+
+  // WME's data of a turn the SDK cannot write, or null when it can't be read.
+  function rvnTurnData(t) {
+    try {
+      const turn = rvnWmeTurn(t);
+      const data = turn.getTurnData();
+      return turn.getID() === t.id && data.getRestrictions().length === t.restrictions.length ? data : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Why the turns the SDK cannot write would block the reversal ('' = they
+  // do not).
+  function rvnOtherTurnsBlock(turns) {
+    const list = turns.filter((t) => !rvnSdkCanWrite(t) && rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd));
+    if (!list.length) return '';
+    if (!rvnSetTurnAction() || list.some((t) => !rvnTurnData(t))) {
+      return L('Un viraj al segmentului e marcat „Viraj Dificil” (sau altă restricție specială) și nu îl pot reface.', 'A turn of the segment is marked "difficult turn" (or has another special restriction) and I cannot restore it.');
+    }
+    const user = window.W.loginManager && window.W.loginManager.user;
+    if (list.some((t) => t.restrictions.some((r) => r.defaultType === 'DIFFICULT')) && user && typeof user.canEditDifficultTurns === 'function' && !user.canEditDifficultTurns()) {
+      return L('Un viraj al segmentului e marcat „Viraj Dificil”, iar rangul tău nu permite să-l refaci.', 'A turn of the segment is marked "difficult turn" and your rank does not allow restoring it.');
+    }
+    return '';
+  }
+
+  // Puts the lights back where they stood, with the wanted direction.
+  // `lights`: [{ id, seg, dir, pos, flipped }] taken before the reversal;
+  // `before`: the actions that existed then. Returns true when all is right.
+  function rvnRestoreLights(lights, before) {
+    const am = window.W.model.actionManager;
+    const UpdateObject = rvnUpdateObject();
+    const find = (id) => (rvnHazards() || []).find((o) => o.getID() === id);
+    const near = (a, b) => hmfDistM(a, b) < 0.5;
+    for (const l of lights) {
+      const cur = find(l.id);
+      if (!cur) return false;
+      const p = cur.attributes.geoJSONGeometry.coordinates;
+      if (p[0] !== l.pos[0] || p[1] !== l.pos[1]) {
+        // Not sent, like WME's own move: the server never had the other point
+        // (and a move of the editor's own is picked up by `hmfPoll`).
+        const back = new UpdateObject(cur, { geoJSONGeometry: { type: 'Point', coordinates: l.pos.slice() } });
+        back.shouldSerialize = false;
+        am.add(back);
+      }
+      if (cur.attributes.direction !== l.dir) am.add(new UpdateObject(cur, { direction: l.dir }));
+    }
+    const mine = (l) => am.getFlatActions().filter((a) => !before.has(a) && a.object && typeof a.object.getType === 'function' && a.object.getType() === 'permanentHazard' && a.object.getID() === l.id && a.newAttributes);
+    return lights.every((l) => {
+      const cur = find(l.id);
+      if (!cur || cur.attributes.segmentId !== l.seg || cur.attributes.direction !== l.dir || !near(cur.attributes.geoJSONGeometry.coordinates, l.pos)) return false;
+      if (!l.flipped) return true;
+      // The new direction has to reach the server: one update, without a point.
+      const turned = mine(l)
+        .filter((a) => a.newAttributes.direction === l.dir && !a.newAttributes.geoJSONGeometry && 'shouldSerialize' in a)
+        .pop();
+      if (!turned) return false;
+      turned.shouldSerialize = true;
+      return true;
+    });
   }
 
   function rvnIdList(ids) {
@@ -5533,7 +5661,8 @@
       R('Segmentul are propria ghidare pe benzi (nu o pot păstra la inversare).', 'The segment has its own lane guidance (it cannot be kept).');
     }
     if (seg.flagAttributes.fwdSpeedCamera || seg.flagAttributes.revSpeedCamera) R('Are cameră de viteză.', 'It has a speed camera.');
-    if (rvnHazardSegs().has(id)) R('Are un pericol permanent (semafor, cameră...): direcția lui nu poate fi mutată de script.', 'It has a permanent hazard (traffic light, camera...): the script cannot move its direction.');
+    if (rvnHazardSegs().has(id)) R('Are un pericol permanent (cameră...) pe care scriptul nu îl poate întoarce odată cu segmentul.', 'It has a permanent hazard (camera...) the script cannot reverse with the segment.');
+    if (rvnLights(id).length && !rvnUpdateObject()) R('Are semafor, iar acțiunea WME care îl actualizează nu e disponibilă.', 'It has a traffic light and the WME action that updates it is not available.');
     if (seg.fwdSpeedLimit !== seg.revSpeedLimit && seg.isFwdSpeedLimitVerified !== seg.isRevSpeedLimitVerified) {
       R('Vitezele celor două sensuri au stări de verificare diferite (nu le pot păstra).', 'The two speed limits have different verified states (they cannot be kept).');
     }
@@ -5582,6 +5711,8 @@
     if (deep && !reasons.length) {
       try {
         const T = sdk.DataModel.Turns;
+        const blocked = rvnOtherTurnsBlock(rvnTurnsOf(id));
+        if (blocked) reasons.push(blocked);
         if (T.getTurnsFromSegment({ segmentId: id }).some((t) => t.lanes)) R('Virajele care pleacă din segment au ghidare pe benzi (nu o pot păstra la inversare).', 'The turns leaving the segment have lane guidance (it cannot be kept).');
         const into = T.getTurnsToSegment({ segmentId: id }).filter((t) => t.lanes && t.fromSegmentId !== id);
         const manual = into.filter((t) => !rvnLanesRestorable(t.lanes)).map((t) => t.fromSegmentId);
@@ -6222,8 +6353,17 @@
         base: rvnTurnBase(t),
         state: rvnTurnState(t),
         relevant: rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd),
+        data: rvnSdkCanWrite(t) ? null : rvnTurnData(t),
       }));
       const hnBefore = hnfModelList(id);
+      // Traffic lights of the segment (they turn with it) and of its
+      // neighbours (they must stay as they are).
+      const lightsBefore = [...new Set([id, ...oldFrom.neighbours, ...oldTo.neighbours])].flatMap(rvnLights).map((o) => {
+        const flipped = o.attributes.segmentId === id && (o.attributes.direction === 'FWD' || o.attributes.direction === 'REV');
+        const dir = flipped ? (o.attributes.direction === 'FWD' ? 'REV' : 'FWD') : o.attributes.direction;
+        return { id: o.getID(), seg: o.attributes.segmentId, dir, flipped, pos: o.attributes.geoJSONGeometry.coordinates.slice() };
+      });
+      const actionsBefore = new Set(lightsBefore.length ? window.W.model.actionManager.getFlatActions() : []);
       const throughNode = (nodeId) => {
         try {
           return T.getTurnsThroughNode({ nodeId })
@@ -6297,7 +6437,12 @@
           if (!tb.relevant) continue;
           const cur = T.getById({ turnId: tb.nid });
           if (!cur) return fail(L(`Virajul ${tb.id} nu mai există după inversare.`, `Turn ${tb.id} no longer exists after the reversal.`));
-          if (rvnTurnBase(cur) !== tb.base) T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, turnGuidance: tb.guidance });
+          if (tb.data || rvnTurnBase(cur) === tb.base) continue; // `data`: written after the lanes
+          try {
+            T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, turnGuidance: tb.guidance });
+          } catch (e) {
+            return fail(L(`Virajul ${tb.id} nu a putut fi refăcut (WME: ${(e && e.message) || e}).`, `Turn ${tb.id} could not be restored (WME: ${(e && e.message) || e}).`));
+          }
         }
         // Lane counts first (a turn cannot get lanes without them), then the
         // lanes of every turn that lost or changed them. Two passes: WME may
@@ -6340,6 +6485,14 @@
         for (const { sid, counts } of countsBefore) {
           if (JSON.stringify(laneCounts(sid)) !== JSON.stringify(counts)) return fail(L(`Numărul de benzi al segmentului ${sid} nu a putut fi refăcut${why()}.`, `The lane count of segment ${sid} could not be restored${why()}.`));
         }
+        // Turns with "difficult turn" etc.: WME's own action, whole data.
+        for (const tb of turnsBefore) {
+          if (!tb.relevant || !tb.data) continue;
+          const cur = T.getById({ turnId: tb.nid });
+          if (!cur || rvnTurnState(cur) === tb.state) continue; // checked below
+          const SetTurn = rvnSetTurnAction();
+          window.W.model.actionManager.add(new SetTurn(window.W.model.getTurnGraph(), rvnWmeTurn(cur).withTurnData(tb.data)));
+        }
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
           const cur = T.getById({ turnId: tb.nid });
@@ -6364,11 +6517,12 @@
           if (why) return fail(L(`Numărul de imobil ${h.number} nu a putut fi păstrat (${why}).`, `House number ${h.number} could not be kept (${why}).`));
         }
         if (hnfModelList(id).length !== hnBefore.length) return fail(L('Lipsesc numere de imobil după inversare.', 'House numbers are missing after the reversal.'));
+        if (lightsBefore.length && !rvnRestoreLights(lightsBefore, actionsBefore)) return fail(L('Semaforul nu a putut fi păstrat la locul lui.', 'The traffic light could not be kept in place.'));
         // Last look at the geometry.
         const g2 = seg2.geometry.coordinates;
         if (g2.length !== coords.length || g2[0][0] !== reversed[0][0] || g2[0][1] !== reversed[0][1]) return fail(L('Geometria nu are forma așteptată.', 'The geometry does not have the expected shape.'));
         rvnScheduleOlSync(id);
-        return { ok: true, steps: rvnUndoDepth() - depth, lanes: lanesBefore.length, hns: hnBefore.length };
+        return { ok: true, steps: rvnUndoDepth() - depth, lanes: lanesBefore.length, hns: hnBefore.length, lights: lightsBefore.filter((l) => l.seg === id).length };
       } catch (e) {
         console.warn(`${SCRIPT_NAME}: inversarea nodurilor segmentului ${id} a eșuat`, e);
         return fail(L(`Eroare: ${e && e.message ? e.message : e}.`, `Error: ${e && e.message ? e.message : e}.`));
@@ -6388,8 +6542,8 @@
     if (res.ok) {
       phShowToast(
         L(
-          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație.${res.hns ? ` Numere de imobil repuse la locul lor: ${res.hns}.` : ''}${res.lanes ? ` Benzile (${res.lanes} viraje la noduri) au rămas ca înainte - verifică-le înainte de salvare.` : ''} Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
-          `Segment ${id}: nodes reversed - it is now A → B, same driving direction.${res.hns ? ` House numbers put back in place: ${res.hns}.` : ''}${res.lanes ? ` Lanes (${res.lanes} turns at the nodes) are as before - check them before saving.` : ''} Not saved - Ctrl+Z undoes it (${res.steps} steps).`
+          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație.${res.hns ? ` Numere de imobil repuse la locul lor: ${res.hns}.` : ''}${res.lights ? ` Semafoare păstrate la locul lor: ${res.lights} - verifică-le înainte de salvare.` : ''}${res.lanes ? ` Benzile (${res.lanes} viraje la noduri) au rămas ca înainte - verifică-le înainte de salvare.` : ''} Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
+          `Segment ${id}: nodes reversed - it is now A → B, same driving direction.${res.hns ? ` House numbers put back in place: ${res.hns}.` : ''}${res.lights ? ` Traffic lights kept in place: ${res.lights} - check them before saving.` : ''}${res.lanes ? ` Lanes (${res.lanes} turns at the nodes) are as before - check them before saving.` : ''} Not saved - Ctrl+Z undoes it (${res.steps} steps).`
         ),
         false
       );
@@ -12582,6 +12736,205 @@
     return opts;
   }
 
+  // ---------------------------------------------------------------------
+  // "Closures" tab: current closures first, then the upcoming ones (soonest
+  // first) and the past ones (newest first), as compact cards with the
+  // author. The list belongs to React: the cards are only reordered with CSS
+  // `order`, never moved, and WME's own fields are hidden, not removed (the
+  // card lookups below still read them).
+  // ---------------------------------------------------------------------
+  const CLS_POLL_MS = 600;
+  const CLS_STATUSES = ['ACTIVE', 'FAILED', 'FINISHED', 'FINISHED_EARLY_DUE_TO_DELETION', 'FINISHED_EARLY_DUE_TO_OVERLAPPING_CLOSURES', 'NOT_STARTED', 'SUSPENDED', 'UNKNOWN', 'UNVERIFIED'];
+  const clsState = { observer: null, panel: null };
+
+  // A prop of the React component that rendered `el` (a few levels up).
+  function clsProp(el, name, isValid) {
+    const key = Object.keys(el).find((k) => k.startsWith('__reactFiber'));
+    let fiber = key ? el[key] : null;
+    for (let i = 0; fiber && i < 10; i++, fiber = fiber.return) {
+      const value = fiber.memoizedProps ? fiber.memoizedProps[name] : undefined;
+      if (value !== undefined && isValid(value)) return value;
+    }
+    return null;
+  }
+
+  // WME's "YYYY-MM-DD HH:mm" (local time) -> ms, or NaN.
+  function clsTime(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(s || ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : NaN;
+  }
+
+  // What the card is about, or null when WME's data cannot be read.
+  function clsRead(card, now) {
+    const model = clsProp(card, 'model', (v) => v && typeof v === 'object' && 'startDate' in v);
+    if (!model) return null;
+    const start = clsTime(model.startDate);
+    const end = clsTime(model.endDate);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+    const chip = card.querySelector('wz-image-chip[class*="closureStatusChip"]');
+    const status = chip ? clsProp(chip, 'status', (v) => CLS_STATUSES.includes(v)) : null;
+    let group;
+    if (status === 'ACTIVE') group = 'active';
+    else if (status === 'NOT_STARTED') group = 'future';
+    else if (status && status.startsWith('FINISHED')) group = 'past';
+    else if (end <= now) group = 'past';
+    else group = start > now ? 'future' : 'now';
+    return { model, chip, status, group };
+  }
+
+  function clsAuthors(model) {
+    const ids = [model.createdBy, ...(model.closures || []).map((c) => (c.attributes || c).createdBy)];
+    const names = ids.filter((id) => id !== null && id !== undefined && id !== '').map((id) => rcUser(Number(id) || id));
+    return [...new Set(names)].join(', ');
+  }
+
+  // "04-12-2026 15:43 – 16:43", or both full dates on different days.
+  function clsPeriod(model) {
+    const a = rcFmtDate(model.startDate);
+    const b = rcFmtDate(model.endDate);
+    return `${a} – ${a.slice(0, 10) === b.slice(0, 10) ? b.slice(11) : b}`;
+  }
+
+  function clsAttr(el, name, value) {
+    if (value === null) {
+      if (el.hasAttribute(name)) el.removeAttribute(name);
+    } else if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+  }
+
+  function clsDecorate(card, info) {
+    const inner = card.firstElementChild;
+    const title = card.querySelector('[class*="titleWithIcon"]');
+    const direction = card.querySelector('wz-caption[class*="subheadline"]');
+    const dates = card.querySelector('[class*="metadata--"]');
+    clsAttr(card, 'data-rotools-clos', info.group);
+    // WME's markup changed: reorder only, hide nothing.
+    if (!inner || !title || !direction || !dates) return;
+    const { model } = info;
+    const plain = !model.reason && (!model.eventId || model.eventId === 'null');
+    clsAttr(card, 'data-rotools-compact', '');
+    clsAttr(card, 'data-rotools-plain', plain ? '' : null);
+    const menu = card.querySelector('wz-menu');
+    if (menu && menu.parentElement) clsAttr(menu.parentElement, 'data-rotools-menu', '');
+    let box = inner.querySelector(':scope > [data-rotools-info]');
+    if (!box) {
+      box = document.createElement('div');
+      box.setAttribute('data-rotools-info', '');
+      box.appendChild(document.createElement('div'));
+      box.appendChild(document.createElement('div'));
+      inner.appendChild(box);
+    }
+    // Statuses the group headers do not already tell (active, suspended...).
+    const state = info.status !== 'FINISHED' && info.status !== 'NOT_STARTED' && info.chip ? info.chip.textContent.trim() : '';
+    const when = clsPeriod(model);
+    const who = [state, direction.textContent.trim(), clsAuthors(model)].filter(Boolean).join(' · ');
+    if (box.firstChild.textContent !== when) box.firstChild.textContent = when;
+    if (box.lastChild.textContent !== who) box.lastChild.textContent = who;
+  }
+
+  function clsRestore(container) {
+    clsAttr(container, 'data-rotools-list', null);
+    container.querySelectorAll(':scope > [data-rotools-head], [data-rotools-info]').forEach((el) => el.remove());
+    container.querySelectorAll(':scope > wz-card').forEach((card) => {
+      if (card.style.order) card.style.order = '';
+      ['data-rotools-clos', 'data-rotools-compact', 'data-rotools-plain'].forEach((a) => card.removeAttribute(a));
+    });
+  }
+
+  function clsHeader(container, group, label, count, order) {
+    let head = container.querySelector(`:scope > [data-rotools-head="${group}"]`);
+    if (!count) {
+      if (head) head.remove();
+      return;
+    }
+    if (!head) {
+      head = document.createElement('div');
+      head.setAttribute('data-rotools-head', group);
+      container.appendChild(head);
+    }
+    const text = `${label} (${count})`;
+    if (head.textContent !== text) head.textContent = text;
+    if (head.style.order !== String(order)) head.style.order = String(order);
+  }
+
+  function clsArrange(container, now) {
+    const cards = [...container.querySelectorAll(':scope > wz-card')];
+    const items = cards.map((card) => ({ card, info: clsRead(card, now) }));
+    // All or nothing: a half sorted list would be misleading.
+    if (!cards.length || items.some((i) => !i.info)) {
+      if (container.hasAttribute('data-rotools-list')) clsRestore(container);
+      return;
+    }
+    clsAttr(container, 'data-rotools-list', '');
+    const byStart = (a, b) => `${a.info.model.startDate}|${a.info.model.endDate}`.localeCompare(`${b.info.model.startDate}|${b.info.model.endDate}`);
+    const current = items.filter((i) => i.info.group === 'active' || i.info.group === 'now').sort(byStart);
+    const future = items.filter((i) => i.info.group === 'future').sort(byStart);
+    const past = items.filter((i) => i.info.group === 'past').sort((a, b) => byStart(b, a));
+    clsHeader(container, 'future', L('Viitoare', 'Upcoming'), future.length, 1000);
+    clsHeader(container, 'past', L('Trecute', 'Past'), past.length, 10000);
+    [[current, 1], [future, 1001], [past, 10001]].forEach(([list, first]) => {
+      list.forEach((item, n) => {
+        const order = String(first + n);
+        if (item.card.style.order !== order) item.card.style.order = order;
+        clsDecorate(item.card, item.info);
+      });
+    });
+  }
+
+  function clsApply() {
+    const list = document.querySelector('#edit-panel .closures-list');
+    if (!list) return;
+    const containers = list.querySelectorAll('.full-closures, .partial-closures');
+    if (!settings.closuresGrouped) {
+      containers.forEach((c) => {
+        if (c.hasAttribute('data-rotools-list')) clsRestore(c);
+      });
+      return;
+    }
+    const now = Date.now();
+    containers.forEach((c) => clsArrange(c, now));
+  }
+
+  function clsAddStyle() {
+    const style = document.createElement('style');
+    const card = 'wz-card[data-rotools-compact]';
+    style.textContent = `
+      .closures-list [data-rotools-list] { gap: 6px !important; }
+      [data-rotools-head] { font-size: 11px; font-weight: 700; text-transform: uppercase; opacity: 0.7; margin-top: 4px; }
+      ${card} { position: relative; }
+      ${card} wz-image-chip[class*="closureStatusChip"], ${card} wz-caption[class*="subheadline"], ${card} [class*="metadata--"] { display: none !important; }
+      ${card} [data-rotools-menu] { position: absolute; top: 2px; right: 2px; }
+      ${card} [class*="titleWithIcon"] { padding-right: 28px; }
+      ${card}[data-rotools-plain] [class*="titleWithIcon"] { display: none !important; }
+      ${card} [data-rotools-info] { font-size: 12px; line-height: 17px; }
+      ${card}[data-rotools-plain] [data-rotools-info] > div:first-child { font-weight: 700; padding-right: 28px; }
+      wz-card[data-rotools-clos="active"] { outline: 2px solid var(--alarming, #ff5252); outline-offset: -1px; border-radius: 8px; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // The observer catches the list as soon as WME draws it; the poll attaches
+  // it to a new panel and moves closures that start or end meanwhile.
+  function clsInit() {
+    clsAddStyle();
+    const apply = perfFn('clsApply', () => {
+      try {
+        clsApply();
+      } catch (e) {
+        console.warn(`${SCRIPT_NAME}: gruparea închiderilor a eșuat.`, e);
+      }
+    });
+    clsState.observer = new MutationObserver(apply);
+    setInterval(() => {
+      const panel = document.getElementById('edit-panel');
+      if (panel !== clsState.panel) {
+        clsState.observer.disconnect();
+        clsState.panel = panel;
+        if (panel) clsState.observer.observe(panel, { childList: true, subtree: true });
+      }
+      apply();
+    }, CLS_POLL_MS);
+  }
+
   // Select the segments and open their "Closures" tab. The panel is
   // re-rendered after the selection (and WME may switch back to "General"
   // a moment later), so the 2nd tab is clicked until it has stayed active
@@ -12628,7 +12981,8 @@
       const cards = [...document.querySelectorAll('#edit-panel wz-card[class*="closureCard"]')];
       if (cards.length) {
         return cards.filter((k) => {
-          const t = k.innerText;
+          // `textContent`: the compact cards keep WME's dates hidden.
+          const t = k.textContent;
           return pairs.some((w) => w.every((x) => t.includes(x))) && descs.some((d) => !d || t.includes(d));
         });
       }
@@ -12646,7 +13000,7 @@
     const want = [rcFmtDate(c.startDate), rcFmtDate(c.endDate)];
     for (let i = 0; i < 20; i++) {
       const cards = [...document.querySelectorAll('#edit-panel wz-card[class*="closureCard"]')];
-      if (cards.length) return cards.find((k) => want.every((w) => k.innerText.includes(w))) || (cards.length === 1 ? cards[0] : null);
+      if (cards.length) return cards.find((k) => want.every((w) => k.textContent.includes(w))) || (cards.length === 1 ? cards[0] : null);
       await rcSleep(150);
     }
     return null;
@@ -16333,6 +16687,16 @@
     setTimeout(() => document.addEventListener('click', handleHnPanelOutsideClick, true), 0);
   }
 
+  // The choices outlive the panel; this brings them back to the defaults
+  // (the start value follows from them when the form is rendered).
+  function hnResetSetup() {
+    hnState.prefix = '';
+    hnState.mode = 'number';
+    hnState.direction = 'inc';
+    hnState.parity = 'all';
+    hnRenderSetupForm();
+  }
+
   function hnRenderSetupForm() {
     const t = hnState.t;
     const body = hnState.body;
@@ -16501,13 +16865,29 @@
       border: 1px solid ${t.barBorder};
     `;
     startBtn.addEventListener('click', () => hnStartSequence());
+    startBtn.style.flex = '1';
+    const resetBtn = document.createElement('div');
+    resetBtn.textContent = L('Resetează', 'Reset');
+    resetBtn.title = L('Prefix gol, număr, crescător, toate numerele, start la 1', 'No prefix, number, ascending, all numbers, start at 1');
+    resetBtn.style.cssText = `
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid ${t.menuBorder};
+    `;
+    resetBtn.addEventListener('click', () => hnResetSetup());
+    const buttonRow = document.createElement('div');
+    buttonRow.style.cssText = 'display: flex; gap: 6px;';
+    buttonRow.appendChild(startBtn);
+    buttonRow.appendChild(resetBtn);
     if (hnState.pickStreet) {
       const hint = document.createElement('div');
       hint.textContent = L('Până la Start, WME merge ca de obicei (un număr, manual). După Start: strada selectată sau, fără selecție, cea de la primul click.', 'Until Start, WME works as usual (one number, by hand). After Start: the selected street or, with nothing selected, the one at the first click.');
       hint.style.cssText = 'max-width: 210px; margin-bottom: 8px; opacity: 0.8;';
       body.appendChild(hint);
     }
-    body.appendChild(startBtn);
+    body.appendChild(buttonRow);
   }
 
   async function hnStartSequence() {
@@ -24117,6 +24497,20 @@
     return { turns, total: pairs.size, bad, pairList };
   }
 
+  // A U-turn goes back onto the entry segment itself (or WME flags it so).
+  function jbIsUTurn(pair) {
+    return !!pair.rep.isUTurn || pair.from === pair.to;
+  }
+
+  // 'ok' = every pair allowed, 'uturn' = only U-turns closed (orange: usually
+  // intended), 'bad' = something else closed (red).
+  const JB_UTURN_COLOR = '#f08c00';
+  function jbLevel(pairList) {
+    const closed = (pairList || []).filter((p) => !p.ok);
+    if (!closed.length) return 'ok';
+    return closed.every(jbIsUTurn) ? 'uturn' : 'bad';
+  }
+
   // JBs created / changed and not saved yet (legacy model: isNew / isUpdated).
   function jbUnsavedIds() {
     const col = window.W && window.W.model && window.W.model.bigJunctions;
@@ -24153,7 +24547,7 @@
     // v0.81.0: the check can also be asked for by hand (button / symbol), so
     // a JB with every pair allowed gets a green "all good" header.
     const allOk = mode !== 'saved' && entries.length === 1 && !entries[0].bad.length;
-    alert.setAttribute('variant', mode === 'saved' ? 'danger' : allOk ? 'success' : 'warning');
+    alert.setAttribute('variant', mode === 'saved' && entries.some((e) => jbLevel(e.pairList) === 'bad') ? 'danger' : allOk ? 'success' : 'warning');
     alert.style.cssText = 'flex:1; min-width:0;';
     const at = document.createElement('span');
     at.setAttribute('slot', 'header');
@@ -24222,6 +24616,7 @@
         if (!byFrom.has(p.from)) byFrom.set(p.from, []);
         byFrom.get(p.from).push(p);
       });
+      const closedStyle = jbLevel(e.pairList) === 'uturn' ? 'border:1px solid rgba(240,140,0,0.9); background:rgba(240,140,0,0.22);' : 'border:1px solid rgba(229,72,77,0.85); background:rgba(229,72,77,0.22);';
       byFrom.forEach((list, from) => {
         const row = document.createElement('div');
         row.style.cssText = `border-top:1px solid ${t.menuBorder}; padding:6px 2px; margin-top:6px;`;
@@ -24236,14 +24631,14 @@
           const r = p.rep;
           // A U-turn goes back onto the entry segment itself: no street name
           // (it only confuses), an explicit label instead.
-          const isU = !!r.isUTurn || p.from === p.to;
+          const isU = jbIsUTurn(p);
           chip.textContent = `${p.ok ? '✓' : '✕'} ${isU ? L('↩ U-turn (către ea însăși)', '↩ U-turn (to itself)') : `${jbSegName(p.to)}${side(p.to)}`}`;
           const alts = r.alts > 1 ? L(` · ${r.alts} trasee posibile`, ` · ${r.alts} possible routes`) : '';
           const info = L(`segment ${p.from} → ${p.to}${r.isUTurn ? ' · întoarcere (U-turn)' : ''}${alts}`, `segment ${p.from} → ${p.to}${r.isUTurn ? ' · U-turn' : ''}${alts}`);
           chip.title = p.ok ? `${L('permis', 'allowed')} · ${info}` : `${jbReason(r)} · ${info}`;
           chip.style.cssText = p.ok
             ? 'padding:1px 8px; border-radius:10px; border:1px solid rgba(46,160,67,0.7); background:rgba(46,160,67,0.16); cursor:default;'
-            : 'padding:1px 8px; border-radius:10px; border:1px solid rgba(229,72,77,0.85); background:rgba(229,72,77,0.22); font-weight:600; cursor:default;';
+            : `padding:1px 8px; border-radius:10px; ${closedStyle} font-weight:600; cursor:default;`;
           chip.addEventListener('mouseenter', () => jbShowRoute(r));
           chip.addEventListener('mouseleave', jbClearRoute);
           chips.appendChild(chip);
@@ -24483,7 +24878,8 @@
         jbState.syms.set(it.id, s);
       }
       const bad = it.r.bad.length;
-      const bg = !it.r.total ? '#8a8f98' : bad ? '#e5484d' : '#2ea043';
+      const closedColor = jbLevel(it.r.pairList) === 'uturn' ? JB_UTURN_COLOR : '#e5484d';
+      const bg = !it.r.total ? '#8a8f98' : bad ? closedColor : '#2ea043';
       const ch = !it.r.total ? '?' : bad ? '⚠' : '✔';
       const title = `Junction Box: ${jbStatusText(it.r)}${L(' - click pentru detalii', ' - click for details')}`;
       if (s.el.style.background !== bg) s.el.style.background = bg;
@@ -26661,6 +27057,7 @@
     plPoll();
     setInterval(perfFn('plPoll', plPoll), PL_POLL_MS);
     rcInit();
+    clsInit();
     gTrafficInit();
     emPoll();
     setInterval(perfFn('emPoll', emPoll), EM_POLL_MS);
