@@ -23,6 +23,11 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-13 - v0.95.4 - Inversare noduri: viraje cu voce / semne puse manual (WME Bug fix)
+
+- Reparat: un segment cu un viraj care are instrucțiuni puse manual (ex. semne „E85 / 2 Roman”) nu se putea inversa („direction cannot be null”). Instrucțiunile se copiază acum identic, prin datele interne WME.
+- Mesajele despre un viraj care nu poate fi refăcut spun străzile și segmentele („dinspre „DN2” (…) spre …”), nu codul virajului.
+
 ## 2026-12-13 - v0.95.3 - Inversarea nodurilor păstrează virajele interzise
 
 - Reparat: după inversare, un viraj interzis spre sau dinspre segment putea deveni permis. Virajele interzise nu erau citite; acum sunt memorate și refăcute. Verifică virajele segmentelor inversate cu versiunile anterioare.

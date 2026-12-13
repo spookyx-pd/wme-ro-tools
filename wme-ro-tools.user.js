@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.95.3
+// @version      0.95.4
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.95.3';
+  const SCRIPT_VERSION = '0.95.4';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -5523,7 +5523,10 @@
   // `Turns.updateTurn` writes only BLOCKED / FREE restrictions. A turn with
   // another kind ("difficult turn") is rewritten with WME's own SetTurn
   // action, from WME's turn data taken before the reversal (v0.95.1).
-  const rvnSdkCanWrite = (t) => (t.restrictions || []).every((r) => r.defaultType === 'BLOCKED' || r.defaultType === 'FREE');
+  // "WME Bug fix" (v0.95.4): hand-set turn guidance does not round-trip either:
+  // the SDK reads a road shield with `direction: null` and `updateTurn` refuses
+  // to write it back.
+  const rvnSdkCanWrite = (t) => !t.turnGuidance && (t.restrictions || []).every((r) => r.defaultType === 'BLOCKED' || r.defaultType === 'FREE');
 
   function rvnSetTurnAction() {
     try {
@@ -5559,8 +5562,9 @@
   function rvnOtherTurnsBlock(turns) {
     const list = turns.filter((t) => !rvnSdkCanWrite(t) && rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd));
     if (!list.length) return '';
-    if (!rvnSetTurnAction() || list.some((t) => !rvnTurnData(t))) {
-      return L('Un viraj al segmentului e marcat „Viraj Dificil” (sau altă restricție specială) și nu îl pot reface.', 'A turn of the segment is marked "difficult turn" (or has another special restriction) and I cannot restore it.');
+    const stuck = rvnSetTurnAction() ? list.find((t) => !rvnTurnData(t)) : list[0];
+    if (stuck) {
+      return L(`Virajul ${rvnTurnName(stuck)} are „Viraj Dificil”, altă restricție specială sau voce / semne puse manual și nu îl pot reface.`, `The turn ${rvnTurnName(stuck)} has "difficult turn", another special restriction or hand-set voice / signs and I cannot restore it.`);
     }
     const user = window.W.loginManager && window.W.loginManager.user;
     if (list.some((t) => t.restrictions.some((r) => r.defaultType === 'DIFFICULT')) && user && typeof user.canEditDifficultTurns === 'function' && !user.canEditDifficultTurns()) {
@@ -5799,6 +5803,20 @@
 
   // A turn of the segment by id, forbidden ones included.
   const rvnTurnById = (sid, turnId) => rvnTurnsOf(sid).find((t) => t.id === turnId) || null;
+
+  // A turn in words, for the messages: street names, not just the turn id.
+  function rvnTurnName(t) {
+    const one = (sid) => {
+      let name = '';
+      try {
+        name = String(sdk.DataModel.Streets.getById({ streetId: rvnStreetId(sid) }).name || '').trim();
+      } catch (e) {
+        // no street name
+      }
+      return name ? `„${name}” (${sid})` : `${sid}`;
+    };
+    return L(`dinspre ${one(t.fromSegmentId)} spre ${one(t.toSegmentId)}`, `from ${one(t.fromSegmentId)} to ${one(t.toSegmentId)}`);
+  }
 
   // What `updateTurn` can write, and the full state (plus the lanes).
   const rvnTurnBase = (t) => JSON.stringify({ a: !!t.isAllowed, r: t.restrictions || [], g: t.turnGuidance || null });
@@ -6361,10 +6379,9 @@
       // Snapshots (plain values, taken before anything changes).
       const turnsBefore = rvnTurnsOf(id).map((t) => ({
         nid: rvnNewTurnId(t, id),
-        id: t.id,
+        name: rvnTurnName(t),
         allowed: !!t.isAllowed,
         restrictions: JSON.parse(JSON.stringify(t.restrictions || [])),
-        guidance: t.turnGuidance ? JSON.parse(JSON.stringify(t.turnGuidance)) : null,
         base: rvnTurnBase(t),
         state: rvnTurnState(t),
         relevant: rvnDirOk(t.fromSegmentId, t.fromSegmentFwd) && rvnDirOk(t.toSegmentId, t.toSegmentFwd),
@@ -6396,7 +6413,7 @@
       [oldFrom.nodeId, oldTo.nodeId].forEach((nodeId) => {
         T.getTurnsThroughNode({ nodeId }).forEach((t) => {
           if (!t.lanes) return;
-          lanesBefore.push({ id: t.id, nid: rvnNewTurnId(t, id), from: t.lanes.fromLaneIndex, to: t.lanes.toLaneIndex, lanes: rvnLanes(t), text: rvnLanesText(t) });
+          lanesBefore.push({ name: rvnTurnName(t), nid: rvnNewTurnId(t, id), from: t.lanes.fromLaneIndex, to: t.lanes.toLaneIndex, lanes: rvnLanes(t), text: rvnLanesText(t) });
         });
       });
       const laneCounts = (sid) => {
@@ -6451,13 +6468,12 @@
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
           const cur = rvnTurnById(id, tb.nid);
-          if (!cur) return fail(L(`Virajul ${tb.id} nu mai există după inversare.`, `Turn ${tb.id} no longer exists after the reversal.`));
+          if (!cur) return fail(L(`Virajul ${tb.name} nu mai există după inversare.`, `The turn ${tb.name} no longer exists after the reversal.`));
           if (tb.data || rvnTurnBase(cur) === tb.base) continue; // `data`: written after the lanes
           try {
-            // WME refuses `turnGuidance: null` ("Not allowed to update the turn guidance").
-            T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, ...(tb.guidance ? { turnGuidance: tb.guidance } : {}) });
+            T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions });
           } catch (e) {
-            return fail(L(`Virajul ${tb.id} nu a putut fi refăcut (WME: ${(e && e.message) || e}).`, `Turn ${tb.id} could not be restored (WME: ${(e && e.message) || e}).`));
+            return fail(L(`Virajul ${tb.name} nu a putut fi refăcut (WME: ${(e && e.message) || e}).`, `The turn ${tb.name} could not be restored (WME: ${(e && e.message) || e}).`));
           }
         }
         // Lane counts first (a turn cannot get lanes without them), then the
@@ -6492,8 +6508,8 @@
           if (!cur || rvnLanes(cur) !== lb.lanes) {
             return fail(
               L(
-                `Benzile virajului ${lb.id} nu au putut fi refăcute identic: erau ${lb.text}, acum ${rvnLanesText(cur)}${why()}.`,
-                `The lanes of turn ${lb.id} could not be restored identically: were ${lb.text}, now ${rvnLanesText(cur)}${why()}.`
+                `Benzile virajului ${lb.name} nu au putut fi refăcute identic: erau ${lb.text}, acum ${rvnLanesText(cur)}${why()}.`,
+                `The lanes of the turn ${lb.name} could not be restored identically: were ${lb.text}, now ${rvnLanesText(cur)}${why()}.`
               )
             );
           }
@@ -6512,7 +6528,7 @@
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
           const cur = rvnTurnById(id, tb.nid);
-          if (!cur || rvnTurnState(cur) !== tb.state) return fail(L(`Virajul ${tb.id} nu a putut fi refăcut identic.`, `Turn ${tb.id} could not be restored identically.`));
+          if (!cur || rvnTurnState(cur) !== tb.state) return fail(L(`Virajul ${tb.name} nu a putut fi refăcut identic.`, `The turn ${tb.name} could not be restored identically.`));
         }
         // Nodes may get new ids (unsaved ones), so what counts is that the
         // turns between the OTHER segments at each node did not change.
