@@ -23,6 +23,14 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-13 - v0.95.3 - Inversarea nodurilor păstrează virajele interzise
+
+- Reparat: după inversare, un viraj interzis spre sau dinspre segment putea deveni permis. Virajele interzise nu erau citite; acum sunt memorate și refăcute. Verifică virajele segmentelor inversate cu versiunile anterioare.
+
+## 2026-12-11 - v0.95.2 - Adrese de actualizare în antet
+
+- `@downloadURL` și `@updateURL` (Greasy Fork): și o copie lipită de mână în Tampermonkey știe de unde se actualizează și arată pagina scriptului.
+
 ## 2026-12-11 - v0.95.1 - Inversarea nodurilor păstrează „Viraj Dificil”
 
 - Bug: segmentele cu un viraj marcat „Viraj Dificil” nu se puteau inversa („defaultType must be BLOCKED or FREE”). Acum virajul e pus la loc cu restricția lui.

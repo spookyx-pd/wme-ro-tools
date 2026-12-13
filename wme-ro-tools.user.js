@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.95.1
+// @version      0.95.3
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -9,6 +9,8 @@
 // @license      MIT
 // @homepageURL  https://github.com/spookyx-pd/wme-ro-tools
 // @supportURL   https://greasyfork.org/ro/scripts/601073-wme-ro-tools/feedback
+// @downloadURL  https://update.greasyfork.org/scripts/601073/WME%20RO%20Tools.user.js
+// @updateURL    https://update.greasyfork.org/scripts/601073/WME%20RO%20Tools.meta.js
 // @match        https://www.waze.com/*/editor*
 // @match        https://www.waze.com/editor*
 // @match        https://beta.waze.com/*editor*
@@ -44,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.95.1';
+  const SCRIPT_VERSION = '0.95.3';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -5778,12 +5780,25 @@
     return `${t.fromSegmentId}${t.fromSegmentId === sid ? rvnFlip(a) : a}${t.toSegmentId}${t.toSegmentId === sid ? rvnFlip(b) : b}`;
   }
 
+  // `getTurnsFromSegment`, `getTurnsToSegment` and `getById` only know the
+  // allowed turns; the forbidden ones are listed by the node (v0.95.3).
   function rvnTurnsOf(sid) {
     const T = sdk.DataModel.Turns;
+    const seg = rvnSeg(sid);
     const m = new Map();
-    [...T.getTurnsFromSegment({ segmentId: sid }), ...T.getTurnsToSegment({ segmentId: sid })].forEach((t) => m.set(t.id, t));
+    const add = (t) => m.set(t.id, t);
+    T.getTurnsFromSegment({ segmentId: sid }).forEach(add);
+    T.getTurnsToSegment({ segmentId: sid }).forEach(add);
+    (seg ? [seg.fromNodeId, seg.toNodeId] : []).forEach((nodeId) => {
+      T.getTurnsThroughNode({ nodeId })
+        .filter((t) => t.fromSegmentId === sid || t.toSegmentId === sid)
+        .forEach(add);
+    });
     return [...m.values()];
   }
+
+  // A turn of the segment by id, forbidden ones included.
+  const rvnTurnById = (sid, turnId) => rvnTurnsOf(sid).find((t) => t.id === turnId) || null;
 
   // What `updateTurn` can write, and the full state (plus the lanes).
   const rvnTurnBase = (t) => JSON.stringify({ a: !!t.isAllowed, r: t.restrictions || [], g: t.turnGuidance || null });
@@ -6435,11 +6450,12 @@
         // Turns: connecting created default ones; put every drivable turn back.
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
-          const cur = T.getById({ turnId: tb.nid });
+          const cur = rvnTurnById(id, tb.nid);
           if (!cur) return fail(L(`Virajul ${tb.id} nu mai există după inversare.`, `Turn ${tb.id} no longer exists after the reversal.`));
           if (tb.data || rvnTurnBase(cur) === tb.base) continue; // `data`: written after the lanes
           try {
-            T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, turnGuidance: tb.guidance });
+            // WME refuses `turnGuidance: null` ("Not allowed to update the turn guidance").
+            T.updateTurn({ turnId: tb.nid, isAllowed: tb.allowed, restrictions: tb.restrictions, ...(tb.guidance ? { turnGuidance: tb.guidance } : {}) });
           } catch (e) {
             return fail(L(`Virajul ${tb.id} nu a putut fi refăcut (WME: ${(e && e.message) || e}).`, `Turn ${tb.id} could not be restored (WME: ${(e && e.message) || e}).`));
           }
@@ -6488,14 +6504,14 @@
         // Turns with "difficult turn" etc.: WME's own action, whole data.
         for (const tb of turnsBefore) {
           if (!tb.relevant || !tb.data) continue;
-          const cur = T.getById({ turnId: tb.nid });
+          const cur = rvnTurnById(id, tb.nid);
           if (!cur || rvnTurnState(cur) === tb.state) continue; // checked below
           const SetTurn = rvnSetTurnAction();
           window.W.model.actionManager.add(new SetTurn(window.W.model.getTurnGraph(), rvnWmeTurn(cur).withTurnData(tb.data)));
         }
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
-          const cur = T.getById({ turnId: tb.nid });
+          const cur = rvnTurnById(id, tb.nid);
           if (!cur || rvnTurnState(cur) !== tb.state) return fail(L(`Virajul ${tb.id} nu a putut fi refăcut identic.`, `Turn ${tb.id} could not be restored identically.`));
         }
         // Nodes may get new ids (unsaved ones), so what counts is that the
