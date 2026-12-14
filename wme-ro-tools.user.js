@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.95.4
+// @version      0.95.5
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.95.4';
+  const SCRIPT_VERSION = '0.95.5';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -5525,8 +5525,9 @@
   // action, from WME's turn data taken before the reversal (v0.95.1).
   // "WME Bug fix" (v0.95.4): hand-set turn guidance does not round-trip either:
   // the SDK reads a road shield with `direction: null` and `updateTurn` refuses
-  // to write it back.
-  const rvnSdkCanWrite = (t) => !t.turnGuidance && (t.restrictions || []).every((r) => r.defaultType === 'BLOCKED' || r.defaultType === 'FREE');
+  // to write it back. Neither does a hand-set instruction type ("Continue"...):
+  // `updateTurn` ignores it (v0.95.5).
+  const rvnSdkCanWrite = (t) => !t.turnGuidance && !t.instructionOpCode && (t.restrictions || []).every((r) => r.defaultType === 'BLOCKED' || r.defaultType === 'FREE');
 
   function rvnSetTurnAction() {
     try {
@@ -5818,8 +5819,8 @@
     return L(`dinspre ${one(t.fromSegmentId)} spre ${one(t.toSegmentId)}`, `from ${one(t.fromSegmentId)} to ${one(t.toSegmentId)}`);
   }
 
-  // What `updateTurn` can write, and the full state (plus the lanes).
-  const rvnTurnBase = (t) => JSON.stringify({ a: !!t.isAllowed, r: t.restrictions || [], g: t.turnGuidance || null });
+  // What a turn carries besides its lanes, and the full state with them.
+  const rvnTurnBase = (t) => JSON.stringify({ a: !!t.isAllowed, r: t.restrictions || [], g: t.turnGuidance || null, o: t.instructionOpCode || null });
   const rvnTurnState = (t) => `${rvnTurnBase(t)}${rvnLanes(t)}`;
 
   function rvnDirOk(segId, fwd) {
@@ -5964,7 +5965,7 @@
       const err = off(m.s);
       const shaped = err <= HNF_MIRROR_TOL_M && (shift <= HNF_MIN_SHIFT_M || err <= shift / 4);
       const sided = (h.side === 1 || h.side === 2) && a.d > HNF_SIDE_MIN_M;
-      rows.push({ h, shift, shaped, sided, mirrored: shaped && !(sided && h.side === a.side), back: m.s, len: b.len });
+      rows.push({ h, shift, shaped, sided, mirrored: shaped && !(sided && h.side === a.side), back: m.s, len: b.len, off, own: a.s, dest: b.s, wrong: sided && h.side !== a.side });
     });
     // Without a usable side: a point shared with a number that is not
     // mirrored is an access point somebody chose.
@@ -5973,18 +5974,64 @@
     });
     const match = rows.filter((r) => r.mirrored);
     const bad = match.filter((r) => r.shift > HNF_MIN_SHIFT_M);
-    if (!bad.some((r) => r.shift > HNF_MAYBE_SHIFT_M)) return null;
+    const found = bad.some((r) => r.shift > HNF_MAYBE_SHIFT_M);
+    const target = (r, back) => {
+      const margin = Math.min(1, r.len / 2); // stay off the nodes
+      return hnfPointAt(coords, Math.max(margin, Math.min(r.len - margin, back)));
+    };
+    const moved = (r, back) => ({ id: r.h.id, number: r.h.number, p: r.h.p, to: target(r, back) });
+    const split = hnfSplit(rows);
+    if (split && split.fitted > (found ? bad.length : 0)) {
+      return { level: 'maybe', split: true, forced, targets: split.rows.map((r) => moved(r, split.back(r))) };
+    }
+    if (!found) return null;
     const proven = bad.filter((r) => r.sided).length; // wrong side too
     const sure = proven >= 3 || (proven === 2 && match.length >= rows.length * 0.8);
-    const target = (r) => {
-      const margin = Math.min(1, r.len / 2); // stay off the nodes
-      return hnfPointAt(coords, Math.max(margin, Math.min(r.len - margin, r.back)));
-    };
     return {
       level: sure ? 'sure' : 'maybe',
       forced,
-      targets: (sure ? match.filter((r) => r.shift > HNF_EXACT_M) : bad).map((r) => ({ id: r.h.id, number: r.h.number, p: r.h.p, to: target(r) })),
+      targets: (sure ? match.filter((r) => r.shift > HNF_EXACT_M) : bad).map((r) => moved(r, r.back)),
     };
+  }
+
+  // Two reversed segments joined afterwards (v0.95.5): the points are mirrored
+  // inside each part, not over the whole line, so the split `x` (metres from
+  // A) is fitted from the numbers. Accepted only with 80% of them fitting, two
+  // on each side of `x` and three displaced ones on the wrong side of the road.
+  // Returns null or { fitted, rows, back(r) }.
+  const HNF_SPLIT_END_M = 10;
+  function hnfSplit(rows) {
+    if (rows.length < 4) return null;
+    const len = rows[0].len;
+    const backAt = (x, r) => (r.dest <= x ? x - r.dest : x + len - r.dest);
+    const fits = (x, r) => {
+      const err = r.off(backAt(x, r));
+      return err <= HNF_MIRROR_TOL_M && (r.shift <= HNF_MIN_SHIFT_M || err <= r.shift / 4);
+    };
+    let best = null;
+    const attempt = (x) => {
+      if (x < HNF_SPLIT_END_M || x > len - HNF_SPLIT_END_M) return;
+      const fit = rows.filter((r) => fits(x, r));
+      const err = fit.reduce((n, r) => n + r.off(backAt(x, r)), 0);
+      if (!best || fit.length > best.fit.length || (fit.length === best.fit.length && err < best.err)) best = { x, fit, err };
+    };
+    rows.forEach((r) => {
+      attempt(r.own + r.dest);
+      attempt(r.own + r.dest - len);
+    });
+    if (!best || !best.fit.length) return null;
+    // Refine with the mean of what the fitting numbers ask for.
+    const { x: seed, fit: seedFit } = best;
+    attempt(seedFit.reduce((n, r) => n + r.own + r.dest - (r.dest <= seed ? 0 : len), 0) / seedFit.length);
+    const { x, fit } = best;
+    const first = fit.filter((r) => r.dest <= x).length;
+    if (fit.length < rows.length * 0.8 || first < 2 || fit.length - first < 2) return null;
+    if (fit.filter((r) => r.wrong && r.shift > HNF_MAYBE_SHIFT_M).length < 3) return null;
+    const back = (r) => backAt(x, r);
+    // A displaced wrong-side number that does not fit well still moves if the
+    // un-mirrored place is much closer to it than where its point is now.
+    const list = rows.filter((r) => r.wrong && r.shift > HNF_MIN_SHIFT_M && (fit.includes(r) || r.off(back(r)) < r.shift / 4));
+    return { fitted: fit.length, rows: list, back };
   }
 
   // ---- Numbers tied to the far carriageway (v0.85.0) ----------------------
@@ -7153,13 +7200,12 @@
     menu.addEventListener('mouseleave', hnfScheduleHideMenu);
     ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => menu.addEventListener(n, (ev) => ev.stopPropagation()));
     if (r.targets.length) {
-      card.row(
-        'ℹ️',
-        '',
-        sure
-          ? L('Punctele de pe drum sunt în oglindă față de numere - de obicei după inversarea nodurilor.', 'The points on the road are mirrored relative to the numbers - usually after reversing the nodes.')
-          : L('Un număr are punctul de pe drum în oglindă. Poate fi o inversare sau o poziție aleasă intenționat: verifică pe hartă.', 'One number has its point on the road mirrored. It may be a reversal or intended: check on the map.')
-      );
+      const why = () => {
+        if (r.split) return L('Punctele de pe drum sunt în oglindă separat pe două porțiuni ale segmentului - probabil au fost inversate două segmente, apoi unite. Verifică pe hartă după reparare.', 'The points on the road are mirrored separately on two parts of the segment - probably two segments were reversed and then joined. Check on the map after fixing.');
+        if (sure) return L('Punctele de pe drum sunt în oglindă față de numere - de obicei după inversarea nodurilor.', 'The points on the road are mirrored relative to the numbers - usually after reversing the nodes.');
+        return L('Un număr are punctul de pe drum în oglindă. Poate fi o inversare sau o poziție aleasă intenționat: verifică pe hartă.', 'One number has its point on the road mirrored. It may be a reversal or intended: check on the map.');
+      };
+      card.row('ℹ️', '', why());
       card.row('🏠', L('Numere', 'Numbers'), hnfNumbersText(r.targets));
     }
     if (r.across.length) {

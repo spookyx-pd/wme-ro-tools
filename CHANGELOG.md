@@ -23,6 +23,11 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-14 - v0.95.5 - Inversare noduri păstrează „Continuă”; detector de numere în oglindă pe porțiuni
+
+- Reparat: la inversare se pierdea tipul de instrucțiune pus manual pe viraj (ex. promptul de voce „Continuă”), dacă virajul nu avea și semne sau text. Verifică virajele segmentelor inversate cu versiunile anterioare.
+- Detectorul de numere de imobil deplasate prinde și segmentele unde punctele sunt în oglindă separat pe două porțiuni (segmente inversate, apoi unite). Apar „de verificat”.
+
 ## 2026-12-13 - v0.95.4 - Inversare noduri: viraje cu voce / semne puse manual (WME Bug fix)
 
 - Reparat: un segment cu un viraj care are instrucțiuni puse manual (ex. semne „E85 / 2 Roman”) nu se putea inversa („direction cannot be null”). Instrucțiunile se copiază acum identic, prin datele interne WME.
