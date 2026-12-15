@@ -23,6 +23,10 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-16 - v0.95.7 - Zonă școlară: mânerele rămân active peste locuri și arii
+
+- Fix: când zona școlară selectată se suprapunea cu un loc sau o arie, mânerul de mutare și punctele geometriei nu mai răspundeau (trebuia dezactivat stratul Locuri). Stratul zonelor școlare e ținut acum deasupra cât timp un pericol e selectat și revine la locul lui la deselectare (WME Bug fix).
+
 ## 2026-12-15 - v0.95.6 - Adaptare la WME 2.385 / SDK: eveniment de selecție, insigna drumului prin SDK, adresă cu addressData
 
 - Verificat pe WME 2.385: toate metodele SDK folosite există și scriptul pornește fără erori.

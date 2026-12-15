@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.95.6
+// @version      0.95.7
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.95.6';
+  const SCRIPT_VERSION = '0.95.7';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -18745,6 +18745,39 @@
   // setting toggled, a selection made while the event was not delivered).
   // ---------------------------------------------------------------------
 
+  // WME Bug fix: the school-zone layer sits at the bottom of the shared SVG
+  // root (its z-index is raised on selection, but the SVG group order is not),
+  // so place/area polygons swallow the clicks meant for the selected zone's
+  // move handle and vertices. While a hazard is selected the layer's group
+  // goes last in the SVG (= on top); it returns to its place on deselect.
+  const szLift = { g: null, next: null };
+  function szLiftRestore() {
+    const { g, next } = szLift;
+    szLift.g = null;
+    szLift.next = null;
+    if (!g || !g.parentNode) return;
+    const parent = g.parentNode;
+    if (next && next.parentNode === parent) parent.insertBefore(g, next);
+    else parent.appendChild(g);
+  }
+  function szLiftUpdate(sel) {
+    try {
+      if (!(sel && sel.objectType === 'permanentHazard')) {
+        if (szLift.g) szLiftRestore();
+        return;
+      }
+      if (szLift.g) return;
+      const layer = window.W.map.getLayers().find((l) => l.name === 'permanent_hazard_school_zones');
+      const g = layer && layer.id && document.getElementById(layer.id + '_root');
+      if (!g || !g.parentNode || g.parentNode.lastChild === g) return;
+      szLift.g = g;
+      szLift.next = g.nextSibling;
+      g.parentNode.appendChild(g);
+    } catch (e) {
+      // WME internals changed - leave the layer as it is
+    }
+  }
+
   function checkSelection() {
     let sel = null;
     try {
@@ -18752,6 +18785,7 @@
     } catch (e) {
       sel = null;
     }
+    szLiftUpdate(sel);
 
     const isSingleNode = sel && sel.objectType === 'node' && sel.ids && sel.ids.length === 1;
     const isSingleSegment = sel && sel.objectType === 'segment' && sel.ids && sel.ids.length === 1;
