@@ -23,6 +23,13 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-15 - v0.95.6 - Adaptare la WME 2.385 / SDK: eveniment de selecție, insigna drumului prin SDK, adresă cu addressData
+
+- Verificat pe WME 2.385: toate metodele SDK folosite există și scriptul pornește fără erori.
+- Selecția segmentului / nodului e detectată imediat prin evenimentul SDK `wme-selection-changed` (înainte: verificare la 350 ms); verificarea periodică rămâne doar ca plasă de siguranță, la 1 s - mai puțin consum de procesor.
+- „Insigna drumului din nume” folosește `Streets.updateStreet` (signType / signText, acceptate de SDK din WME 2.383), cu revenire la acțiunea internă pe versiuni vechi.
+- Schimbarea adresei segmentului (majuscule păstrate, nume local / cod, setare stradă) trece prin `addressData`, forma nouă a SDK (cea veche e depreciată).
+
 ## 2026-12-14 - v0.95.5 - Inversare noduri păstrează „Continuă”; detector de numere în oglindă pe porțiuni
 
 - Reparat: la inversare se pierdea tipul de instrucțiune pus manual pe viraj (ex. promptul de voce „Continuă”), dacă virajul nu avea și semne sau text. Verifică virajele segmentelor inversate cu versiunile anterioare.

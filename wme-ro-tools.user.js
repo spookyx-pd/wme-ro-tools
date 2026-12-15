@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.95.5
+// @version      0.95.6
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.95.5';
+  const SCRIPT_VERSION = '0.95.6';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -1055,8 +1055,9 @@
     perfState.timer = setInterval(() => perfRender(box), 1000);
   }
 
-  // Selection-change poll interval - no confirmed SDK event for this.
-  const SELECTION_POLL_MS = 350;
+  // Safety-net poll for the selection (the `wme-selection-changed` event does
+  // the real work, see "Selection detection").
+  const SELECTION_POLL_MS = 1000;
 
   // Poll interval for detecting whether the WME sidebar (#sidebar) is
   // hidden/collapsed, used by the "keep sidebar open" option.
@@ -9962,7 +9963,7 @@
       seg = null;
     }
     if (!seg) return res;
-    const fields = { segmentId };
+    const fields = {};
     const prim = cfxTyped(seg.primaryStreetId);
     const alts = (seg.alternateStreetIds || []).map((id) => ({ id, hit: cfxTyped(id) }));
     if (!prim && !alts.some((a) => a.hit)) return res;
@@ -9981,7 +9982,7 @@
           return a.id;
         });
       }
-      if (fields.primaryStreetId != null || fields.alternateStreetIds) sdk.DataModel.Segments.updateAddress(fields);
+      if (fields.primaryStreetId != null || fields.alternateStreetIds) sdk.DataModel.Segments.updateAddress({ segmentId, addressData: fields });
     } catch (e) {
       console.error(`${SCRIPT_NAME}: majusculele din numele străzii nu au putut fi păstrate.`, e);
       return { fixed: [], failed: [(prim && prim.raw) || (alts.find((a) => a.hit) || { hit: { raw: '?' } }).hit.raw] };
@@ -12116,13 +12117,11 @@
   // "300"; DJ / DN → number only; A1… → Autostradă; E60… → European; DEX →
   // Drum Expres. The name code is parsed by `tiParseShieldCode` (same
   // conventions as the existing RO data: A / E / DEx keep the prefix).
-  // The SDK's `Streets.updateStreet` only applies `direction` (checked in the
-  // WME bundle), so the edit goes through WME's own action: the native
-  // shield dialog adds `UpdateStreetRoadShield`, a plain subclass of
-  // `Waze/Action/UpdateObject` (only the log description differs). Tested in
-  // the sandbox: the street gets signType / signText, 1 unsaved change,
-  // Undo restores it. A street is shared by every segment that carries it,
-  // exactly as with the native dialog.
+  // Applied with `Streets.updateStreet` (WME >= 2.383; before that WME's own
+  // `UpdateStreetRoadShield` action, see `rsApplyLegacy`). The street gets
+  // signType / signText, 1 unsaved change, Undo restores it. A street is
+  // shared by every segment that carries it, exactly as with the native
+  // dialog.
   // ---------------------------------------------------------------------
   const RS_POLL_MS = 600;
   const RS_BTN_ID = 'wme-ro-tools-rs-btn';
@@ -12179,24 +12178,43 @@
     return out;
   }
 
-  function rsApply(cands) {
+  // Sets the shield with the SDK (`Streets.updateStreet` takes signType /
+  // signText since WME 2.383; one unsaved change, native change-log text,
+  // checked live on 2.385). Older WME builds only applied `direction`: the
+  // fallback runs WME's own action, as the native shield dialog does.
+  function rsApplyLegacy(c) {
     const Wm = window.W && window.W.model;
     const req = window.require;
-    if (!Wm || typeof req !== 'function') return 0;
+    if (!Wm || typeof req !== 'function') return false;
     const UpdateObject = req('Waze/Action/UpdateObject');
+    const street = Wm.streets.getObjectById(c.streetId);
+    if (!street || street.getAttribute('signType') != null) return false;
+    // Like WME's UpdateStreetRoadShield: only the change-log text differs
+    // (UpdateObject regenerates `_description` lazily, so override it).
+    const desc = L(`Insignă de drum pentru ${c.name}: ${RS_SIGN_NAMES[c.signType]} „${c.signText}”`, `Road shield for ${c.name}: ${RS_SIGN_NAMES[c.signType]} "${c.signText}"`);
+    class RsShieldAction extends UpdateObject {
+      generateDescription() {
+        this._description = desc;
+      }
+    }
+    return Wm.actionManager.add(new RsShieldAction(street, { signType: c.signType, signText: c.signText })) !== false;
+  }
+
+  function rsApply(cands) {
     let n = 0;
     for (const c of cands) {
-      const street = Wm.streets.getObjectById(c.streetId);
-      if (!street || street.getAttribute('signType') != null) continue;
-      // Like WME's UpdateStreetRoadShield: only the change-log text differs
-      // (UpdateObject regenerates `_description` lazily, so override it).
-      const desc = L(`Insignă de drum pentru ${c.name}: ${RS_SIGN_NAMES[c.signType]} „${c.signText}”`, `Road shield for ${c.name}: ${RS_SIGN_NAMES[c.signType]} "${c.signText}"`);
-      class RsShieldAction extends UpdateObject {
-        generateDescription() {
-          this._description = desc;
-        }
+      let done = false;
+      try {
+        const cur = sdk.DataModel.Streets.getById({ streetId: c.streetId });
+        if (!cur || cur.signType != null) continue;
+        sdk.DataModel.Streets.updateStreet({ streetId: c.streetId, signType: c.signType, signText: c.signText });
+        const after = sdk.DataModel.Streets.getById({ streetId: c.streetId });
+        done = !!after && after.signType === c.signType && after.signText === c.signText;
+      } catch (e) {
+        done = false;
       }
-      if (Wm.actionManager.add(new RsShieldAction(street, { signType: c.signType, signText: c.signText })) !== false) n++;
+      if (!done) done = rsApplyLegacy(c);
+      if (done) n++;
     }
     return n;
   }
@@ -12349,7 +12367,7 @@
       return st && st.name === info.tail;
     });
     if (!hasTail) alts.push(csStreetNamed(info.tail, info.cityId).id);
-    sdk.DataModel.Segments.updateAddress({ segmentId: info.id, primaryStreetId: head.id, alternateStreetIds: alts });
+    sdk.DataModel.Segments.updateAddress({ segmentId: info.id, addressData: { primaryStreetId: head.id, alternateStreetIds: alts } });
     const after = sdk.DataModel.Segments.getById({ segmentId: info.id });
     if (!after || after.primaryStreetId !== head.id) throw new Error('primary street not applied');
     return head.id;
@@ -18721,8 +18739,10 @@
   }
 
   // ---------------------------------------------------------------------
-  // Selection detection (polling - no confirmed SDK event for "selection
-  // changed")
+  // Selection detection. `wme-selection-changed` (SDK, confirmed live on WME
+  // 2.385: fires within ~10 ms of a select / deselect, payload null) runs
+  // `checkSelection` at once; the slow poll below is only a safety net (a
+  // setting toggled, a selection made while the event was not delivered).
   // ---------------------------------------------------------------------
 
   function checkSelection() {
@@ -25927,7 +25947,7 @@
     const city = esCityFor(seg, cityName);
     let street = sdk.DataModel.Streets.getStreet({ streetName, cityId: city.id });
     if (!street) street = sdk.DataModel.Streets.addStreet({ streetName, cityId: city.id });
-    sdk.DataModel.Segments.updateAddress({ segmentId: seg.id, primaryStreetId: street.id });
+    sdk.DataModel.Segments.updateAddress({ segmentId: seg.id, addressData: { primaryStreetId: street.id } });
   }
 
   // City of the street proposed in the same suggestion (for the "set a name
@@ -27112,6 +27132,7 @@
     initTurnInstructionsHelper();
 
     setInterval(perfFn('checkSelection', checkSelection), SELECTION_POLL_MS);
+    sdk.Events.on({ eventName: 'wme-selection-changed', eventHandler: perfFn('checkSelection', checkSelection) });
     setInterval(perfFn('publishSidebarRefresh', () => {
       try {
         publishSidebarRefresh();
