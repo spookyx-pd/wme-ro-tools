@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.97.4
+// @version      0.97.5
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.97.4';
+  const SCRIPT_VERSION = '0.97.5';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -20105,8 +20105,8 @@
       'font-size:13px;',
       a.isRead === false ? urListSpan('●', 'color:#33ccff; flex:none;', L('Necitit', 'Unread')) : null,
       locked ? urListSpan('🔒', 'flex:none;', L('Nu îl poți edita', 'You cannot edit it')) : null,
-      urListSpan(props.title || '', 'font-weight:700; flex:none;'),
-      urListPerson(reporter, `margin-left:auto; padding-left:6px; font-size:12px; ${UR_LIST_CUT}`),
+      urListSpan(props.title || '', 'font-weight:700; flex:0 100 auto; overflow:hidden; text-overflow:ellipsis; min-width:0;', props.title || ''),
+      urListPerson(reporter, `margin-left:auto; padding-left:6px; font-size:12px; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; text-align:right; min-width:${reporter.length > 10 ? 'calc(11ch + 14px)' : 'max-content'};`),
     ));
     if (desc) box.appendChild(urListLine('', urListSpan(desc, `opacity:0.7; ${UR_LIST_CUT}`, desc)));
     if (a.cityName) {
@@ -20154,7 +20154,7 @@
       if (!document.getElementById(UR_LIST_STYLE_ID)) {
         const st = document.createElement('style');
         st.id = UR_LIST_STYLE_ID;
-        st.textContent = `.list-item-card-info:has(> .${UR_LIST_CLASS}) > :not(.${UR_LIST_CLASS}) { display: none !important; } .list-item-card-info:has(> .${UR_LIST_CLASS}) { min-width: 0; flex: 1 1 0; } .list-item-card-layout:has(.${UR_LIST_CLASS}) { position: relative; } .list-item-card-layout:has(.${UR_LIST_CLASS}) > .list-item-card-actions { position: absolute; right: 0; bottom: 0; margin: 0; } .${UR_LIST_CLASS} > :last-child { padding-right: 30px; } .${UR_LIST_CLASS}-rep { color: #5457c9; } .${UR_LIST_CLASS}-me { color: #1c7c4c; } [wz-theme="dark"] .${UR_LIST_CLASS}-rep { color: #aab4ff; } [wz-theme="dark"] .${UR_LIST_CLASS}-me { color: #5fd39a; }`;
+        st.textContent = `.list-item-card-info:has(> .${UR_LIST_CLASS}) > :not(.${UR_LIST_CLASS}) { display: none !important; } .list-item-card-info:has(> .${UR_LIST_CLASS}) { min-width: 0; flex: 1 1 0; } .list-item-card-layout:has(.${UR_LIST_CLASS}) { position: relative; } .list-item-card-layout:has(.${UR_LIST_CLASS}) > .list-item-card-actions { position: absolute; right: 0; bottom: 0; margin: 0; }  .list-item-card-layout:has(.${UR_LIST_CLASS}) { display: block; } .list-item-card-layout:has(.${UR_LIST_CLASS}) > :first-child { position: absolute; left: 0; top: 21px; } .${UR_LIST_CLASS} { min-height: 61px; } .${UR_LIST_CLASS} > :nth-child(n+2):nth-child(-n+4) { padding-left: 48px; } .${UR_LIST_CLASS} > :last-child { padding-right: 30px; } .${UR_LIST_CLASS}-rep { color: #5457c9; } .${UR_LIST_CLASS}-me { color: #1c7c4c; } [wz-theme="dark"] .${UR_LIST_CLASS}-rep { color: #aab4ff; } [wz-theme="dark"] .${UR_LIST_CLASS}-me { color: #5fd39a; }`;
         document.head.appendChild(st);
       }
       const M = window.W.model;

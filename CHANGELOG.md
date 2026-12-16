@@ -23,6 +23,11 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-16 - v0.97.5 - Lista de UR-uri: tipul problemei pe toată lățimea
+
+- Tipul problemei începe din stânga cardului, iar iconița stă de la rândul 2, cu textul pe lângă ea.
+- Un tip prea lung se taie cu „…”, ca numele raportorului să păstreze cel puțin 9 caractere.
+
 ## 2026-12-16 - v0.97.4 - Lista de UR-uri: contrast pe tema închisă
 
 - Text mai luminos pe tema închisă și iconiță de utilizator care se vede pe ambele teme.
