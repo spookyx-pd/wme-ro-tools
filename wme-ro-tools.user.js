@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.97.5
+// @version      0.97.6
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.97.5';
+  const SCRIPT_VERSION = '0.97.6';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -3247,13 +3247,11 @@
       return;
     }
 
-    const nodePix = sdk.Map.getPixelFromLonLat({ lonLat: { lon: liveLonLat[0], lat: liveLonLat[1] } });
+    const nodePix = fastPx(liveLonLat[0], liveLonLat[1]);
 
     // Update length badges and store each segment's screen-space bearing.
     state.segments.forEach((segInfo) => {
-      const anchorPix = sdk.Map.getPixelFromLonLat({
-        lonLat: { lon: segInfo.anchorLonLat[0], lat: segInfo.anchorLonLat[1] },
-      });
+      const anchorPix = fastPx(segInfo.anchorLonLat[0], segInfo.anchorLonLat[1]);
       const dx = anchorPix.x - nodePix.x;
       const dy = anchorPix.y - nodePix.y;
       const dist = Math.hypot(dx, dy) || 1;
@@ -3264,7 +3262,7 @@
       segInfo.lengthBadge.style.top = `${by}px`;
 
       const liveEdgeM = haversineMeters(liveLonLat[0], liveLonLat[1], segInfo.anchorLonLat[0], segInfo.anchorLonLat[1]);
-      segInfo.lengthBadge.textContent = formatLength(liveEdgeM + segInfo.fixedRemainderM);
+      setTextIfChanged(segInfo.lengthBadge, formatLength(liveEdgeM + segInfo.fixedRemainderM));
 
       segInfo.lastBearing = normalizeAngle(Math.atan2(dy, dx));
     });
@@ -3832,6 +3830,26 @@
     return clampToViewport(chosen, vw, vh, margin, x0, y0);
   }
 
+  function setTextIfChanged(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function segmentBadgeMeasure() {
+    const r = segmentState.badge.getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  }
+
+  function segmentBadgeWatch() {
+    segmentState.badgeSize = null;
+    segmentState.lastSig = null;
+    if (typeof window.ResizeObserver !== 'function') return;
+    segmentState.badgeRo = new window.ResizeObserver((entries) => {
+      const b = entries[0] && entries[0].borderBoxSize && entries[0].borderBoxSize[0];
+      if (b && b.inlineSize) segmentState.badgeSize = { w: b.inlineSize, h: b.blockSize };
+    });
+    segmentState.badgeRo.observe(segmentState.badge, { box: 'border-box' });
+  }
+
   function segmentRafLoop() {
     if (!segmentState.segmentId) return;
 
@@ -3865,13 +3883,21 @@
       updatePublishStatusDot(segment);
     }
 
+    // Nothing to move unless the view, the geometry, the pill size or the
+    // drag offset changed (writing the text and then measuring the pill on
+    // every frame forced a layout per frame).
+    const size = segmentState.badgeSize;
+    const vb = getMapViewportBounds();
+    const sig = `${mapViewSig()}|${coords.join(';')}|${segmentState.manualOffset.dx},${segmentState.manualOffset.dy}|${size ? `${size.w}x${size.h}` : ''}|${vb.vx0},${vb.vw},${vb.vh}|${segmentState.quickBar ? 1 : 0}`;
+    if (sig === segmentState.lastSig) {
+      segmentState.rafId = perfRaf('segmentRafLoop', segmentRafLoop);
+      return;
+    }
+
     const pos = computeSegmentBadgePosition(coords);
     if (pos) {
-      if (segmentState.lengthTextEl) {
-        segmentState.lengthTextEl.textContent = formatLength(pathLengthMeters(coords));
-      } else {
-        segmentState.badge.textContent = formatLength(pathLengthMeters(coords));
-      }
+      segmentState.lastSig = sig;
+      setTextIfChanged(segmentState.lengthTextEl || segmentState.badge, formatLength(pathLengthMeters(coords)));
 
       if (segmentState.quickBar) {
         // Badge + quick bar are one merged visual element - position the
@@ -3880,12 +3906,14 @@
         // map's real corner (`vx0`/`vy0`), not (0,0) - see
         // `computeSegmentBadgePosition` - otherwise it could get clamped
         // over the sidebar.
-        const { vw, vh, vx0, vy0 } = getMapViewportBounds();
-        const rect = segmentState.badge.getBoundingClientRect();
+        const { vw, vh, vx0, vy0 } = vb;
+        // Size kept by a ResizeObserver; measured only before its first
+        // report.
+        const rect = segmentState.badgeSize || segmentBadgeMeasure();
         const merged = computeQuickBarPosition(
           pos,
-          rect.width,
-          rect.height,
+          rect.w,
+          rect.h,
           vw,
           vh,
           VIEWPORT_CLAMP_MARGIN_PX,
@@ -3920,6 +3948,10 @@
     segmentState.rafId = null;
     if (segmentState.dragCleanup) segmentState.dragCleanup();
     segmentState.dragCleanup = null;
+    if (segmentState.badgeRo) segmentState.badgeRo.disconnect();
+    segmentState.badgeRo = null;
+    segmentState.badgeSize = null;
+    segmentState.lastSig = null;
     if (segmentState.badge) segmentState.badge.remove();
     segmentState.badge = null;
     segmentState.lengthTextEl = null;
@@ -4000,6 +4032,7 @@
     // after a change) - covers a segment already drawn in a problematic
     // configuration, with no click needed.
     checkAndAlertUturn(segmentId);
+    segmentBadgeWatch();
     segmentState.rafId = perfRaf('segmentRafLoop', segmentRafLoop);
   }
 
@@ -4081,7 +4114,7 @@
         badge.style.display = 'flex';
         badge.style.left = `${pos.x}px`;
         badge.style.top = `${pos.y}px`;
-        badge.textContent = formatLength(pathLengthMeters(coords));
+        setTextIfChanged(badge, formatLength(pathLengthMeters(coords)));
       }
     });
 

@@ -23,6 +23,10 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-16 - v0.97.6 - Editorul mai rapid cu un segment sau nod selectat
+
+- Fix de performanță: insigna de lungime de pe segmentul selectat recalcula pagina la fiecare cadru și bloca editorul la selectare. Acum se actualizează doar când se schimbă harta, geometria sau mărimea ei. La fel, mai puțin lucru pentru insignele de la selecția multiplă și de la noduri.
+
 ## 2026-12-16 - v0.97.5 - Lista de UR-uri: tipul problemei pe toată lățimea
 
 - Tipul problemei începe din stânga cardului, iar iconița stă de la rândul 2, cu textul pe lângă ea.
