@@ -141,6 +141,8 @@ Butoanele apar în fereastra nativă **Instrucțiuni viraje**. Nimic nu ajunge p
 
 ## Unelte pentru Solicitări de actualizare / Probleme de hartă
 - **Coordonate GPS clicabile.** Utilizatorii răspund des cu coordonate. Atât forma zecimală (`44.223232, 23.0909034`, și cu virgulă zecimală: `46,4098013, 22,4830233`), cât și grade-minute-secunde (`45°03'19.8"N 26°25'37.8"E`) devin linkuri. Click-ul centrează harta pe punct și afișează un marcaj care pulsează, iar fereastra problemei rămâne deschisă. Pentru România se detectează și coordonatele scrise invers (longitudine întâi).
+- **Listă de UR-uri detaliată.** În Issue Tracker fiecare Solicitare de actualizare arată raportorul, începutul descrierii, localitatea și județul, timpii pe scurt, numărul de mesaje și cine a scris ultimul.
+- **Citire ușoară a textelor lungi.** Descrierea și comentariile își păstrează rândurile, iar butonul „⛶” deschide o fereastră mare de citit, care se poate muta, cu litera reglabilă.
 - **Mesaj lung.** Împarte un răspuns de peste 2.000 de caractere în mai multe bucăți, pe care le trimiți una după alta. Are previzualizare live. Apare doar în ferestrele Solicitărilor de actualizare / Problemelor de hartă, nu și în panoul unei note de hartă.
 - **Ciorna răspunsului.** Păstrează răspunsul netrimis pentru fiecare UR/MP, chiar dacă se reîncarcă fereastra sau pagina.
 - **Rânduri noi vizibile** (tot doar în ferestrele UR / MP). Aplicația Waze afișează comentariile fără rânduri noi. La trimitere, scriptul poate înlocui paragrafele și rândurile noi cu separatoare vizibile, cu o previzualizare a ce vede utilizatorul în aplicație. Previzualizarea are bifa „Nu mai arăta în această sesiune”.

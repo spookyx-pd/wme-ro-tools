@@ -23,6 +23,34 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-16 - v0.97.4 - Lista de UR-uri: contrast pe tema închisă
+
+- Text mai luminos pe tema închisă și iconiță de utilizator care se vede pe ambele teme.
+- Când ultimul mesaj e al raportorului, rândul e mov-albăstrui în loc de roșu.
+
+## 2026-12-16 - v0.97.3 - Lista de UR-uri: steluța nu mai ocupă o coloană
+
+- Steluța stă în colțul din dreapta jos al cardului, iar textul folosește toată lățimea.
+
+## 2026-12-16 - v0.97.2 - Lista de UR-uri: rearanjare și ultimul comentator fără deschidere
+
+- Raportorul e în dreapta tipului, descrierea pe rândul 2 (tăiată la un rând), localitatea și județul au rând propriu, iar ultimul comentator are și el rândul lui.
+- Fix: „cine a comentat ultimul” apărea doar după deschiderea UR-ului. Conversațiile UR-urilor din listă se încarcă acum singure.
+
+## 2026-12-16 - v0.97.1 - Fereastra de citire: închidere, mutare, mărime literă
+
+- Fix: fereastra mare de citit nu primea click-uri (nu se putea închide, muta sau redimensiona, iar „A- / A+” nu mergeau). Acum se mută trăgând de titlu.
+
+## 2026-12-16 - v0.97.0 - Listă de UR-uri mai detaliată
+
+- Fiecare UR din Issue Tracker arată acum începutul descrierii, raportorul, localitatea și județul, ⚑ raportat și ↻ actualizat pe scurt (ora exactă la hover), numărul de mesaje și cine a scris ultimul (raportorul cu roșu, tu cu verde), plus necitit și lacăt. Se poate opri din setări.
+
+## 2026-12-16 - v0.96.0 - UR: citire ușoară a mesajelor lungi
+
+- Rândurile scrise de utilizator în descrierea și comentariile unui UR/MP se văd acum în panou (WME le lipea într-un singur bloc).
+- Butonul „⛶” de la „Descriere” / „Discuție” deschide o fereastră mare, redimensionabilă, cu tot textul și mărime de literă reglabilă; separatoarele din răspunsurile trimise redevin rânduri.
+- Se poate opri din setări („UR: citire ușoară a mesajelor lungi”).
+
 ## 2026-12-16 - v0.95.8 - UR: revin „Înlocuiește rândurile noi” și „Mesaj lung”
 
 - Fix: după o actualizare WME (clase CSS noi în fereastra UR) dispăruseră bifa „Înlocuiește rândurile noi” și butonul „Mesaj lung”, iar rândurile noi se trimiteau neînlocuite. Au revenit, la fel și ciorna răspunsului și caseta mărită.

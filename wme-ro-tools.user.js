@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.95.8
+// @version      0.97.4
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.95.8';
+  const SCRIPT_VERSION = '0.97.4';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -128,6 +128,12 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = [
+    { v: '0.97', items: [
+      L('Lista de UR-uri arată raportorul, localitatea și județul, timpii pe scurt (⚑ raportat, ↻ actualizat) și cine a scris ultimul mesaj.', 'The update request list shows the reporter, city and county, short times (⚑ reported, ↻ updated) and who wrote the last message.'),
+    ] },
+    { v: '0.96', items: [
+      L('Mesaje lungi în UR-uri: rândurile scrise de utilizator se văd în panou, iar butonul „⛶” de la Descriere / Discuție deschide o fereastră mare de citit.', 'Long messages in update requests: the user\'s line breaks show in the panel, and the "⛶" button on Description / Conversation opens a large reading window.'),
+    ] },
     { v: '0.95', items: [
       L('Tabul „Drumuri închise”: întâi închiderea activă, apoi cele viitoare și cele trecute, pe fișe compacte cu numele celui care le-a pus.', '"Closures" tab: the active closure first, then the upcoming and past ones, as compact cards with who added them.'),
     ] },
@@ -1371,6 +1377,11 @@
     // (the Waze app drops line breaks), with a preview first. Also the
     // state of the checkbox next to the native Send button.
     urReplaceNewlines: true,
+    // UR/MP description and comments keep their line breaks, plus a large
+    // reading window (see `urReadPoll`).
+    urReadable: true,
+    // Richer UR cards in the issue tracker list (see `urListPoll`).
+    urListCards: true,
     // "Mesaj lung" window: live preview (as the app shows it) to the right
     // of the draft box. Toggled from the window itself, not the settings tab.
     urLongLivePreview: true,
@@ -1564,7 +1575,7 @@
     { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'nodeSplitLengths', 'convertRoundabout', 'streetListByDistance', 'roadShieldButton', 'compoundNameButton'] },
     { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines'] },
     { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
-    { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
+    { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urListCards', 'urReadable', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
     { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
     { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool'] },
     { id: 'bugfix', title: L('Reparații pentru bug-uri WME', 'WME bug fixes'), keys: ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix', 'streetCapsFix', 'dupVertexGuard'] },
@@ -2124,6 +2135,18 @@
       L('Coordonate GPS clicabile în conversații', 'Clickable GPS coordinates in conversations'),
       L('Click pe coordonatele dintr-o problemă de hartă centrează harta pe ele.', 'Clicking coordinates in a map issue centers the map on them.'),
       L('În conversația și detaliile unei Solicitări de actualizare / Probleme de hartă, coordonatele scrise de utilizatori devin linkuri (subliniate punctat): atât forma zecimală (44.223232, 23.0909034, sau cu virgulă, ca în Google Maps pe telefonul în română: 44,223232, 23,0909034) cât și grade-minute-secunde (45°03\'19.8"N 26°25\'37.8"E). Click: harta se centrează pe punct (zoom minim 17) și un cerc pulsează câteva secunde acolo. Fereastra problemei rămâne deschisă.', 'In the conversation and details of an Update Request / Map Problem, coordinates written by users become links (dotted underline): both decimal (44.223232, 23.0909034, or with a decimal comma as Google Maps shows it on a phone in Romanian: 44,223232, 23,0909034) and degrees-minutes-seconds (45°03\'19.8"N 26°25\'37.8"E). Click: the map centers on the point (min. zoom 17) and a circle pulses there for a few seconds. The issue window stays open.')
+    );
+    addToggle(
+      'urListCards',
+      L('UR: listă detaliată în Issue Tracker', 'UR: detailed list in the Issue Tracker'),
+      L('Raportor, localitate, timpi scurți și autorul ultimului mesaj.', 'Reporter, city, short times and last message author.'),
+      L('Fiecare UR din listă arată: tipul și începutul descrierii; raportorul, localitatea și județul; ⚑ când a fost raportat și ↻ când a fost actualizat (sub 24 h „cât a trecut”, apoi data; ora exactă la hover); 💬 numărul de mesaje și cine a scris ultimul (mov = raportorul, verde = tu). Punct albastru = necitit, 🔒 = nu îl poți edita.', 'Each request in the list shows: type and start of the description; reporter, city and county; ⚑ when it was reported and ↻ when it was updated (relative under 24 h, then the date; exact time on hover); 💬 message count and who wrote last (purple = reporter, green = you). Blue dot = unread, 🔒 = you cannot edit it.')
+    );
+    addToggle(
+      'urReadable',
+      L('UR: citire ușoară a mesajelor lungi', 'UR: easy reading of long messages'),
+      L('Păstrează rândurile în panoul UR și adaugă o fereastră mare de citit.', 'Keeps line breaks in the UR panel and adds a large reading window.'),
+      L('WME afișează descrierea și comentariile unui UR/MP ca un singur bloc, chiar dacă utilizatorul a scris pe rânduri. Când e activă, rândurile se văd în panou, iar butonul „⛶” de lângă „Descriere” și „Discuție” deschide o fereastră mare (se poate redimensiona) cu tot textul; separatoarele din răspunsurile trimise redevin rânduri, iar „A- / A+” schimbă mărimea literei.', 'WME shows the description and comments of an UR/MP as one block, even when the user wrote separate lines. When enabled, the line breaks show in the panel, and the "⛶" button next to "Description" and "Conversation" opens a large (resizable) window with the whole text; the separators of sent replies become line breaks again, and "A- / A+" changes the font size.')
     );
     addToggle(
       'urDraftSaver',
@@ -19803,10 +19826,372 @@
     urBulkState.triggerBtn = btn;
   }
 
+  // ---------------------------------------------------------------------
+  // Easy reading of long UR / MP texts (v0.96, Paul). The description and
+  // comments keep their line breaks in the panel, and a "⛶" button on the
+  // section titles opens a large window with the whole text.
+  // ---------------------------------------------------------------------
+
+  const UR_READ_BTN_CLASS = 'wme-ro-tools-ur-read-btn';
+  const UR_READ_STYLE_ID = 'wme-ro-tools-ur-read-style';
+  const UR_READ_WIN_ID = 'wme-ro-tools-ur-read-window';
+  const UR_READ_FONT_KEY = 'wme-ro-tools.urReadFont';
+
+  function urReadText(el) {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll(`.${IMG_BTN_CLASS}, .${IMG_NOTE_COPY_CLASS}`).forEach((n) => n.remove());
+    let text = copy.textContent || '';
+    [['ur.paragraph', '\n\n'], ['ur.line', '\n']].forEach(([key, br]) => {
+      const core = CT(key).replace(/^[\s\u2800]+|[\s\u2800]+$/g, '');
+      if (!core) return;
+      const esc = core.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      text = text.replace(new RegExp(`[\\s\\u2800]*${esc}[\\s\\u2800]*`, 'g'), br);
+    });
+    return text.trim();
+  }
+
+  function urReadCollect(panel) {
+    const blocks = [];
+    const desc = panel.querySelector('.description .content');
+    if (desc && urReadText(desc)) blocks.push({ title: L('Descriere', 'Description'), text: urReadText(desc) });
+    panel.querySelectorAll('[class*="commentList--"] [class*="comment--"]').forEach((c) => {
+      const body = c.querySelector('[class*="text--"]');
+      if (!body) return;
+      const user = c.querySelector('[class*="username--"]');
+      const date = c.querySelector('[class*="date--"]');
+      const title = [user && user.textContent.trim(), date && date.textContent.trim()].filter(Boolean).join(' · ');
+      blocks.push({ title, text: urReadText(body) });
+    });
+    return blocks;
+  }
+
+  function urReadOnKey(ev) {
+    if (ev.key !== 'Escape') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    urReadClose();
+  }
+
+  function urReadClose() {
+    const w = document.getElementById(UR_READ_WIN_ID);
+    if (w) w.remove();
+    document.removeEventListener('keydown', urReadOnKey, true);
+  }
+
+  function urReadOpen(panel) {
+    urReadClose();
+    const blocks = urReadCollect(panel);
+    if (!blocks.length) {
+      phShowToast(L('Nu există text de citit.', 'There is no text to read.'), true);
+      return;
+    }
+    let size = Number(window.localStorage.getItem(UR_READ_FONT_KEY)) || 15;
+    const card = icCard({ id: UR_READ_WIN_ID, interactive: true, width: 680, title: L('Citire mesaje', 'Read messages'), onClose: urReadClose });
+    const box = card.box;
+    const height = Math.round(window.innerHeight * 0.8);
+    Object.assign(box.style, {
+      left: `${Math.max(8, Math.round((window.innerWidth - 680) / 2))}px`,
+      top: `${Math.round(window.innerHeight * 0.08)}px`,
+      height: `${height}px`,
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'hidden',
+      resize: 'both',
+    });
+    const body = card.section('flex:1 1 auto; min-height:0; overflow:auto; user-select:text;');
+    body.style.fontSize = `${size}px`;
+    body.style.lineHeight = '1.55';
+    blocks.forEach((b, i) => {
+      const head = document.createElement('div');
+      head.textContent = b.title;
+      head.style.cssText = `font-weight:700; opacity:0.75; margin:${i ? '14px' : '0'} 0 4px;`;
+      const text = document.createElement('div');
+      text.textContent = b.text;
+      text.style.cssText = 'white-space:pre-wrap; overflow-wrap:anywhere;';
+      body.append(head, text);
+    });
+    const foot = card.footer();
+    const zoom = (d) => {
+      size = Math.min(24, Math.max(12, size + d));
+      body.style.fontSize = `${size}px`;
+      window.localStorage.setItem(UR_READ_FONT_KEY, String(size));
+    };
+    foot.append(
+      icButton('A-', L('Literă mai mică', 'Smaller font'), () => zoom(-1)),
+      icButton('A+', L('Literă mai mare', 'Larger font'), () => zoom(1)),
+    );
+    document.body.appendChild(box);
+    card.head.style.cursor = 'move';
+    card.head.style.userSelect = 'none';
+    urBulkMakeDraggable(box, card.head);
+    document.addEventListener('keydown', urReadOnKey, true);
+  }
+
+  function urReadPoll() {
+    const style = document.getElementById(UR_READ_STYLE_ID);
+    if (!settings.urReadable) {
+      if (style) {
+        style.remove();
+        document.querySelectorAll(`.${UR_READ_BTN_CLASS}`).forEach((b) => b.remove());
+        urReadClose();
+      }
+      return;
+    }
+    if (!style) {
+      const st = document.createElement('style');
+      st.id = UR_READ_STYLE_ID;
+      st.textContent = '.problem-edit .description .content, .problem-edit [class*="commentList--"] [class*="text--"] { white-space: pre-wrap; }';
+      document.head.appendChild(st);
+    }
+    document.querySelectorAll('.problem-edit').forEach((panel) => {
+      panel.querySelectorAll('.description > .title, .conversation > .title').forEach((title) => {
+        if (title.querySelector(`.${UR_READ_BTN_CLASS}`)) return;
+        const btn = icButton('⛶', L('Deschide textul într-o fereastră mare', 'Open the text in a large window'), () => urReadOpen(panel));
+        btn.className = UR_READ_BTN_CLASS;
+        btn.style.padding = '0 6px';
+        btn.style.marginLeft = '8px';
+        title.appendChild(btn);
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Richer UR cards in the issue tracker list (v0.97, Paul). The native
+  // texts are hidden by CSS only while our block is in the card, and the
+  // React nodes are left untouched. The UR id comes from the card's React
+  // props (`model.attributes.referenceId`); anything unexpected leaves the
+  // native card as it is.
+  // ---------------------------------------------------------------------
+
+  const UR_LIST_CLASS = 'wme-ro-tools-urlist';
+  const UR_LIST_STYLE_ID = 'wme-ro-tools-urlist-style';
+
+  function urListProps(li) {
+    const fk = Object.keys(li).find((k) => k.startsWith('__reactFiber'));
+    let f = fk ? li[fk] : null;
+    for (let i = 0; f && i < 6; i += 1, f = f.return) {
+      const p = f.memoizedProps;
+      if (p && p.reportedDate !== undefined && p.model && p.model.attributes) return p;
+    }
+    return null;
+  }
+
+  function urListUserName(id) {
+    try {
+      const u = window.W.model.users.getObjectById(id);
+      return (u && u.attributes.userName) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // County of the UR's city: among loaded cities with that name, the one
+  // closest to the UR.
+  function urListState(a) {
+    try {
+      const M = window.W.model;
+      let found = Object.values(M.cities.objects).filter((c) => c.attributes.name === a.cityName);
+      if (found.length > 1 && a.geoJSONGeometry) {
+        const [x, y] = a.geoJSONGeometry.coordinates;
+        const dist = (c) => {
+          let g = c.attributes.geoJSONGeometry && c.attributes.geoJSONGeometry.coordinates;
+          while (g && Array.isArray(g[0])) g = g[0];
+          return g ? Math.hypot(g[0] - x, g[1] - y) : Infinity;
+        };
+        found = found.sort((p, q) => dist(p) - dist(q));
+      }
+      const st = found[0] && M.states.getObjectById(found[0].attributes.stateID);
+      return (st && st.attributes.name) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function urListTime(ms) {
+    if (!ms) return '—';
+    const min = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+    if (min < 60) return `${min} min`;
+    if (min < 24 * 60) return `${Math.floor(min / 60)} h`;
+    const d = new Date(ms);
+    const p2 = (n) => String(n).padStart(2, '0');
+    const year = d.getFullYear() === new Date().getFullYear() ? '' : `.${d.getFullYear()}`;
+    return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}${year}`;
+  }
+
+  function urListExact(ms) {
+    return ms ? new Date(ms).toLocaleString(L('ro-RO', 'en-GB')) : '—';
+  }
+
+  function urListLine(css, ...parts) {
+    const row = document.createElement('div');
+    row.style.cssText = `display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; ${css}`;
+    row.append(...parts.filter(Boolean));
+    return row;
+  }
+
+  function urListSpan(text, css, title) {
+    const sp = document.createElement('span');
+    sp.textContent = text;
+    if (css) sp.style.cssText = css;
+    if (title) sp.title = title;
+    return sp;
+  }
+
+  function urListPerson(name, css) {
+    const sp = urListSpan('', css, name);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 12 12');
+    svg.setAttribute('width', '11');
+    svg.setAttribute('height', '11');
+    svg.setAttribute('fill', 'currentColor');
+    svg.style.cssText = 'margin-right:3px; vertical-align:-1px; opacity:0.75;';
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M6 6a2.75 2.75 0 1 0 0-5.5A2.75 2.75 0 0 0 6 6zm0 1c-2.7 0-5 1.4-5 3.2V11.5h10v-1.3C11 8.4 8.7 7 6 7z');
+    svg.appendChild(path);
+    sp.append(svg, document.createTextNode(name));
+    return sp;
+  }
+
+  const UR_LIST_CUT = 'overflow:hidden; text-overflow:ellipsis; min-width:0;';
+
+  // Conversations are loaded by WME only when an UR is opened; the SDK call
+  // `getUpdateRequestDetails` fetches one without opening it (and stores it
+  // in `updateRequestSessions`). Visible cards only, a few at a time, once
+  // per UR update.
+  const UR_LIST_PARALLEL = 3;
+  const urListFetched = new Map(); // UR id -> update time it was asked for
+  const urListQueue = [];
+  let urListActive = 0;
+
+  function urListPump() {
+    while (urListActive < UR_LIST_PARALLEL && urListQueue.length) {
+      const id = urListQueue.shift();
+      urListActive += 1;
+      let req;
+      try {
+        req = Promise.resolve(sdk.DataModel.MapUpdateRequests.getUpdateRequestDetails({ mapUpdateRequestId: id }));
+      } catch (e) {
+        req = Promise.reject(e);
+      }
+      req.catch(() => {}).then(() => {
+        urListActive -= 1;
+        urListPump();
+        if (!urListQueue.length && !urListActive) urListPoll();
+      });
+    }
+  }
+
+  function urListRequest(id, updated, loaded) {
+    const asked = urListFetched.get(id);
+    if (asked === updated) return;
+    urListFetched.set(id, updated);
+    // Already loaded by WME the first time we see it - nothing to ask.
+    if (asked === undefined && loaded) return;
+    urListQueue.push(id);
+    urListPump();
+  }
+
+  function urListBuild(props, ur, comments, me) {
+    const a = ur.attributes;
+    const updated = props.model.attributes.updateTimeInMillis;
+    const desc = String(a.description || '').replace(/\s+/g, ' ').trim();
+    const reporter = (a.createdBy != null && urListUserName(a.createdBy)) || L('anonim', 'anonymous');
+    const state = urListState(a);
+    const box = document.createElement('div');
+    box.className = UR_LIST_CLASS;
+    box.style.cssText = 'min-width:0; font-size:12px; line-height:17px; color:var(--content_default, inherit);';
+    const locked = typeof ur.canEdit === 'function' && !ur.canEdit();
+    box.appendChild(urListLine(
+      'font-size:13px;',
+      a.isRead === false ? urListSpan('●', 'color:#33ccff; flex:none;', L('Necitit', 'Unread')) : null,
+      locked ? urListSpan('🔒', 'flex:none;', L('Nu îl poți edita', 'You cannot edit it')) : null,
+      urListSpan(props.title || '', 'font-weight:700; flex:none;'),
+      urListPerson(reporter, `margin-left:auto; padding-left:6px; font-size:12px; ${UR_LIST_CUT}`),
+    ));
+    if (desc) box.appendChild(urListLine('', urListSpan(desc, `opacity:0.7; ${UR_LIST_CUT}`, desc)));
+    if (a.cityName) {
+      const place = `${a.cityName}${state ? ` (${state})` : ''}`;
+      box.appendChild(urListLine('', urListSpan(`📍 ${place}`, UR_LIST_CUT, place)));
+    }
+    box.appendChild(urListLine(
+      '',
+      urListSpan(`⚑ ${urListTime(props.reportedDate)}`, 'flex:none;', `${L('Raportat', 'Reported')}: ${urListExact(props.reportedDate)}`),
+      urListSpan(`↻ ${urListTime(updated)}`, 'flex:none; margin-right:4px;', `${L('Actualizat', 'Updated')}: ${urListExact(updated)}`),
+      comments.length ? urListSpan(`💬 ${comments.length}`, 'flex:none;') : null,
+    ));
+    const c = comments.length ? comments[comments.length - 1] : null;
+    if (c) {
+      // userID -1 = the reporter (comments from the Waze app).
+      const fromReporter = c.userID === -1;
+      const mine = c.userID === me;
+      const who = fromReporter ? L('Raportor', 'Reporter') : mine ? L('Eu', 'Me') : urListUserName(c.userID) || L('editor', 'editor');
+      const kind = fromReporter ? 'rep' : mine ? 'me' : 'other';
+      box.appendChild(urListLine('', urListSpan(`${L('Ultimul', 'Last')}: ${who} · ${urListTime(c.createdOn)}`, `font-weight:600; ${UR_LIST_CUT}`, `${urListExact(c.createdOn)}\n${c.text || ''}`)));
+      box.lastChild.className = `${UR_LIST_CLASS}-${kind}`;
+    } else if (a.hasComments) {
+      box.appendChild(urListLine('opacity:0.6;', urListSpan(L('Ultimul: se încarcă…', 'Last: loading…'))));
+    }
+    box.title = [a.os, a.vehicleType, a.reporterLanguage].filter(Boolean).join(' · ');
+    return box;
+  }
+
+  function urListClear() {
+    const st = document.getElementById(UR_LIST_STYLE_ID);
+    if (st) st.remove();
+    document.querySelectorAll(`.${UR_LIST_CLASS}`).forEach((n) => n.remove());
+  }
+
+  function urListPoll() {
+    if (!settings.urListCards) {
+      if (document.getElementById(UR_LIST_STYLE_ID)) urListClear();
+      return;
+    }
+    const panel = document.getElementById('sidepanel-issue-tracker');
+    if (!panel || !panel.offsetParent) return;
+    try {
+      const items = panel.querySelectorAll('ul.issue-tracker > li.feed-issue-ur');
+      if (!items.length) return;
+      if (!document.getElementById(UR_LIST_STYLE_ID)) {
+        const st = document.createElement('style');
+        st.id = UR_LIST_STYLE_ID;
+        st.textContent = `.list-item-card-info:has(> .${UR_LIST_CLASS}) > :not(.${UR_LIST_CLASS}) { display: none !important; } .list-item-card-info:has(> .${UR_LIST_CLASS}) { min-width: 0; flex: 1 1 0; } .list-item-card-layout:has(.${UR_LIST_CLASS}) { position: relative; } .list-item-card-layout:has(.${UR_LIST_CLASS}) > .list-item-card-actions { position: absolute; right: 0; bottom: 0; margin: 0; } .${UR_LIST_CLASS} > :last-child { padding-right: 30px; } .${UR_LIST_CLASS}-rep { color: #5457c9; } .${UR_LIST_CLASS}-me { color: #1c7c4c; } [wz-theme="dark"] .${UR_LIST_CLASS}-rep { color: #aab4ff; } [wz-theme="dark"] .${UR_LIST_CLASS}-me { color: #5fd39a; }`;
+        document.head.appendChild(st);
+      }
+      const M = window.W.model;
+      const user = window.W.loginManager.user;
+      const me = user && user.attributes && user.attributes.id;
+      const minute = Math.floor(Date.now() / 60000);
+      items.forEach((li) => {
+        const info = li.querySelector('.list-item-card-info');
+        const props = urListProps(li);
+        const id = props && Number(props.model.attributes.referenceId);
+        const ur = id ? M.mapUpdateRequests.getObjectById(id) : null;
+        const old = info && info.querySelector(`:scope > .${UR_LIST_CLASS}`);
+        if (!info || !ur) {
+          if (old) old.remove();
+          return;
+        }
+        const session = M.updateRequestSessions.getObjectById(id);
+        const comments = (session && session.attributes.comments) || [];
+        if (ur.attributes.hasComments) urListRequest(id, props.model.attributes.updateTimeInMillis, !!session);
+        const key = [id, props.model.attributes.updateTimeInMillis, ur.attributes.isRead, comments.length, minute].join('|');
+        if (old && old.dataset.key === key) return;
+        const box = urListBuild(props, ur, comments, me);
+        box.dataset.key = key;
+        if (old) old.replaceWith(box);
+        else info.appendChild(box);
+      });
+    } catch (e) {
+      urListClear(); // WME internals changed - keep the native list
+    }
+  }
+
   // Polls for an open UR/PUR/MP conversation panel - injects the button if
   // present; resets state if the tracked form disappeared (UR closed or
   // changed), so no orphaned panel is left floating over the map.
   function urBulkPoll() {
+    urReadPoll();
+    urListPoll();
     // "Înlocuiește rândurile noi" checkbox - independent of "Mesaj lung".
     const nlForm = urFindCommentForm();
     if (nlForm) {
