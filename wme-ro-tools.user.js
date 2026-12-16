@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.95.7
+// @version      0.95.8
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.95.7';
+  const SCRIPT_VERSION = '0.95.8';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -18935,13 +18935,19 @@
     });
   }
 
+  // Native comment form. WME 2.385 moved to CSS-module class names
+  // (`newCommentForm--<hash>` etc.); the old plain ones are kept too.
+  const UR_FORM_SEL = 'form.new-comment-form, form[class*="newCommentForm--"]';
+  const UR_TEXT_SEL = '.new-comment-text, [class*="newCommentText--"]';
+  const UR_SEND_SEL = '.send-button, [class*="sendButton--"]';
+
   // v0.58.0 (Paul): "Mesaj lung" and "Înlocuiește rândurile noi" only make
   // sense for UR conversations. The map note (map comment) panel has the
   // same `.new-comment-form`, but lives in the sidebar feature editor
   // (`#edit-panel`, live-checked in WME v2.378) - skip forms there, and pick
   // the first form that is not in it (a UR window may be open too).
   function urFindCommentForm() {
-    const forms = document.querySelectorAll('.new-comment-form');
+    const forms = document.querySelectorAll(UR_FORM_SEL);
     for (const f of forms) {
       if (!f.closest('#edit-panel')) return f;
     }
@@ -18951,8 +18957,8 @@
   // Extracts the concrete DOM refs needed from the native comment form,
   // including the shadow DOM of the `wz-textarea`/`wz-button` components.
   function urGetFormParts(formEl) {
-    const wzta = formEl.querySelector('.new-comment-text');
-    const sendBtnHost = formEl.querySelector('.send-button');
+    const wzta = formEl.querySelector(UR_TEXT_SEL);
+    const sendBtnHost = formEl.querySelector(UR_SEND_SEL);
     if (!wzta || !wzta.shadowRoot || !sendBtnHost || !sendBtnHost.shadowRoot) return null;
     const textarea = wzta.shadowRoot.querySelector('textarea');
     const innerSendBtn = sendBtnHost.shadowRoot.querySelector('button');
@@ -19206,7 +19212,7 @@
   // Checkbox left of the native Send button, once per (re-rendered) form.
   function urNlInject(formEl) {
     if (!formEl || formEl.querySelector(`.${UR_NL_LABEL_CLASS}`)) return;
-    const sendBtnHost = formEl.querySelector('.send-button');
+    const sendBtnHost = formEl.querySelector(UR_SEND_SEL);
     if (!sendBtnHost) return;
     const label = document.createElement('label');
     label.className = UR_NL_LABEL_CLASS;
@@ -19772,7 +19778,7 @@
   // poll to check whether our button still exists).
   function urInjectTriggerButton(formEl) {
     if (formEl.querySelector('.wme-nal-ur-bulk-trigger')) return;
-    const sendBtnHost = formEl.querySelector('.send-button');
+    const sendBtnHost = formEl.querySelector(UR_SEND_SEL);
     if (!sendBtnHost) return;
 
     const btn = document.createElement('button');
@@ -19944,7 +19950,7 @@
   // Capture-phase click on the form: native Send (host `.send-button`).
   function urDraftOnFormClick(ev) {
     const path = ev.composedPath ? ev.composedPath() : [];
-    const isSend = path.some((n) => n && n.classList && n.classList.contains('send-button'));
+    const isSend = path.some((n) => n && n.matches && n.matches(UR_SEND_SEL));
     if (!isSend) return;
     const key = urDraftState.key;
     const ta = urDraftState.textarea;

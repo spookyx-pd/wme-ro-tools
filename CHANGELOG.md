@@ -23,6 +23,10 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-16 - v0.95.8 - UR: revin „Înlocuiește rândurile noi” și „Mesaj lung”
+
+- Fix: după o actualizare WME (clase CSS noi în fereastra UR) dispăruseră bifa „Înlocuiește rândurile noi” și butonul „Mesaj lung”, iar rândurile noi se trimiteau neînlocuite. Au revenit, la fel și ciorna răspunsului și caseta mărită.
+
 ## 2026-12-16 - v0.95.7 - Zonă școlară: mânerele rămân active peste locuri și arii
 
 - Fix: când zona școlară selectată se suprapunea cu un loc sau o arie, mânerul de mutare și punctele geometriei nu mai răspundeau (trebuia dezactivat stratul Locuri). Stratul zonelor școlare e ținut acum deasupra cât timp un pericol e selectat și revine la locul lui la deselectare (WME Bug fix).
