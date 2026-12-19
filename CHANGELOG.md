@@ -23,6 +23,43 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-19 - v0.100.0 - Inversarea nodurilor: segmente lungi, pericole permanente, benzi
+
+- „Inversează nodurile” merge acum și pe segmente foarte lungi (3+ km, chiar pe ferestre mici), pe segmente cu pericole permanente de orice tip (camere, praguri, semafoare) și pe segmente cu propria ghidare pe benzi.
+- Pericolul rămâne la aceleași coordonate GPS, cu sensul întors odată cu segmentul (poziția nu mai e oglindită la salvare). Numărul de benzi și marcajele pe sens se întorc odată cu segmentul, iar benzile virajelor se refac; rămân refuzate doar benzile cu voce, unghi forțat sau instrucțiune setate manual.
+- Cât timp scriptul lucrează (zoom, încărcarea capetelor, multe modificări), la inversarea nodurilor (și în modul automat) și la repararea numerelor de imobil, apare o fereastră cu o rotiță care se învârte. WME nu are un indicator nativ pentru scripturi.
+- Detaliile pas cu pas (0.99.3–0.100.0) sunt în `CONTEXT.md`.
+
+## 2026-12-19 - v0.99.2 - Iconițe WME la copiere/lipire și data de sfârșit corectă
+
+- Butoanele de copiere și lipire folosesc iconițele WME din fereastra „Instrucțiuni viraje” (în loc de emoji).
+- Fix: data de sfârșit a închiderii lipite nu rămânea pusă (câmpul o arăta, dar WME păstra ziua curentă). Acum se verifică starea internă a formularului WME (descriere, start, sfârșit, ignoră traficul) și se reîncearcă; dacă nu se potrivește, nu se mai apasă „Salvează”.
+- Formularul se așteaptă mai mult să se deschidă (la unele viraje durează câteva secunde).
+
+## 2026-12-18 - v0.99.1 - Lipirea închiderii de viraj se comportă ca închiderea nativă
+
+- Lipirea nu mai creează o modificare nesalvată (cu „Salvează” global): datele se scriu în formularul propriu al WME („Închidere la întoarcere”).
+- Meniul virajului are un buton 📌 lângă „Viraje închise”: deschide fereastra, completează formularul cu închiderea copiată și apasă „Salvează” din formular, fără pași în plus.
+- Butonul „Lipește la acest viraj” din fereastra închiderilor doar completează formularul (deschide formularul dacă fereastra arăta lista); salvezi tu cu „Salvează”.
+
+## 2026-12-18 - v0.99.0 - Copiază / lipește închideri de viraj
+
+- În fereastra „Închidere la întoarcere” (din meniul virajului, „Viraje închise”) fiecare închidere are butonul „📋 Copiază”. Copiază descrierea, data și ora de start și de sfârșit, evenimentul și bifa „Dezactivează detectarea traficului”.
+- În fereastra altui viraj apare un chenar cu ce ai copiat și butonul „📌 Lipește la acest viraj”, care adaugă închiderea nesalvată (se anulează cu Undo; nu se salvează singură). WME nu permite selectarea a două viraje deodată, deci altfel nu se putea aplica aceeași închidere la mai multe viraje.
+- Setare nouă: „Copiază / lipește închideri de viraj” (activă implicit), în grupul „Sensuri, viraje și închideri”.
+
+## 2026-12-18 - v0.98.2 - Fără `:has()`: pictogramele compacte nu mai dau lag
+
+- Fix de performanță: regulile CSS cu `:has()` (pictogramele compacte de pe hartă și cardurile din lista de UR-uri) făceau ca orice scriere de stil din pagină să coste 16-25 ms. Markerele primesc acum o clasă din script, iar regulile sunt simple. Opțiunea „pictograme compacte” poate fi reactivată.
+
+## 2026-12-17 - v0.98.1 - Sugestii de hartă: opțiunile din fereastra de respingere
+
+- Fix (WME 2.385): în fereastra „Respinge această sugestie” apar din nou mesajul completat din analiză, lista de modificări și butoanele de sub casetă.
+
+## 2026-12-16 - v0.98.0 - Limba se schimbă fără reload
+
+- Schimbarea limbii din setări se aplică pe loc: panoul de setări, butoanele, lista de UR-uri, pastilele și bara segmentului selectat. Ferestrele deschise se schimbă la următoarea deschidere, iar scurtăturile de tastatură, numele straturilor și câteva butoane din ferestrele WME după reîncărcare.
+
 ## 2026-12-16 - v0.97.6 - Editorul mai rapid cu un segment sau nod selectat
 
 - Fix de performanță: insigna de lungime de pe segmentul selectat recalcula pagina la fiecare cadru și bloca editorul la selectare. Acum se actualizează doar când se schimbă harta, geometria sau mărimea ei. La fel, mai puțin lucru pentru insignele de la selecția multiplă și de la noduri.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.97.6
+// @version      0.100.0
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.97.6';
+  const SCRIPT_VERSION = '0.100.0';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -56,23 +56,34 @@
   // "Atenție! ..." warnings, Romanian road shields, UR reply separators)
   // stays Romanian - it is meant for Romanian drivers.
   //
-  // Chosen once at load: the "language" setting ('auto' | 'ro' | 'en');
+  // The "language" setting ('auto' | 'ro' | 'en');
   // 'auto' follows the WME language from the URL ("/ro/editor" -> ro,
-  // anything else -> en). Changing it needs a page reload.
+  // anything else -> en). Changing it applies on the spot (`langApply`):
+  // texts built once at load are wrapped in `i18n(() => ...)`.
   // `L(ro, en)` picks the string for the current language.
   // ---------------------------------------------------------------------
-  const LANG = (() => {
+  function langResolve(pref) {
+    if (pref === 'ro' || pref === 'en') return pref;
+    return /^\/ro(?:[-_/]|$)/i.test(window.location.pathname) ? 'ro' : 'en';
+  }
+  let LANG = (() => {
     let pref = 'auto';
     try {
-      const saved = JSON.parse(window.localStorage.getItem('wme-ro-tools-settings') || '{}');
-      if (saved && (saved.language === 'ro' || saved.language === 'en')) pref = saved.language;
+      pref = JSON.parse(window.localStorage.getItem('wme-ro-tools-settings') || '{}').language;
     } catch (e) {
       // no storage - auto
     }
-    if (pref !== 'auto') return pref;
-    return /^\/ro(?:[-_/]|$)/i.test(window.location.pathname) ? 'ro' : 'en';
+    return langResolve(pref);
   })();
   const L = (ro, en) => (LANG === 'ro' || en === undefined ? ro : en);
+  // Arrays / objects with `L()` texts built at load: rebuilt in place (same
+  // reference) when the language changes.
+  const i18nBuilt = [];
+  function i18n(make) {
+    const value = make();
+    i18nBuilt.push([value, make]);
+    return value;
+  }
 
   // ---------------------------------------------------------------------
   // Customizable content texts (v0.42, Paul: the Romanian texts that end up
@@ -82,7 +93,7 @@
   // Read through `CT(key)` every time, so changes apply without reload.
   // `{v}` = value, `{i}` / `{n}` = message number / total.
   // ---------------------------------------------------------------------
-  const CUSTOM_TEXT_DEFS = [
+  const CUSTOM_TEXT_DEFS = i18n(() => [
     { group: 'ur', key: 'ur.paragraph', def: '⠀━◆━⠀', label: L('Separator paragraf (rând gol)', 'Paragraph separator (blank line)') },
     { group: 'ur', key: 'ur.line', def: '⠀-◇-⠀', label: L('Separator rând nou', 'Line break separator') },
     { group: 'ur', key: 'ur.msgHeader', def: '--- Mesaj {i}/{n} ---', label: L('Mesaj lung: antet bucată', 'Long message: part header') },
@@ -115,7 +126,7 @@
     { group: 'voice', key: 'voice.EXIT_LEFT', def: 'ieși prin stânga pe', label: L('Ieși prin stânga', 'Exit left') },
     { group: 'voice', key: 'voice.UTURN', def: 'întoarce-te pe', label: L('Întoarce-te', 'U-turn') },
     { group: 'voice', key: 'voice.ROUNDABOUT', def: 'la sensul giratoriu ieși pe', label: L('Sens giratoriu', 'Roundabout') },
-  ];
+  ]);
   const CUSTOM_TEXT_DEFAULTS = Object.fromEntries(CUSTOM_TEXT_DEFS.map((d) => [d.key, d.def]));
   // `settings` is declared further down; CT is only called at run time.
   function CT(key) {
@@ -127,7 +138,16 @@
   // New features / complex changes only (0.35, 0.36...); bug-fix releases
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
-  const VERSION_HISTORY = [
+  const VERSION_HISTORY = i18n(() => [
+    { v: '0.100', items: [
+      L('Inversarea nodurilor merge și pe segmente foarte lungi, pe segmente cu pericole permanente (camere, praguri, semafoare; rămân la aceleași coordonate GPS) și pe segmente cu propria ghidare pe benzi. Cât lucrează scriptul apare o rotiță care se învârte.', 'Node reversal also works on very long segments, on segments with permanent hazards (cameras, speed bumps, lights; they keep their GPS coordinates) and on segments with their own lane guidance. A spinning ring shows while the script works.'),
+    ] },
+    { v: '0.99', items: [
+      L('Închideri de viraj: „Copiază” pe cardul unei închideri; iconița de lipire din meniul altui viraj o lipește și o salvează, iar cea din fereastra închiderilor doar completează formularul (descriere, start și sfârșit, eveniment, ignoră traficul).', 'Turn closures: "Copy" on a closure card; the paste icon in another turn\'s menu pastes and saves it, and the one in the closures window only fills in the form (description, start and end, event, ignore traffic).'),
+    ] },
+    { v: '0.98', items: [
+      L('Schimbarea limbii din setări se aplică pe loc, fără reîncărcarea paginii.', 'Changing the language in the settings applies on the spot, without reloading the page.'),
+    ] },
     { v: '0.97', items: [
       L('Lista de UR-uri arată raportorul, localitatea și județul, timpii pe scurt (⚑ raportat, ↻ actualizat) și cine a scris ultimul mesaj.', 'The update request list shows the reporter, city and county, short times (⚑ reported, ↻ updated) and who wrote the last message.'),
     ] },
@@ -370,16 +390,17 @@
     { v: '0.25', items: [L('Bulinele „nepublicat” stau acum sub panourile WME (fereastra UR, Straturi, panoul lateral).', 'The "unpublished" pills now stay under the WME panels (UR window, Layers, sidebar).')] },
     { v: '0.22', items: [L('„HN rapid” pornește singur stratul Numere imobile; „Taie segmentul” acceptă click-uri mult mai departe de segment.', '"Quick HN" turns on the house numbers layer by itself; "Cut segment" accepts clicks much farther from the segment.')] },
     { v: '0.20', items: [L('Setări cu descriere scurtă + „More…” pentru detalii.', 'Settings with a short description + "More…" for details.')] },
-  ];
+  ]);
   const LS_SEEN_VERSION = 'wme-ro-tools.seenVersion';
   // Public page on Greasy Fork (Paul, 2026-10-19).
   const GREASYFORK_URL = 'https://greasyfork.org/ro/scripts/601073-wme-ro-tools';
   const GREASYFORK_FEEDBACK_URL = `${GREASYFORK_URL}/feedback`;
   // Shown on first install and on top of the full changelog (Paul, v0.40.1).
-  const DEV_WARNING_TEXT = L(
+  const devWarningText = () => L(
     'Script în dezvoltare și testare, destinat comunității Waze din România. Funcțiile se pot schimba de la o versiune la alta și unele pot avea erori. Verifică editările înainte de a salva. Problemele și sugestiile le poți trimite pe Greasy Fork, la ',
     'Script in development and testing, intended for the Waze community in Romania. Features may change from one version to another and some may have bugs. Check your edits before saving. Send problems and suggestions on Greasy Fork, in '
   );
+  let DEV_WARNING_TEXT = devWarningText();
 
   // localStorage key (per-origin, not per-script) for settings saved from
   // the UserScripts panel tab.
@@ -433,7 +454,7 @@
 
   const PERF_PANEL_ID = 'wme-ro-tools-perf';
   const PERF_WINDOW_S = 5;
-  const PERF_LABELS = {
+  const PERF_LABELS = i18n(() => ({
     unpublishedWarnRafLoop: L('Pastile publicare - poziționare', 'Publish pills - positioning'),
     unpublishedWarnRescan: L('Pastile publicare - căutare', 'Publish pills - scan'),
     lock1Raf: L('Pastile nivel 1 - poziționare', 'Level 1 pills - positioning'),
@@ -444,6 +465,7 @@
     hnfRescan: L('Numere deplasate - căutare', 'Displaced numbers - scan'),
     hnLinesPoll: L('Linii la numere de imobil', 'House number lines'),
     rcdPoll: L('Închidere pe sens - selecție', 'Closure by direction - selection'),
+    tccPoll: L('Închideri de viraj - copiere', 'Turn closures - copy'),
     rtcPoll: L('Convertește în giratoriu - selecție', 'Convert to roundabout - selection'),
     slsSort: L('Lista de străzi - ordonare', 'Street list - sorting'),
     clsApply: L('Lista de închideri - grupare', 'Closure list - grouping'),
@@ -487,7 +509,7 @@
     svePoll: L('Erori la salvare: viraje', 'Save errors: turns'),
     hmfPoll: L('Pericole mutate cu drumul', 'Hazards moved with the road'),
     quickBarRefresh: L('Bara rapidă segment', 'Segment quick bar'),
-  };
+  }));
 
   const perfState = { timer: null, hist: [], loaf: [], loafObs: null, idle: { sum: 0, t0: 0, on: false } };
 
@@ -1302,6 +1324,8 @@
     cutLengths: true,
     // v0.72.0: "closure by direction" button when 2+ segments are selected.
     closureByDirection: true,
+    // v0.99.0: copy / paste of a turn closure between turns.
+    turnClosureCopy: true,
     // v0.74.0: the permanent hazard (⚠️PH) menu as its own floating toolbar,
     // always on screen, draggable, position remembered.
     phToolbar: true,
@@ -1571,16 +1595,16 @@
   // refresh needed).
   // v0.88.0: the options sorted into collapsible categories, with a search
   // box. An option missing from this list still shows, under the last one.
-  const SETTINGS_GROUPS = [
+  const SETTINGS_GROUPS = i18n(() => [
     { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'nodeSplitLengths', 'convertRoundabout', 'streetListByDistance', 'roadShieldButton', 'compoundNameButton'] },
     { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines'] },
-    { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
+    { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'turnClosureCopy', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
     { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urListCards', 'urReadable', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
     { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
     { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool'] },
     { id: 'bugfix', title: L('Reparații pentru bug-uri WME', 'WME bug fixes'), keys: ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix', 'streetCapsFix', 'dupVertexGuard'] },
     { id: 'general', title: L('General', 'General'), keys: ['updateCheck', 'shortcutsHelper'] },
-  ];
+  ]);
 
   // Lowercase words without diacritics.
   function settingsWords(text) {
@@ -1705,7 +1729,14 @@
 
     tabLabel.innerText = 'RO Tools';
     tabLabel.title = SCRIPT_NAME;
+    settingsTabPane = tabPane;
+    renderSettingsTab();
+  }
 
+  let settingsTabPane = null;
+  function renderSettingsTab() {
+    const tabPane = settingsTabPane;
+    if (!tabPane) return;
     const wrap = document.createElement('div');
     wrap.style.cssText = 'padding: 10px;';
 
@@ -1759,7 +1790,7 @@
     version.appendChild(perfLink);
     wrap.appendChild(version);
 
-    // Language selector (v0.41). Applied on page reload - LANG is fixed at load.
+    // Language selector (v0.41), applied on the spot (v0.98).
     const langRow = document.createElement('div');
     langRow.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:-6px 0 12px; font-size:12px;';
     const langLabel = document.createElement('span');
@@ -1777,15 +1808,13 @@
       langSelect.appendChild(o);
     });
     langSelect.value = settings.language || 'auto';
-    const langNote = document.createElement('span');
-    langNote.style.cssText = 'color:#f18200; display:none;';
-    langNote.textContent = 'Reîncarcă pagina pentru a aplica. / Reload the page to apply.';
     langSelect.addEventListener('change', () => {
       settings.language = langSelect.value;
       saveSettings();
-      langNote.style.display = 'inline';
+      // Not while this element's own event is still being handled.
+      setTimeout(langApply, 0);
     });
-    langRow.append(langLabel, langSelect, langNote);
+    langRow.append(langLabel, langSelect);
     wrap.appendChild(langRow);
 
     // key -> { el, text }, filled below and laid out by `settingsOrganize`.
@@ -2381,6 +2410,12 @@
       L('Când selectezi două sau mai multe segmente, WME aplică direcția aleasă în formular (implicit A → B) tuturor, deci un sens unic B → A primește închidere pe sensul pe care nu circulă nimeni. Butonul „🚧 Închidere pe sens” (lângă segmentele selectate) deschide o fereastră cu motiv, început, sfârșit și „Dezactivează detecția traficului”, apoi adaugă câte o închidere pe sensul de circulație al fiecărui segment: sens unic A → B = înainte, sens unic B → A = înapoi, două sensuri = ambele (două închideri). Închiderile se adaugă NESALVATE (le vezi în panou, salvezi tu; Ctrl+Z le anulează); dacă ceva nu merge, totul se anulează. Există și o comandă în Scurtături Tastatură („Închidere pe sensul de circulație”), fără tastă implicită, care merge și pe un singur segment selectat.', 'When you select two or more segments, WME applies the direction chosen in the form (A → B by default) to all of them, so a one-way B → A gets a closure on the direction nobody drives. The "🚧 Closure by direction" button (next to the selected segments) opens a window with reason, start, end and "Disable traffic detection", then adds one closure on the driving direction of each segment: one-way A → B = forward, one-way B → A = reverse, two-way = both (two closures). The closures are added UNSAVED (you see them in the panel and save yourself; Ctrl+Z undoes them); if anything fails, everything is undone. A command is also listed in Keyboard Shortcuts ("Closure on the driving direction"), with no default key, which also works on a single selected segment.')
     );
     addToggle(
+      'turnClosureCopy',
+      L('Copiază / lipește închideri de viraj', 'Copy / paste turn closures'),
+      L('Iconiță de copiere pe închiderile de viraj, iconiță de lipire în meniul virajului (lipește și salvează) și în fereastra închiderilor (doar completează).', 'Copy icon on turn closures, paste icon in the turn menu (pastes and saves) and in the closures window (only fills in).'),
+      L('Copiază descrierea, data și ora de start și de sfârșit, evenimentul și bifa „ignoră traficul” a unei închideri de viraj, ca să o lipești la alt viraj (WME nu permite selectarea a două viraje deodată). Din meniul virajului, iconița de lipire completează formularul WME și apasă singură „Salvează” (ca la o închidere normală, fără „Salvează” global); din fereastra închiderilor doar completează formularul.', 'Copies the description, start and end date and time, the event and the "ignore traffic" flag of a turn closure so you can paste it to another turn (WME cannot select two turns at once). From the turn menu, the paste icon fills in the WME form and presses its "Save" itself (like a normal closure, no global Save); from the closures window it only fills in the form.')
+    );
+    addToggle(
       'phToolbar',
       L('Bară „⚠️PH” permanentă (pericole permanente)', 'Permanent "⚠️PH" toolbar (permanent hazards)'),
       L('Meniul de pericole permanente într-o bară mică mereu pe ecran, pe care o muți unde vrei; poziția se ține minte.', 'The permanent hazards menu in a small toolbar always on screen, which you can move anywhere; its position is remembered.'),
@@ -2557,7 +2592,7 @@
     wrap.appendChild(ctDetails);
     settingsOrganize(wrap, optionItems, { el: ctDetails, text: ctDetails.textContent });
 
-    tabPane.appendChild(wrap);
+    tabPane.replaceChildren(wrap);
   }
 
   // ---------------------------------------------------------------------
@@ -3038,7 +3073,7 @@
   }
 
   // "Joi 15.10, 05:30" (short weekday, like the native "Mar 13-10-2026").
-  const RO_WEEKDAYS_SHORT = L(['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+  const RO_WEEKDAYS_SHORT = i18n(() => L(['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']));
   function formatShortDateTime(ts) {
     const d = new Date(ts);
     return `${RO_WEEKDAYS_SHORT[d.getDay()]} ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
@@ -3060,12 +3095,12 @@
 
   // Short status words (Paul, v0.38.1/v0.39) - same on the map pills, the
   // segment toolbar tooltip and the sidebar row.
-  const PUBLISH_STATUS_TEXT = {
+  const PUBLISH_STATUS_TEXT = i18n(() => ({
     pending: L('Nu e încă pe Livemap', 'Not on Livemap yet'),
     fresh: L('Deja pe Livemap', 'Already on Livemap'),
     recent: L('Modificat recent', 'Recently edited'),
     old: L('Pe Livemap (modificare mai veche)', 'On Livemap (older edit)'),
-  };
+  }));
 
   // Release time of the build that carried an edit made at `ts` (already
   // published): exact from the remembered builds when known, otherwise
@@ -4199,7 +4234,7 @@
   const UNPUBLISHED_WARN_ICON_SVG = STATUS_ICON_ORANGE_SVG;
 
   // Matches the native history panel's date format ("Joi 24-09-2026, 21:31").
-  const RO_WEEKDAYS = L(['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'], ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+  const RO_WEEKDAYS = i18n(() => L(['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'], ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']));
   function pad2(n) {
     return String(n).padStart(2, '0');
   }
@@ -4583,7 +4618,7 @@
     return data;
   }
 
-  const HIST_FIELD_LABELS = {
+  const HIST_FIELD_LABELS = i18n(() => ({
     primaryStreetID: L('Stradă', 'Street'),
     streetIDs: L('Nume alternative', 'Alternative names'),
     roadType: L('Tip drum', 'Road type'),
@@ -4604,7 +4639,7 @@
     revTurnsLocked: L('Viraje B blocate', 'Turns B locked'),
     validated: L('Validat', 'Validated'),
     separator: L('Separator', 'Separator'),
-  };
+  }));
   const HIST_SKIP = new Set(['updatedBy', 'updatedOn', 'createdOn', 'createdBy', 'length', 'version', 'permissions', 'id']);
 
   function histStreet(data, id) {
@@ -5547,27 +5582,10 @@
     }
   }
 
-  // Segment ids with a hazard the script cannot reverse.
-  function rvnHazardSegs() {
-    if (!rvnState.hz) {
-      const set = new Set();
-      const list = rvnHazards();
-      try {
-        sdk.DataModel.PermanentHazards.getAll().forEach((h) => {
-          if (h.segmentId != null && (h.type !== 'TRAFFIC_LIGHT' || !list)) set.add(h.segmentId);
-        });
-      } catch (e) {
-        // ignore - treated as "none"
-      }
-      (list || []).forEach((o) => {
-        if (o.attributes.segmentId != null && o.attributes.type !== RVN_TL_TYPE) set.add(o.attributes.segmentId);
-      });
-      rvnState.hz = set;
-    }
-    return rvnState.hz;
-  }
-
-  const rvnLights = (segId) => (rvnHazards() || []).filter((o) => o.attributes.segmentId === segId && o.attributes.type === RVN_TL_TYPE);
+  // v0.99.3: every point hazard of the segment (cameras, speed bumps...), not
+  // only traffic lights: WME turns them all the same way (checked live with a
+  // dummy camera).
+  const rvnLights = (segId) => (rvnHazards() || []).filter((o) => o.attributes.segmentId === segId);
 
   function rvnUpdateObject() {
     try {
@@ -5638,33 +5656,82 @@
     const am = window.W.model.actionManager;
     const UpdateObject = rvnUpdateObject();
     const find = (id) => (rvnHazards() || []).find((o) => o.getID() === id);
-    const near = (a, b) => hmfDistM(a, b) < 0.5;
+    const near = (a, b) => hmfDistM(a, b) < 1;
+    const ownActions = (l) => am.getFlatActions().filter((a) => !before.has(a) && a.object && typeof a.object.getType === 'function' && a.object.getType() === 'permanentHazard' && a.object.getID() === l.id && a.newAttributes);
+    // v0.99.9 (Paul, live): the server mirrors a hazard whose segment was
+    // reversed when the update carries exactly the old position (it reads it
+    // as "unchanged"); a hand-moved point (even by a hair) is kept. So the
+    // point is sent about 0.33 m off the old one (3e-6 degrees of latitude).
+    const point = (l) => ({ type: 'Point', coordinates: [l.pos[0], +(l.pos[1] + 3e-6).toFixed(7)] });
+    // The action that carries a hazard's single update to the server (null
+    // when nothing has to be sent).
+    const sentBy = new Map();
     for (const l of lights) {
       const cur = find(l.id);
       if (!cur) return false;
       const p = cur.attributes.geoJSONGeometry.coordinates;
-      if (p[0] !== l.pos[0] || p[1] !== l.pos[1]) {
-        // Not sent, like WME's own move: the server never had the other point
-        // (and a move of the editor's own is picked up by `hmfPoll`).
-        const back = new UpdateObject(cur, { geoJSONGeometry: { type: 'Point', coordinates: l.pos.slice() } });
+      const moved = p[0] !== l.pos[0] || p[1] !== l.pos[1];
+      if (!moved && !l.flipped) continue;
+      if (moved) {
+        // Local state only (the server never had the mirrored point).
+        const back = new UpdateObject(cur, { geoJSONGeometry: point(l) });
         back.shouldSerialize = false;
         am.add(back);
       }
-      if (cur.attributes.direction !== l.dir) am.add(new UpdateObject(cur, { direction: l.dir }));
+      // v0.99.4/5 (Paul: the camera came back mirrored): the server gets ONE
+      // update with the old position AND the wanted direction. WME's own
+      // direction update is the one that is sent; the old position is put on
+      // it (a new action could not carry the direction: it equals the
+      // current one, so UpdateObject drops it). Live: `serialize()` then
+      // gives { id, direction, geoJSONGeometry }.
+      const mine = ownActions(l);
+      mine.forEach((a) => {
+        if ('shouldSerialize' in a) a.shouldSerialize = false;
+      });
+      let carrier = null;
+      if (l.flipped) {
+        carrier = mine.filter((a) => a.newAttributes.direction === l.dir && !a.newAttributes.geoJSONGeometry && 'shouldSerialize' in a).pop() || null;
+        if (!carrier) return false;
+        carrier.newAttributes = Object.assign({}, carrier.newAttributes, { geoJSONGeometry: point(l) });
+      } else {
+        carrier = mine.filter((a) => a.newAttributes.geoJSONGeometry && 'shouldSerialize' in a).pop() || null;
+        if (!carrier) return false;
+      }
+      carrier.shouldSerialize = true;
+      sentBy.set(l.id, carrier);
     }
-    const mine = (l) => am.getFlatActions().filter((a) => !before.has(a) && a.object && typeof a.object.getType === 'function' && a.object.getType() === 'permanentHazard' && a.object.getID() === l.id && a.newAttributes);
     return lights.every((l) => {
       const cur = find(l.id);
       if (!cur || cur.attributes.segmentId !== l.seg || cur.attributes.direction !== l.dir || !near(cur.attributes.geoJSONGeometry.coordinates, l.pos)) return false;
-      if (!l.flipped) return true;
-      // The new direction has to reach the server: one update, without a point.
-      const turned = mine(l)
-        .filter((a) => a.newAttributes.direction === l.dir && !a.newAttributes.geoJSONGeometry && 'shouldSerialize' in a)
-        .pop();
-      if (!turned) return false;
-      turned.shouldSerialize = true;
-      return true;
+      if (!sentBy.has(l.id)) return true;
+      const c = sentBy.get(l.id);
+      return c.shouldSerialize === true && !!c.newAttributes.geoJSONGeometry && near(c.newAttributes.geoJSONGeometry.coordinates, l.pos) && (!l.flipped || c.newAttributes.direction === l.dir);
     });
+  }
+
+  // v0.99.7 (Paul: "re-creează benzile configurate"): the lane data of a
+  // segment is stored per direction (fwd = A -> B): `fwdFlags` / `revFlags`
+  // (bit 4 = lanes enabled), `fwdLaneCount` / `revLaneCount`,
+  // `fwdTurnsLocked` / `revTurnsLocked`. The reversal (geometry + direction)
+  // leaves them as they were, so a one-way B -> A segment with 3 lanes comes
+  // out A -> B with the 3 lanes on its unused side (live, WME 2.385). The
+  // whole set is swapped with WME's own UpdateObject; the lanes of the
+  // turns are then put back by `setTurnLaneGuidance` as for neighbours.
+  const RVN_LANE_KEYS = ['FwdFlags', 'RevFlags', 'FwdLaneCount', 'RevLaneCount', 'FwdTurnsLocked', 'RevTurnsLocked'];
+  function rvnOwnLaneSwap(id) {
+    const a = window.W.model.segments.getObjectById(id).attributes;
+    const swap = {};
+    RVN_LANE_KEYS.forEach((k) => {
+      const key = k.charAt(0).toLowerCase() + k.slice(1);
+      const other = (k.startsWith('Fwd') ? 'rev' : 'fwd') + k.slice(3);
+      swap[key] = a[other];
+    });
+    return RVN_LANE_KEYS.some((k) => {
+      const key = k.charAt(0).toLowerCase() + k.slice(1);
+      return swap[key] !== a[key];
+    })
+      ? swap
+      : null;
   }
 
   function rvnIdList(ids) {
@@ -5721,12 +5788,13 @@
     }
     if (seg.hasHouseNumbers && hnfModelList(id).some((h) => h.forced)) R(RVN_FORCED_RO, RVN_FORCED_EN);
     if (seg.hasRestrictions) R('Segmentul are restricții (nu le pot păstra la inversare).', 'The segment has restrictions (they cannot be kept).');
-    if (seg.fromNodeLanesCount > 0 || seg.toNodeLanesCount > 0 || seg.flagAttributes.fwdLanesEnabled || seg.flagAttributes.revLanesEnabled) {
-      R('Segmentul are propria ghidare pe benzi (nu o pot păstra la inversare).', 'The segment has its own lane guidance (it cannot be kept).');
+    // v0.99.7: the segment's own lane guidance is turned with it (see
+    // `rvnOwnLaneSwap`); it needs WME's UpdateObject action.
+    if ((seg.fromNodeLanesCount > 0 || seg.toNodeLanesCount > 0 || seg.flagAttributes.fwdLanesEnabled || seg.flagAttributes.revLanesEnabled) && !rvnUpdateObject()) {
+      R('Segmentul are propria ghidare pe benzi, iar acțiunea WME care o poate întoarce nu e disponibilă.', 'The segment has its own lane guidance and the WME action that can turn it is not available.');
     }
     if (seg.flagAttributes.fwdSpeedCamera || seg.flagAttributes.revSpeedCamera) R('Are cameră de viteză.', 'It has a speed camera.');
-    if (rvnHazardSegs().has(id)) R('Are un pericol permanent (cameră...) pe care scriptul nu îl poate întoarce odată cu segmentul.', 'It has a permanent hazard (camera...) the script cannot reverse with the segment.');
-    if (rvnLights(id).length && !rvnUpdateObject()) R('Are semafor, iar acțiunea WME care îl actualizează nu e disponibilă.', 'It has a traffic light and the WME action that updates it is not available.');
+    if (rvnLights(id).length && !rvnUpdateObject()) R('Are pericol permanent, iar acțiunea WME care îl actualizează nu e disponibilă.', 'It has a permanent hazard and the WME action that updates it is not available.');
     if (seg.fwdSpeedLimit !== seg.revSpeedLimit && seg.isFwdSpeedLimitVerified !== seg.isRevSpeedLimitVerified) {
       R('Vitezele celor două sensuri au stări de verificare diferite (nu le pot păstra).', 'The two speed limits have different verified states (they cannot be kept).');
     }
@@ -5777,7 +5845,13 @@
         const T = sdk.DataModel.Turns;
         const blocked = rvnOtherTurnsBlock(rvnTurnsOf(id));
         if (blocked) reasons.push(blocked);
-        if (T.getTurnsFromSegment({ segmentId: id }).some((t) => t.lanes)) R('Virajele care pleacă din segment au ghidare pe benzi (nu o pot păstra la inversare).', 'The turns leaving the segment have lane guidance (it cannot be kept).');
+        const leaving = T.getTurnsFromSegment({ segmentId: id }).filter((t) => t.lanes && !rvnLanesRestorable(t.lanes));
+        if (leaving.length) {
+          R(
+            `Virajele care pleacă din segment (${rvnIdList(leaving.map((t) => t.toSegmentId))}) au benzi cu voce, unghi forțat sau tip de instrucțiune setate manual (nu le pot reface).`,
+            `The turns leaving the segment (${rvnIdList(leaving.map((t) => t.toSegmentId))}) have lanes with voice, an angle override or an instruction type set by hand (they cannot be restored).`
+          );
+        }
         const into = T.getTurnsToSegment({ segmentId: id }).filter((t) => t.lanes && t.fromSegmentId !== id);
         const manual = into.filter((t) => !rvnLanesRestorable(t.lanes)).map((t) => t.fromSegmentId);
         if (manual.length) {
@@ -6260,6 +6334,76 @@
     return null;
   }
 
+  // v0.99.5 (Paul, a 3.7 km segment): `connectSegments` refuses an end node
+  // WME holds as `partial` ("Not allowed to connect specified segments").
+  // The server sends a node as partial when it did not send every segment
+  // that meets there: below zoom 16 (minor roads are not loaded) and for
+  // anything outside the loaded area; going to the other end drops the first
+  // one again (live-confirmed). So both end nodes must be full at the same
+  // time: zoom 16 over the middle of the segment. Resolves to
+  // { ok: true, restore } (`restore`: null when nothing moved) or
+  // { ok: false }.
+  async function rvnLoadEnds(nodeIds, coords) {
+    const model = window.W.model;
+    const full = () =>
+      nodeIds.every((n) => {
+        const o = model.nodes.getObjectById(n);
+        return !!o && typeof o.isPartial === 'function' && !o.isPartial();
+      });
+    if (full()) return { ok: true, restore: null };
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    const center = sdk.Map.getMapCenter();
+    const zoom = sdk.Map.getZoomLevel();
+    const restore = () => {
+      try {
+        sdk.Map.setMapCenter({ lonLat: center, zoomLevel: zoom });
+      } catch (e) {
+        // the user can move back by hand
+      }
+    };
+    try {
+      const lons = coords.map((c) => c[0]);
+      const lats = coords.map((c) => c[1]);
+      const mid = { lon: (Math.min(...lons) + Math.max(...lons)) / 2, lat: (Math.min(...lats) + Math.max(...lats)) / 2 };
+      sdk.Map.setMapCenter({ lonLat: mid, zoomLevel: 16 });
+      for (let i = 0; i < 40 && !full(); i++) await wait(250);
+      await wait(800); // let the neighbours settle too
+      if (full()) return { ok: true, restore };
+      // v0.99.8: the window is too small to hold the whole segment at zoom
+      // 16 (3+ km on a laptop screen): widen the map element for a moment so
+      // the data request covers it, and ask WME to reload (live: with the
+      // element at 3000 x 3400 px both ends turn full after reloadData()).
+      const ol = window.W.map && window.W.map.getOLMap && window.W.map.getOLMap();
+      const el = ol && ol.div;
+      const ctl = window.W.controller;
+      if (el && ctl && typeof ctl.reloadData === 'function') {
+        const old = { w: el.style.width, h: el.style.height };
+        const cos = Math.cos((mid.lat * Math.PI) / 180);
+        const w = Math.min(6000, Math.max(el.clientWidth, Math.ceil((Math.max(...lons) - Math.min(...lons)) * 46604 * 1.4) + 400));
+        const h = Math.min(6000, Math.max(el.clientHeight, Math.ceil(((Math.max(...lats) - Math.min(...lats)) * 110574 * 1.4) / (2.3887 * cos)) + 400));
+        try {
+          el.style.width = `${w}px`;
+          el.style.height = `${h}px`;
+          ol.updateSize();
+          sdk.Map.setMapCenter({ lonLat: mid, zoomLevel: 16 });
+          await wait(1500);
+          ctl.reloadData();
+          for (let i = 0; i < 40 && !full(); i++) await wait(250);
+          await wait(800);
+        } finally {
+          el.style.width = old.w;
+          el.style.height = old.h;
+          ol.updateSize();
+        }
+        if (full()) return { ok: true, restore };
+      }
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: capetele segmentului nu s-au încărcat`, e);
+    }
+    restore();
+    return { ok: false };
+  }
+
   // One step of the server precision (6 decimals) towards the road.
   function hnfNudged(p, to) {
     return [+(p[0] + (to[0] >= p[0] ? 1e-6 : -1e-6)).toFixed(7), +(p[1] + (to[1] >= p[1] ? 1e-6 : -1e-6)).toFixed(7)];
@@ -6436,6 +6580,53 @@
   // Returns { ok: true, steps } or { ok: false, error }.
   // `batch` ({ coords, numbered, restores }): the segment may be out of view,
   // and the caller puts the view back (`restores`).
+  // v0.100.0 (Paul: "să apară ceva care se învârte"): while the script
+  // works (zoom, loading the ends, many edits) the editor looks frozen, so a
+  // card with a spinner shows after 400 ms. WME has no native busy indicator
+  // for userscripts. Returns a function that removes it.
+  // v0.100.0: one card at a time (a nested call gets a no-op closer); the
+  // text can be changed with `.set(text)`. Used by every long operation that
+  // moves the map or makes many edits: node reversal (single and automatic),
+  // house number repair.
+  const rvnBusy = { active: false };
+  function rvnBusyCard(message) {
+    if (rvnBusy.active) {
+      const nop = () => {};
+      nop.set = () => {};
+      return nop;
+    }
+    rvnBusy.active = true;
+    let box = null;
+    let text = null;
+    let msg = message || L('Inversez nodurile. Poate dura câteva secunde (zoom, încărcare, modificări). Nu apăsa nimic.', 'Reversing the nodes. It can take a few seconds (zoom, loading, edits). Do not click anything.');
+    const timer = setTimeout(() => {
+      if (!document.getElementById('wme-ro-tools-spin-css')) {
+        const st = document.createElement('style');
+        st.id = 'wme-ro-tools-spin-css';
+        st.textContent = '@keyframes wme-ro-tools-spin { to { transform: rotate(360deg); } }';
+        document.head.appendChild(st);
+      }
+      const card = icCard({ id: 'wme-ro-tools-rvn-busy', width: 300, accent: IC_ACCENT, title: L('Scriptul lucrează…', 'The script is working…') });
+      const ring = document.createElement('span');
+      ring.style.cssText = 'display:inline-block; width:12px; height:12px; box-sizing:border-box; border:2px solid var(--hairline, rgba(128,128,128,0.4)); border-top-color:var(--primary, #0099ff); border-radius:50%; animation:wme-ro-tools-spin 0.8s linear infinite;';
+      text = card.row('', '', msg);
+      text.parentElement.firstChild.replaceWith(ring);
+      box = card.box;
+      ownTopPlace(box);
+      document.body.appendChild(box);
+    }, 400);
+    const close = () => {
+      clearTimeout(timer);
+      if (box) box.remove();
+      rvnBusy.active = false;
+    };
+    close.set = (m) => {
+      msg = m;
+      if (text) text.textContent = m;
+    };
+    return close;
+  }
+
   async function rvnReverse(id, batch) {
     const S = sdk.DataModel.Segments;
     const T = sdk.DataModel.Turns;
@@ -6443,6 +6634,7 @@
     if (rvnState.busy) return { ok: false, error: L('Altă inversare e în curs.', 'Another reversal is running.') };
     rvnState.busy = true;
     rvnState.hz = null;
+    const closeBusy = rvnBusyCard();
     let depth = null;
     let restoreView = null;
     try {
@@ -6473,6 +6665,24 @@
         if (why) return { ok: false, error: why };
         a = rvnAnalyze(id, true); // the world may have changed while waiting
         if (a.reasons.length) return { ok: false, error: a.reasons.join(' ') };
+      }
+      if (!seg0.hasHouseNumbers) {
+        // Both end nodes must be fully loaded (long segments: see rvnLoadEnds).
+        const ends = await rvnLoadEnds([a.ends.from.nodeId, a.ends.to.nodeId], seg0.geometry.coordinates);
+        if (!ends.ok) {
+          return {
+            ok: false,
+            error: L(
+              'Capetele segmentului nu se încarcă împreună (e prea lung pentru fereastra ta la zoom 16). Micșorează zoom-ul browserului (Ctrl −) sau mărește fereastra și încearcă din nou.',
+              'The segment ends do not load together (it is too long for your window at zoom 16). Zoom the browser out (Ctrl −) or enlarge the window and try again.'
+            ),
+          };
+        }
+        if (ends.restore) {
+          restoreView = ends.restore;
+          a = rvnAnalyze(id, true); // the world was reloaded while moving
+          if (a.reasons.length) return { ok: false, error: a.reasons.join(' ') };
+        }
       }
       depth = rvnUndoDepth(); // only now: the load above waits
       const seg = a.seg;
@@ -6529,6 +6739,7 @@
       const thrBefore = { a: throughNode(oldTo.nodeId), b: throughNode(oldFrom.nodeId) };
       const fwdTurnsVerified = !!seg.areFwdTurnsVerified;
       const revTurnsVerified = !!seg.areRevTurnsVerified;
+      const ownLanes = rvnOwnLaneSwap(id);
       const lanesChanged = seg.fromLanesInfo != null || seg.toLanesInfo != null;
       const update = { segmentId: id, geometry: { type: 'LineString', coordinates: reversed }, direction: 'A_TO_B' };
       if (lanesChanged) {
@@ -6568,6 +6779,14 @@
         if (e1) return fail(e1);
         const e2 = checkEnd(seg2.toNodeId, oldFrom.neighbours, 'B');
         if (e2) return fail(e2);
+        // Own lane data: the unused side of the segment becomes the used one.
+        if (ownLanes) {
+          const UpdateObject = rvnUpdateObject();
+          const segObj = window.W.model.segments.getObjectById(id);
+          if (!UpdateObject || !window.W.model.actionManager.add(new UpdateObject(segObj, ownLanes))) return fail(L('Benzile proprii ale segmentului nu au putut fi întoarse.', 'The own lanes of the segment could not be turned.'));
+          const now = window.W.model.segments.getObjectById(id).attributes;
+          if (Object.keys(ownLanes).some((k) => now[k] !== ownLanes[k])) return fail(L('Benzile proprii ale segmentului nu au rămas întoarse.', 'The own lanes of the segment did not stay turned.'));
+        }
         // Turns: connecting created default ones; put every drivable turn back.
         for (const tb of turnsBefore) {
           if (!tb.relevant) continue;
@@ -6653,7 +6872,7 @@
           if (why) return fail(L(`Numărul de imobil ${h.number} nu a putut fi păstrat (${why}).`, `House number ${h.number} could not be kept (${why}).`));
         }
         if (hnfModelList(id).length !== hnBefore.length) return fail(L('Lipsesc numere de imobil după inversare.', 'House numbers are missing after the reversal.'));
-        if (lightsBefore.length && !rvnRestoreLights(lightsBefore, actionsBefore)) return fail(L('Semaforul nu a putut fi păstrat la locul lui.', 'The traffic light could not be kept in place.'));
+        if (lightsBefore.length && !rvnRestoreLights(lightsBefore, actionsBefore)) return fail(L('Pericolul permanent nu a putut fi păstrat la locul lui.', 'The permanent hazard could not be kept in place.'));
         // Last look at the geometry.
         const g2 = seg2.geometry.coordinates;
         if (g2.length !== coords.length || g2[0][0] !== reversed[0][0] || g2[0][1] !== reversed[0][1]) return fail(L('Geometria nu are forma așteptată.', 'The geometry does not have the expected shape.'));
@@ -6664,6 +6883,7 @@
         return fail(L(`Eroare: ${e && e.message ? e.message : e}.`, `Error: ${e && e.message ? e.message : e}.`));
       }
     } finally {
+      closeBusy();
       rvnState.busy = false;
       if (restoreView && !batch) restoreView();
       else if (restoreView && restoreView !== HNF_NO_MOVE) batch.restores.push(restoreView);
@@ -6678,8 +6898,8 @@
     if (res.ok) {
       phShowToast(
         L(
-          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație.${res.hns ? ` Numere de imobil repuse la locul lor: ${res.hns}.` : ''}${res.lights ? ` Semafoare păstrate la locul lor: ${res.lights} - verifică-le înainte de salvare.` : ''}${res.lanes ? ` Benzile (${res.lanes} viraje la noduri) au rămas ca înainte - verifică-le înainte de salvare.` : ''} Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
-          `Segment ${id}: nodes reversed - it is now A → B, same driving direction.${res.hns ? ` House numbers put back in place: ${res.hns}.` : ''}${res.lights ? ` Traffic lights kept in place: ${res.lights} - check them before saving.` : ''}${res.lanes ? ` Lanes (${res.lanes} turns at the nodes) are as before - check them before saving.` : ''} Not saved - Ctrl+Z undoes it (${res.steps} steps).`
+          `Nodurile segmentului ${id} au fost inversate: acum e A → B, cu același sens de circulație.${res.hns ? ` Numere de imobil repuse la locul lor: ${res.hns}.` : ''}${res.lights ? ` Pericole permanente păstrate la locul lor: ${res.lights} - verifică-le înainte de salvare.` : ''}${res.lanes ? ` Benzile (${res.lanes} viraje la noduri) au rămas ca înainte - verifică-le înainte de salvare.` : ''} Nesalvat - Ctrl+Z anulează (${res.steps} pași).`,
+          `Segment ${id}: nodes reversed - it is now A → B, same driving direction.${res.hns ? ` House numbers put back in place: ${res.hns}.` : ''}${res.lights ? ` Permanent hazards kept in place: ${res.lights} - check them before saving.` : ''}${res.lanes ? ` Lanes (${res.lanes} turns at the nodes) are as before - check them before saving.` : ''} Not saved - Ctrl+Z undoes it (${res.steps} steps).`
         ),
         false
       );
@@ -7398,6 +7618,7 @@
     hnfState.busy = true;
     hnfHideMenu();
     hnfCloseCard();
+    const closeBusy = rvnBusyCard(L('Repar numerele de imobil. Poate dura câteva secunde (zoom, încărcare, modificări). Nu apăsa nimic.', 'Fixing the house numbers. It can take a few seconds (zoom, loading, edits). Do not click anything.'));
     let moved = 0;
     const failed = [];
     const restores = [];
@@ -7414,6 +7635,7 @@
         else failed.push({ id, error: res.error });
       }
     } finally {
+      closeBusy();
       // The first one holds the view from before any move.
       if (restores.length) restores[0]();
       hnfState.busy = false;
@@ -7848,8 +8070,10 @@
     rvaState.running = true;
     const done = [];
     const failed = [];
+    const closeBusy = ids.length > 1 ? rvnBusyCard() : () => {};
     try {
       for (const id of ids) {
+        if (closeBusy.set) closeBusy.set(L(`Inversez nodurile: segmentul ${done.length + failed.length + 1} din ${ids.length}. Nu apăsa nimic.`, `Reversing the nodes: segment ${done.length + failed.length + 1} of ${ids.length}. Do not click anything.`));
         if (!rvaStillOneWayBtoA(id)) continue;
         const res = await rvnReverse(id);
         rvnState.cache.delete(id);
@@ -7857,6 +8081,7 @@
         else failed.push({ id, error: res.error });
       }
     } finally {
+      closeBusy();
       rvaState.running = false;
     }
     try {
@@ -8229,6 +8454,359 @@
     rcdRemoveChip();
     rcdCloseCard();
     rcdSyncTabButton(0);
+  }
+
+  // ---------------------------------------------------------------------
+  // v0.99.0: copy / paste of a turn closure. The turn closures window
+  // (`#TURN_CLOSURES_WINDOW`, opened from the turn menu > "Viraje închise")
+  // lists one card per closure; each card gets a "Copy" button and the
+  // window a "Paste to this turn" bar. Confirmed live (WME 2.385): the
+  // window's React props hold `turnArrow` (`_turn.id` = { fromSegID,
+  // fromSegFwd, toSegID, toSegFwd }) and every card's props hold `model`
+  // (startDate / endDate "YYYY-MM-DD HH:mm", reason, permanent, eventId).
+  // v0.99.1 (Paul): pasting must behave like WME's own closure form, not
+  // like an unsaved edit (SDK `TurnClosures.addClosure` queues an action
+  // that needs the global Save). So the closure is typed into WME's own
+  // form (`#closure_reason`, `#closure_startDate` / `#closure_endDate` -
+  // jQuery daterangepicker + timepicker -, `#closure_eventId`,
+  // `#turn_closure_permanent`) and, from the turn menu, WME's own "Salvează"
+  // is pressed (the form's save commits only the closure).
+  // ---------------------------------------------------------------------
+  const TCC_WINDOW_ID = 'TURN_CLOSURES_WINDOW';
+  const TCC_BAR_ID = 'wme-ro-tools-tcc-bar';
+  const TCC_BTN_CLASS = 'wme-ro-tools-tcc-copy';
+  const TCC_MENU_BTN = 'wme-ro-tools-tcc-menu';
+  const TCC_POLL_MS = 700;
+  const TCC_STORE_KEY = 'wme-ro-tools.turnClosureClip';
+  const tccState = { active: false, intervalId: null, clip: null, sig: '' };
+
+  function tccFiberOf(el) {
+    const k = el && Object.keys(el).find((x) => x.startsWith('__reactFiber$'));
+    return k ? el[k] : null;
+  }
+
+  // "2026-10-19 14:54" -> ms whose UTC fields are the same wall-clock
+  // (confirmed live: the SDK writes the ms back as UTC fields, so this
+  // keeps the pasted closure on exactly the same date and hour).
+  function tccParseDate(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(str || ''));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : NaN;
+  }
+
+  // The turn the window belongs to: "<fromSeg><f|r><toSeg><f|r>".
+  function tccTurnId(win) {
+    let f = tccFiberOf(win);
+    for (let i = 0; i < 30 && f; i++, f = f.return) {
+      const ta = f.memoizedProps && f.memoizedProps.turnArrow;
+      if (!ta) continue;
+      // `getID()` = the SDK turn id; `_turn.id` is an object on loaded
+      // turns and the same string on turns created in this session.
+      const gid = typeof ta.getID === 'function' ? ta.getID() : null;
+      if (typeof gid === 'string' && /^-?\d+[fr]-?\d+[fr]$/.test(gid)) return gid;
+      const id = ta._turn && ta._turn.id;
+      if (!id || id.fromSegID == null || id.toSegID == null) return null;
+      return `${id.fromSegID}${id.fromSegFwd ? 'f' : 'r'}${id.toSegID}${id.toSegFwd ? 'f' : 'r'}`;
+    }
+    return null;
+  }
+
+  function tccCardModel(card) {
+    let f = tccFiberOf(card);
+    for (let i = 0; i < 20 && f; i++, f = f.return) {
+      const m = f.memoizedProps && f.memoizedProps.model;
+      if (m && m.startDate && m.endDate && 'reason' in m) return m;
+    }
+    return null;
+  }
+
+  function tccLoad() {
+    try {
+      const j = JSON.parse(window.sessionStorage.getItem(TCC_STORE_KEY) || 'null');
+      if (j && j.startText && j.endText) tccState.clip = j;
+    } catch (e) {
+      // no stored clipboard
+    }
+  }
+
+  function tccCopy(card) {
+    const m = tccCardModel(card);
+    const startMs = m ? tccParseDate(m.startDate) : NaN;
+    const endMs = m ? tccParseDate(m.endDate) : NaN;
+    if (!m || Number.isNaN(startMs) || Number.isNaN(endMs)) {
+      phShowToast(L('Nu pot citi închiderea din card.', 'Cannot read the closure from the card.'), true);
+      return;
+    }
+    tccState.clip = { startMs, endMs, startText: String(m.startDate).slice(0, 16), endText: String(m.endDate).slice(0, 16), reason: String(m.reason || ''), permanent: !!m.permanent, eventId: m.eventId || null };
+    try {
+      window.sessionStorage.setItem(TCC_STORE_KEY, JSON.stringify(tccState.clip));
+    } catch (e) {
+      // sessionStorage unavailable - memory only
+    }
+    tccState.sig = '';
+    phShowToast(L('Închidere copiată. La alt viraj apasă iconița de lipire din meniul virajului (sau din fereastra închiderilor).', 'Closure copied. On another turn press the paste icon in the turn menu (or in the closures window).'));
+    tccPoll();
+  }
+
+  // Icon-only button like the instructions window's copy / paste (WME's
+  // own `w-icon-*` font; no emoji where WME already has an icon).
+  function tccIconButton(icon, title, onClick) {
+    const b = document.createElement('wz-button');
+    b.setAttribute('color', 'clear-icon');
+    b.setAttribute('size', 'sm');
+    b.title = title;
+    const i = document.createElement('i');
+    i.className = `w-icon ${icon}`;
+    b.appendChild(i);
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      onClick();
+    });
+    return b;
+  }
+
+  const tccSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // WME's closure form of the window (date pickers ready), or null.
+  function tccForm(win) {
+    const $ = window.jQuery;
+    const sd = win.querySelector('#closure_startDate');
+    const ed = win.querySelector('#closure_endDate');
+    const rs = win.querySelector('#closure_reason');
+    if (!$ || !sd || !ed || !rs || !$(sd).data('daterangepicker') || !$(ed).data('daterangepicker')) return null;
+    return { $, sd, ed, rs };
+  }
+
+  // WME's draft of the closure being edited (hook state of the form
+  // component, the one with `closuresType` / `startDate` / `reason`).
+  function tccDraft(win) {
+    const sv = [...win.querySelectorAll('wz-button')].find((b) => /^(Salvează|Save)$/i.test(b.textContent.trim()));
+    let f = tccFiberOf(sv);
+    while (f && !(f.memoizedProps && f.memoizedProps.onSave)) f = f.return;
+    for (let h = f && f.memoizedState; h; h = h.next) {
+      const v = h.memoizedState;
+      if (v && typeof v === 'object' && 'closuresType' in v && 'startDate' in v && 'endDate' in v) return v;
+    }
+    return null;
+  }
+
+  // Opens the form if the window shows the list, then types the clipboard
+  // into it. Returns true when the form is filled (nothing is saved).
+  async function tccFill(win, c) {
+    let form = tccForm(win);
+    if (!form) {
+      const add = win.querySelector('.add-closure-button');
+      if (add) add.click();
+      // The form can take 3-10 s to appear on a busy session (confirmed live).
+      for (let i = 0; i < 130 && !form; i++) {
+        await tccSleep(150);
+        form = tccForm(win);
+      }
+    }
+    if (!form || !c.startText || !c.endText) return false;
+    const { $ } = form;
+    const dStr = (t) => `${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(0, 4)}`;
+    const setDate = (el, t) => {
+      const drp = $(el).data('daterangepicker');
+      drp.setStartDate(dStr(t));
+      drp.setEndDate(dStr(t));
+      $(el).trigger('apply.daterangepicker', [drp]);
+    };
+    const times = [...win.querySelectorAll('wz-text-input[class*="timePickerInput"]')];
+    const timeFor = (el) => times.find((t) => el.compareDocumentPosition(t) & 4 /* FOLLOWING */) || null;
+    const setTime = (el, t) => {
+      const tp = el && $(el).data('timepicker');
+      if (tp) tp.setTime(t.slice(11, 16));
+    };
+    try {
+      form.rs.value = c.reason;
+      form.rs.dispatchEvent(new Event('input', { bubbles: true }));
+      const inner = form.rs.shadowRoot && form.rs.shadowRoot.querySelector('input');
+      if (inner) {
+        inner.value = c.reason;
+        inner.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        inner.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      }
+      // What WME will save is its draft state (React hook of the form), not
+      // what the inputs show: the end date was shown but not kept when set
+      // too early (Paul, 0.99.1). Set, then check the draft, up to 8 rounds
+      // (the end picker's minimum follows the start asynchronously).
+      const cb = win.querySelector('#turn_closure_permanent');
+      let good = false;
+      for (let i = 0; i < 8 && !good; i++) {
+        setDate(form.sd, c.startText);
+        setTime(timeFor(form.sd), c.startText);
+        await tccSleep(300);
+        setDate(form.ed, c.endText);
+        setTime(timeFor(form.ed), c.endText);
+        await tccSleep(300);
+        const d = tccDraft(win);
+        if (!d) {
+          good = form.sd.value === dStr(c.startText) && form.ed.value === dStr(c.endText);
+          continue;
+        }
+        if (cb && !!d.permanent !== !!c.permanent) {
+          cb.click();
+          await tccSleep(200);
+        }
+        const d2 = tccDraft(win) || d;
+        good = String(d2.startDate).slice(0, 16) === c.startText && String(d2.endDate).slice(0, 16) === c.endText && !!d2.permanent === !!c.permanent && String(d2.reason || '') === c.reason;
+      }
+      if (!good) return false;
+      const sel = win.querySelector('#closure_eventId');
+      if (sel && c.eventId && [...sel.querySelectorAll('wz-option')].some((o) => String(o.value) === String(c.eventId))) {
+        sel.value = c.eventId;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      } else if (c.eventId) {
+        phShowToast(L('Evenimentul închiderii copiate nu e disponibil aici - rămâne „Fără”.', 'The copied closure\'s event is not available here - it stays "None".'), true);
+      }
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: formularul închiderii nu a putut fi completat.`, e);
+      return false;
+    }
+    return true;
+  }
+
+  // From the closure window's bar: fill the form, WME's own Save stays Paul's.
+  async function tccPasteHere(win) {
+    const c = tccState.clip;
+    if (!c) return;
+    const ok = await tccFill(win, c);
+    phShowToast(
+      ok
+        ? L('Închidere completată în formular. Verifică și apasă „Salvează”.', 'Closure typed into the form. Check it and press "Save".')
+        : L('Nu am putut completa formularul de închidere.', 'Could not fill in the closure form.'),
+      !ok
+    );
+  }
+
+  // From the turn menu: open the window, fill the form, press WME's Save.
+  async function tccPasteFromMenu(menu) {
+    const c = tccState.clip;
+    const m = c && /^TURN_MENU_(-?\d+[fr]-?\d+[fr])$/.exec(menu.id);
+    if (!m) return;
+    const turnId = m[1];
+    const btns = [...menu.querySelectorAll('wz-button')].filter((b) => b.querySelector('i.w-icon-plus, i.w-icon-pencil'));
+    const open = btns[btns.length - 1];
+    if (!open) return;
+    open.click();
+    let win = null;
+    for (let i = 0; i < 40 && !win; i++) {
+      await tccSleep(150);
+      const w = document.getElementById(TCC_WINDOW_ID);
+      if (w && tccTurnId(w) === turnId) win = w;
+    }
+    if (!win) {
+      phShowToast(L('Nu s-a deschis fereastra închiderilor virajului.', 'The turn closures window did not open.'), true);
+      return;
+    }
+    if (!(await tccFill(win, c))) {
+      phShowToast(L('Nu am putut completa formularul de închidere.', 'Could not fill in the closure form.'), true);
+      return;
+    }
+    await tccSleep(300);
+    const save = [...win.querySelectorAll('wz-button')].find((b) => /^(Salvează|Save)$/i.test(b.textContent.trim()));
+    if (!save) {
+      phShowToast(L('Formular completat, dar nu găsesc butonul „Salvează” - apasă-l tu.', 'Form filled, but the "Save" button was not found - press it yourself.'), true);
+      return;
+    }
+    save.click();
+    await tccSleep(1500);
+    const w2 = document.getElementById(TCC_WINDOW_ID);
+    if (w2 && tccForm(w2)) {
+      phShowToast(L('WME nu a salvat închiderea - formularul a rămas deschis, verifică-l.', 'WME did not save the closure - the form is still open, check it.'), true);
+    } else {
+      phShowToast(L('Închidere lipită.', 'Closure pasted.'));
+    }
+  }
+
+  // Small paste button in the turn menu, next to the closures "+" / pencil.
+  function tccMenuButton() {
+    const menu = document.querySelector('[id^="TURN_MENU_"]');
+    const old = document.querySelector(`.${TCC_MENU_BTN}`);
+    if (!menu || !tccState.clip) {
+      if (old) old.remove();
+      return;
+    }
+    if (old && menu.contains(old)) return;
+    if (old) old.remove();
+    const btns = [...menu.querySelectorAll('wz-button')].filter((b) => b.querySelector('i.w-icon-plus, i.w-icon-pencil'));
+    const anchor = btns[btns.length - 1];
+    if (!anchor || !anchor.parentElement) return;
+    const b = document.createElement('wz-button');
+    b.className = TCC_MENU_BTN;
+    b.setAttribute('color', 'clear-icon');
+    b.setAttribute('size', 'sm');
+    b.title = L('Lipește închiderea copiată la acest viraj (se salvează singură, ca la „Salvează” din formular).', 'Pastes the copied closure to this turn (saved like the form\'s "Save").');
+    const ic = document.createElement('i');
+    ic.className = 'w-icon w-icon-paste';
+    b.appendChild(ic);
+    ['mousedown', 'mouseup', 'dblclick'].forEach((n) => b.addEventListener(n, (ev) => ev.stopPropagation()));
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      tccPasteFromMenu(menu);
+    });
+    anchor.parentElement.insertBefore(b, anchor);
+  }
+
+  function tccBar(win, turnId) {
+    let bar = document.getElementById(TCC_BAR_ID);
+    const c = tccState.clip;
+    const sig = `${LANG}|${turnId}|${c ? `${c.startMs}|${c.endMs}|${c.startText}|${c.reason}|${c.permanent}|${c.eventId}` : ''}`;
+    if (bar && bar.isConnected && win.contains(bar) && tccState.sig === sig) return;
+    if (bar) bar.remove();
+    tccState.sig = sig;
+    if (!c) return;
+    bar = icEl('div', 'display:flex; flex-direction:column; gap:6px; padding:8px 12px; margin:6px 0; border:1px dashed var(--hairline, #8a8a8a); border-radius:8px; font-size:12px; line-height:16px; color:var(--content_default, inherit);');
+    bar.id = TCC_BAR_ID;
+    ['mousedown', 'mouseup', 'dblclick', 'wheel'].forEach((n) => bar.addEventListener(n, (ev) => ev.stopPropagation()));
+    const lines = [
+      c.reason || L('(fără descriere)', '(no description)'),
+      `${c.startText || ''} → ${c.endText || ''}`,
+    ];
+    if (c.permanent) lines.push(L('Ignoră traficul: da', 'Ignore traffic: yes'));
+    if (c.eventId) lines.push(`${L('Eveniment', 'Event')}: ${rcEventName(c.eventId) || c.eventId}`);
+    lines.forEach((t, i) => bar.appendChild(icEl('div', i === 0 ? 'font-weight:600;' : 'opacity:0.85;', t)));
+    bar.appendChild(tccIconButton('w-icon-paste', L('Lipește la acest viraj. Completează formularul de închidere al acestui viraj cu datele copiate; salvezi tu cu „Salvează”.', 'Paste to this turn. Fills in this turn\'s closure form with the copied data; you save it with "Save".'), () => tccPasteHere(win)));
+    const add = win.querySelector('[class*="addClosuresButtonsContainer"]');
+    if (add && add.parentElement) add.parentElement.insertBefore(bar, add);
+    else win.appendChild(bar);
+  }
+
+  function tccPoll() {
+    if (!tccState.active) return;
+    tccMenuButton();
+    const win = document.getElementById(TCC_WINDOW_ID);
+    if (!win || !win.getClientRects().length) {
+      tccState.sig = '';
+      return;
+    }
+    const turnId = tccTurnId(win);
+    if (!turnId) return;
+    win.querySelectorAll('wz-card').forEach((card) => {
+      if (card.querySelector(`.${TCC_BTN_CLASS}`) || !tccCardModel(card)) return;
+      const row = icEl('div', 'display:flex; justify-content:flex-end; padding:4px 8px 6px;');
+      row.className = TCC_BTN_CLASS;
+      ['mousedown', 'mouseup', 'dblclick'].forEach((n) => row.addEventListener(n, (ev) => ev.stopPropagation()));
+      row.appendChild(tccIconButton('w-icon-copy', L('Copiază această închidere de viraj (descriere, start, sfârșit, eveniment, ignoră traficul) ca s-o lipești la alt viraj.', 'Copies this turn closure (description, start, end, event, ignore traffic) so you can paste it to another turn.'), () => tccCopy(card)));
+      card.appendChild(row);
+    });
+    tccBar(win, turnId);
+  }
+
+  function startTcc() {
+    if (tccState.active) return;
+    tccState.active = true;
+    tccState.sig = '';
+    if (!tccState.clip) tccLoad();
+    tccState.intervalId = setInterval(perfFn('tccPoll', tccPoll), TCC_POLL_MS);
+  }
+
+  function stopTcc() {
+    tccState.active = false;
+    if (tccState.intervalId) clearInterval(tccState.intervalId);
+    tccState.intervalId = null;
+    tccState.sig = '';
+    document.querySelectorAll(`.${TCC_BTN_CLASS}, .${TCC_MENU_BTN}, #${TCC_BAR_ID}`).forEach((e) => e.remove());
   }
 
   function registerClosureByDirectionShortcut() {
@@ -12181,14 +12759,14 @@
   // ---------------------------------------------------------------------
   const RS_POLL_MS = 600;
   const RS_BTN_ID = 'wme-ro-tools-rs-btn';
-  const RS_SIGN_NAMES = {
+  const RS_SIGN_NAMES = i18n(() => ({
     1050: L('Autostradă', 'Motorway'),
     1051: L('Drum European', 'European road'),
     1071: L('Drum Expres', 'Expressway'),
     1076: L('Drum Comunal', 'Communal road'),
     1078: L('Drum Județean', 'County road'),
     1079: L('Drum Național', 'National road'),
-  };
+  }));
 
   // "DC300", "DN1 - Calea X", "DJ 105B" → shield; anything else → null.
   function rsShieldFromName(name) {
@@ -13592,7 +14170,8 @@
   const MAP_ICONS_STYLE_ID = 'wme-ro-tools-map-icons';
   const MAP_ICONS_POLL_MS = 3000;
   const MAP_ICONS_ALT_CLASS = 'wme-ro-tools-tl-front';
-  const mapIconsState = { css: null, altBound: false };
+  const MAP_ICONS_MARK = 'wme-ro-tools-mi';
+  const mapIconsState = { css: null, altBound: false, raf: 0, observer: null };
   // Scale factors: hazards x0.9; camera / railroad pins (41.5x46) x0.65
   // (~27x30 - a bit above the other hazards, since the pin's tail takes
   // part of its height; 0.52 was too small - Paul, v0.48.2); traffic
@@ -13620,6 +14199,37 @@
     return out;
   }
 
+  // Puts the marker classes on the hazard markers (direct children
+  // `permanentHazardMarker*` of a `.map-marker`).
+  function mapIconsTag() {
+    mapIconsState.raf = 0;
+    if (!settings.compactMapIcons) return;
+    document.querySelectorAll('.marker-layer .map-marker > [class*="permanentHazardMarker"]').forEach((el) => {
+      const m = el.parentElement;
+      const st = el.getAttribute('style') || '';
+      const pin = st.includes('/map-pin-');
+      const tl = st.includes('traffic-light');
+      if (!m.classList.contains(MAP_ICONS_MARK)) m.classList.add(MAP_ICONS_MARK);
+      if (m.classList.contains(`${MAP_ICONS_MARK}-pin`) !== pin) m.classList.toggle(`${MAP_ICONS_MARK}-pin`, pin);
+      if (m.classList.contains(`${MAP_ICONS_MARK}-tl`) !== tl) m.classList.toggle(`${MAP_ICONS_MARK}-tl`, tl);
+    });
+  }
+
+  function mapIconsWatch() {
+    if (mapIconsState.observer || typeof window.MutationObserver !== 'function') return;
+    let vp = null;
+    try {
+      vp = sdk.Map.getMapViewportElement();
+    } catch (e) {
+      vp = null;
+    }
+    if (!vp) return;
+    mapIconsState.observer = new window.MutationObserver(() => {
+      if (!mapIconsState.raf) mapIconsState.raf = requestAnimationFrame(perfFn('mapIconsTag', mapIconsTag));
+    });
+    mapIconsState.observer.observe(vp, { childList: true, subtree: true });
+  }
+
   function mapIconsBuildCss() {
     const parts = [];
     const lay = mapIconsLayers();
@@ -13628,11 +14238,13 @@
       // (= the hazard's map point), so the icon, its direction arrow
       // (`arrow--*`, a sibling sized by --arrow-base) and the bigger
       // selected state all shrink together and stay anchored.
-      const M = '.marker-layer .map-marker:has(> [class*="permanentHazardMarker"]';
+      // `:has()` rules made every style write cost 16-25 ms (whole-document
+      // recalculation), so the markers get a class from `mapIconsTag`.
+      const M = `.marker-layer .map-marker.${MAP_ICONS_MARK}`;
       parts.push(
-        `${M}){scale:${MAP_ICONS_HZ};transform-origin:0 0}`,
-        `${M}[style*="/map-pin-"]){scale:${MAP_ICONS_PIN}}`,
-        `${M}[style*="traffic-light"]){scale:${MAP_ICONS_TL}}`
+        `${M}{scale:${MAP_ICONS_HZ};transform-origin:0 0}`,
+        `${M}.${MAP_ICONS_MARK}-pin{scale:${MAP_ICONS_PIN}}`,
+        `${M}.${MAP_ICONS_MARK}-tl{scale:${MAP_ICONS_TL}}`
       );
       // SVG copies of the hazards (faded, opacity 0.5, in the vector
       // layers) - same factors, otherwise they show as a big "shadow".
@@ -13698,6 +14310,10 @@
   }
 
   function mapIconsApply(force) {
+    if (settings.compactMapIcons) {
+      mapIconsWatch();
+      mapIconsTag();
+    }
     const css = mapIconsBuildCss();
     if (!force && css === mapIconsState.css) return;
     mapIconsState.css = css;
@@ -18531,7 +19147,7 @@
   // Rule B - narrower target category (no generic unpaved, no Narrow Street).
   const UTURN_TARGET_CATEGORY_B = new Set([RT.PARKING_LOT_ROAD, RT.PRIVATE_ROAD, RT.OFF_ROAD]);
 
-  const ROAD_TYPE_LABEL = {
+  const ROAD_TYPE_LABEL = i18n(() => ({
     [RT.STREET]: L('Stradă', 'Street'),
     [RT.PRIMARY_STREET]: 'Primary Street',
     [RT.FREEWAY]: 'Freeway',
@@ -18545,7 +19161,7 @@
     [RT.RUNWAY_TAXIWAY]: L('pistă rulare/decolare', 'Runway/Taxiway'),
     [RT.PARKING_LOT_ROAD]: L('drum parcare', 'Parking Lot Road'),
     [RT.ALLEY]: L('stradă îngustă (NS)', 'Narrow Street (NS)'),
-  };
+  }));
   function roadTypeLabel(segment) {
     return ROAD_TYPE_LABEL[segment.roadType] || L(`tip ${segment.roadType}`, `type ${segment.roadType}`);
   }
@@ -20187,7 +20803,7 @@
       if (!document.getElementById(UR_LIST_STYLE_ID)) {
         const st = document.createElement('style');
         st.id = UR_LIST_STYLE_ID;
-        st.textContent = `.list-item-card-info:has(> .${UR_LIST_CLASS}) > :not(.${UR_LIST_CLASS}) { display: none !important; } .list-item-card-info:has(> .${UR_LIST_CLASS}) { min-width: 0; flex: 1 1 0; } .list-item-card-layout:has(.${UR_LIST_CLASS}) { position: relative; } .list-item-card-layout:has(.${UR_LIST_CLASS}) > .list-item-card-actions { position: absolute; right: 0; bottom: 0; margin: 0; }  .list-item-card-layout:has(.${UR_LIST_CLASS}) { display: block; } .list-item-card-layout:has(.${UR_LIST_CLASS}) > :first-child { position: absolute; left: 0; top: 21px; } .${UR_LIST_CLASS} { min-height: 61px; } .${UR_LIST_CLASS} > :nth-child(n+2):nth-child(-n+4) { padding-left: 48px; } .${UR_LIST_CLASS} > :last-child { padding-right: 30px; } .${UR_LIST_CLASS}-rep { color: #5457c9; } .${UR_LIST_CLASS}-me { color: #1c7c4c; } [wz-theme="dark"] .${UR_LIST_CLASS}-rep { color: #aab4ff; } [wz-theme="dark"] .${UR_LIST_CLASS}-me { color: #5fd39a; }`;
+        st.textContent = `.${UR_LIST_CLASS}-info > :not(.${UR_LIST_CLASS}) { display: none !important; } .${UR_LIST_CLASS}-info { min-width: 0; flex: 1 1 0; } .${UR_LIST_CLASS}-layout { position: relative; display: block; } .${UR_LIST_CLASS}-layout > .list-item-card-actions { position: absolute; right: 0; bottom: 0; margin: 0; } .${UR_LIST_CLASS}-layout > :first-child { position: absolute; left: 0; top: 21px; } .${UR_LIST_CLASS} { min-height: 61px; } .${UR_LIST_CLASS} > :nth-child(n+2):nth-child(-n+4) { padding-left: 48px; } .${UR_LIST_CLASS} > :last-child { padding-right: 30px; } .${UR_LIST_CLASS}-rep { color: #5457c9; } .${UR_LIST_CLASS}-me { color: #1c7c4c; } [wz-theme="dark"] .${UR_LIST_CLASS}-rep { color: #aab4ff; } [wz-theme="dark"] .${UR_LIST_CLASS}-me { color: #5fd39a; }`;
         document.head.appendChild(st);
       }
       const M = window.W.model;
@@ -20213,6 +20829,11 @@
         box.dataset.key = key;
         if (old) old.replaceWith(box);
         else info.appendChild(box);
+        // Marker classes instead of `:has()` (it makes every style write
+        // re-check the whole document).
+        info.classList.add(`${UR_LIST_CLASS}-info`);
+        const lay = info.closest('.list-item-card-layout');
+        if (lay) lay.classList.add(`${UR_LIST_CLASS}-layout`);
       });
     } catch (e) {
       urListClear(); // WME internals changed - keep the native list
@@ -22506,12 +23127,12 @@
     hazards:
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>',
   };
-  const LAYER_BTNS = [
+  const LAYER_BTNS = i18n(() => [
     { key: 'google', toggler: 'group_google_places', title: L('Locuri Google', 'Google Places'), actionId: 'toggleGooglePlaces' },
     { key: 'imagery', toggler: 'group_imagery', title: L('Imagini din satelit suplimentare', 'Additional satellite imagery'), actionId: null },
     { key: 'houseNumbers', toggler: 'item_house_numbers', title: L('Numere de imobil', 'House numbers'), actionId: 'toggleHouseNumbers' },
     { key: 'hazards', toggler: 'group_permanent_hazards', title: L('Pericole', 'Hazards'), actionId: null },
-  ];
+  ]);
 
   function layerBtnCheckbox(btn) {
     return document.getElementById(`layer-switcher-${btn.toggler}`);
@@ -22666,7 +23287,7 @@
   };
   // Warnings added to the secondary area; `tts` is appended to the TTS
   // ("..." = a short pause). `{v}` = the chosen value.
-  const TI_WARNINGS = [
+  const TI_WARNINGS = i18n(() => [
     {
       key: 'height',
       label: L('Gabarit înălțime', 'Height limit'),
@@ -22705,7 +23326,7 @@
       },
       re: /Except\..*Bus.*Taxi/i,
     },
-  ];
+  ]);
   // Voice simulation phrases - customizable (CT 'voice.*').
   const tiVoice = (op) => CT(`voice.${op}`) || CT('voice.CONTINUE');
 
@@ -25621,7 +26242,6 @@
   // and sending chat messages are always the native buttons.
   // ---------------------------------------------------------------------
   const ES_PANEL_SEL = '#ISSUE_WINDOW_MAP_SUGGESTION';
-  const ES_DIALOG_SEL = 'wz-dialog.suggestion-rejection-dialog';
   const ES_ANALYSIS_ID = 'wme-ro-tools-es-analysis';
   const ES_BAR_CLASS = 'wme-ro-tools-es-bar';
   const ES_DLG_BOX_CLASS = 'wme-ro-tools-es-dlg';
@@ -26056,6 +26676,19 @@
   }
 
   // Reads the open suggestion window: { esId, author, items } or null.
+  // The rejection dialog. WME 2.385 dropped its class, so it is told apart
+  // by its textarea and the `editSuggestion` prop above it.
+  function esRejectDialog() {
+    for (const dlg of document.querySelectorAll('wz-dialog')) {
+      if (!dlg.querySelector('wz-textarea')) continue;
+      let f = esFiber(dlg);
+      for (let i = 0; i < 12 && f; i++, f = f.return) {
+        if (f.memoizedProps && f.memoizedProps.editSuggestion) return dlg;
+      }
+    }
+    return null;
+  }
+
   function esReadPanel() {
     const panel = document.querySelector(ES_PANEL_SEL);
     if (!panel) return null;
@@ -27385,7 +28018,7 @@
         esInjectBar(ctx);
       }
     }
-    const dlg = document.querySelector(ES_DIALOG_SEL);
+    const dlg = esRejectDialog();
     if (dlg && esState.lastCtx) esEnhanceDialog(dlg, esState.lastCtx);
     // After the rejection dialog closes, the changes of a rejected suggestion
     // go to the list at the top right. The click alone is not proof (without
@@ -27552,6 +28185,72 @@
     }
   }
 
+  // Language changed: rebuild the load-time texts, then whatever is already
+  // on screen (menus, cards and toasts are built on each open anyway).
+  function langApply() {
+    const lang = langResolve(settings.language);
+    if (lang === LANG) return;
+    LANG = lang;
+    for (const [value, make] of i18nBuilt) {
+      if (Array.isArray(value)) value.splice(0, value.length, ...make());
+      else Object.assign(value, make());
+    }
+    DEV_WARNING_TEXT = devWarningText();
+    const restart = (on, stop, start) => {
+      if (!on) return;
+      stop();
+      start();
+    };
+    const steps = [
+      renderSettingsTab,
+      layerBtnsRemove,
+      layerBtnsRefresh,
+      urListClear,
+      publishSidebarRemoveRow,
+      () => {
+        // Built once, then kept by the polls: removed, the next tick
+        // rebuilds them.
+        [EM_BAR_ID, RS_BTN_ID, CS_BTN_ID].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.remove();
+        });
+        emPoll();
+        jbState.sig = '';
+      },
+      () => restart(settings.phToolbar, stopPhBar, startPhBar),
+      () => {
+        plRemoveAll();
+        plPoll();
+      },
+      () => {
+        if (urBulkState.triggerBtn) urBulkState.triggerBtn.remove();
+        urBulkState.triggerBtn = null;
+        urBulkState.formEl = null;
+      },
+      () => restart(settings.unpublishedSegmentsWarning, stopUnpublishedWarnWatchdog, startUnpublishedWarnWatchdog),
+      () => restart(settings.lock1Badges, stopLock1Badges, startLock1Badges),
+      () => restart(settings.reverseNodesBadges, stopRvnBadges, startRvnBadges),
+      () => restart(settings.hnShiftDetect, stopHnf, startHnf),
+      () => restart(settings.closureByDirection, stopRcd, startRcd),
+      () => restart(settings.turnClosureCopy, stopTcc, startTcc),
+      () => restart(settings.convertRoundabout, stopRtc, startRtc),
+      () => restart(settings.mapNoteTitles || settings.mapNoteHover, stopMapNotes, startMapNotes),
+      () => {
+        // Selected segment / node: rebuild its pill and quick bar.
+        deactivateSegment();
+        deactivateMultiSegment();
+        checkSelection();
+      },
+    ];
+    for (const step of steps) {
+      try {
+        step();
+      } catch (e) {
+        console.error(`${SCRIPT_NAME}: schimbarea limbii.`, e);
+      }
+    }
+  }
+
   async function init() {
     sdk = window.getWmeSdk({ scriptId: SCRIPT_ID, scriptName: SCRIPT_NAME });
     await sdk.Events.once({ eventName: 'wme-ready' });
@@ -27572,6 +28271,7 @@
     if (settings.hnShiftDetect) startHnf();
     if (settings.reverseNodesAuto) startRva();
     if (settings.closureByDirection) startRcd();
+    if (settings.turnClosureCopy) startTcc();
     if (settings.convertRoundabout) startRtc();
     ['wme-map-move-end', 'wme-map-zoom-changed'].forEach((eventName) => sdk.Events.on({ eventName, eventHandler: perfFn('selBarPlace', selBarPlace) }));
     startSls();
