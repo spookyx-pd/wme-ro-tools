@@ -23,6 +23,10 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-21 - v0.100.1 - Fix: salvarea refuzată după inversarea unui segment cu semafor
+
+- Fix: după inversarea nodurilor pe un segment cu semafor, salvarea era refuzată cu „TRAFFIC_LIGHT is not on the edge of Segment” (semaforul fusese deplasat ~0,3 m în lateral). Acum semaforul rămâne exact pe capătul segmentului, iar celelalte pericole se deplasează doar de-a lungul segmentului.
+
 ## 2026-12-19 - v0.100.0 - Inversarea nodurilor: segmente lungi, pericole permanente, benzi
 
 - „Inversează nodurile” merge acum și pe segmente foarte lungi (3+ km, chiar pe ferestre mici), pe segmente cu pericole permanente de orice tip (camere, praguri, semafoare) și pe segmente cu propria ghidare pe benzi.

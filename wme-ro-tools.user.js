@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.100.0
+// @version      0.100.1
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.100.0';
+  const SCRIPT_VERSION = '0.100.1';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -5649,6 +5649,38 @@
     return '';
   }
 
+  // `pos` (a point of the line) moved `metres` along the line, towards its
+  // farther end (so it never leaves the segment).
+  function rvnAlongLine(coords, pos, metres) {
+    const k = Math.cos((pos[1] * Math.PI) / 180);
+    const xy = (c) => [(c[0] - pos[0]) * 111320 * k, (c[1] - pos[1]) * 110574];
+    let best = null;
+    let run = 0;
+    for (let i = 1; i < coords.length; i++) {
+      const a = xy(coords[i - 1]);
+      const b = xy(coords[i]);
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9;
+      const t = Math.max(0, Math.min(1, -(a[0] * (b[0] - a[0]) + a[1] * (b[1] - a[1])) / (len * len)));
+      const off = Math.hypot(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]));
+      if (!best || off < best.off) best = { off, at: run + t * len, i, t, len };
+      run += len;
+    }
+    if (!best) return pos.slice();
+    const forward = best.at < run / 2;
+    // On a vertex the nearest piece may be the one behind the direction of travel.
+    let { i, t, len } = best;
+    if (forward && t > 0.999999 && i < coords.length - 1) {
+      i += 1;
+      t = 0;
+    } else if (!forward && t < 0.000001 && i > 1) {
+      i -= 1;
+      t = 1;
+    }
+    len = Math.hypot(...[0, 1].map((n) => xy(coords[i])[n] - xy(coords[i - 1])[n])) || 1e-9;
+    const nt = Math.max(0, Math.min(1, t + ((forward ? 1 : -1) * metres) / len));
+    return [0, 1].map((n) => +(coords[i - 1][n] + nt * (coords[i][n] - coords[i - 1][n])).toFixed(8));
+  }
+
   // Puts the lights back where they stood, with the wanted direction.
   // `lights`: [{ id, seg, dir, pos, flipped }] taken before the reversal;
   // `before`: the actions that existed then. Returns true when all is right.
@@ -5661,8 +5693,16 @@
     // v0.99.9 (Paul, live): the server mirrors a hazard whose segment was
     // reversed when the update carries exactly the old position (it reads it
     // as "unchanged"); a hand-moved point (even by a hair) is kept. So the
-    // point is sent about 0.33 m off the old one (3e-6 degrees of latitude).
-    const point = (l) => ({ type: 'Point', coordinates: [l.pos[0], +(l.pos[1] + 3e-6).toFixed(7)] });
+    // point is sent about 0.33 m off the old one.
+    // v0.100.1: the move goes ALONG the segment, never sideways, and a traffic
+    // light is sent exactly where it was: the server refuses the whole save
+    // with "TRAFFIC_LIGHT is not on the edge of Segment" (live, Paul).
+    const point = (l) => {
+      const cur = find(l.id);
+      const seg = window.W.model.segments.getObjectById(l.seg);
+      const exact = !cur || cur.attributes.type === 12 || !seg;
+      return { type: 'Point', coordinates: exact ? l.pos.slice() : rvnAlongLine(seg.attributes.geoJSONGeometry.coordinates, l.pos, 0.33) };
+    };
     // The action that carries a hazard's single update to the server (null
     // when nothing has to be sent).
     const sentBy = new Map();
