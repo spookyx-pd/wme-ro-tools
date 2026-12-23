@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.100.1
+// @version      0.102.0
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -46,7 +46,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.100.1';
+  const SCRIPT_VERSION = '0.102.0';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -139,6 +139,9 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = i18n(() => [
+    { v: '0.101', items: [
+      L('Lista de UR-uri: pe linia cu timpii apar aplicația raportorului (iOS / Android / CarPlay / Android Auto), limba, tipul vehiculului (🚗 🚕 🏍️), 🥾 dacă permite drumuri neasfaltate (🥾⏱ dacă le evită pe cele lungi) și ⚠️ dacă are dezactivată evitarea intersecțiilor periculoase. Titlul și numele raportorului se taie acum amândouă cu „…”.', 'Update request list: the time line now shows the reporter\'s app (iOS / Android / CarPlay / Android Auto), language, vehicle type (🚗 🚕 🏍️), 🥾 if unpaved roads are allowed (🥾⏱ if it avoids the long ones) and ⚠️ if avoiding dangerous intersections is turned off. The title and the reporter name are now both cut with "…".'),
+    ] },
     { v: '0.100', items: [
       L('Inversarea nodurilor merge și pe segmente foarte lungi, pe segmente cu pericole permanente (camere, praguri, semafoare; rămân la aceleași coordonate GPS) și pe segmente cu propria ghidare pe benzi. Cât lucrează scriptul apare o rotiță care se învârte.', 'Node reversal also works on very long segments, on segments with permanent hazards (cameras, speed bumps, lights; they keep their GPS coordinates) and on segments with their own lane guidance. A spinning ring shows while the script works.'),
     ] },
@@ -1235,6 +1238,10 @@
     dragHandle: null, // "⋮" handle for manually dragging the toolbar
     publishDot: null, // "published on Livemap" status dot
     publishDotLastStatus: null, // last shown 'status|age' key - avoids redundant DOM writes
+    qbAuto: null, // last auto-computed centre (v0.102.0)
+    qbFinal: null, // last drawn centre
+    qbDragging: false,
+    pinBtn: null,
     manualOffset: { dx: 0, dy: 0 }, // manual offset (px) on top of the auto-computed position, while the segment stays selected
     dragCleanup: null, // cleans up active drag listeners if a drag is in progress on deselect
   };
@@ -1271,6 +1278,11 @@
     segmentLength: true, // length on selected segment
     segmentAutomation: true, // segment parameter automation (unpaved/road type)
     segmentQuickBar: true, // quick-action toolbar near segment length badge
+    // v0.102.0: keep the toolbar where it was dragged, for every segment
+    // (click on the "⋮" handle toggles). `quickBarPos` = centre of the bar as
+    // fractions of the map viewport; used only while it is fully visible.
+    quickBarKeepPos: false,
+    quickBarPos: null,
     uturnDetection: false, // U-turn detection + warning - DISABLED (see UTURN_FEATURE_AVAILABLE)
     urBulkSender: true, // bulk UR message sender
     // v0.40: GPS coordinates in UR/MP texts (decimal or DMS) become
@@ -3923,7 +3935,7 @@
     // every frame forced a layout per frame).
     const size = segmentState.badgeSize;
     const vb = getMapViewportBounds();
-    const sig = `${mapViewSig()}|${coords.join(';')}|${segmentState.manualOffset.dx},${segmentState.manualOffset.dy}|${size ? `${size.w}x${size.h}` : ''}|${vb.vx0},${vb.vw},${vb.vh}|${segmentState.quickBar ? 1 : 0}`;
+    const sig = `${mapViewSig()}|${coords.join(';')}|${segmentState.manualOffset.dx},${segmentState.manualOffset.dy}|${size ? `${size.w}x${size.h}` : ''}|${vb.vx0},${vb.vw},${vb.vh}|${segmentState.quickBar ? 1 : 0}|${settings.quickBarKeepPos ? 1 : 0}${settings.quickBarPos ? `${settings.quickBarPos.fx},${settings.quickBarPos.fy}` : ''}|${segmentState.qbDragging ? 1 : 0}`;
     if (sig === segmentState.lastSig) {
       segmentState.rafId = perfRaf('segmentRafLoop', segmentRafLoop);
       return;
@@ -3966,7 +3978,18 @@
           x: merged.x + segmentState.manualOffset.dx,
           y: merged.y + segmentState.manualOffset.dy,
         };
-        const final = clampToViewport(withManualOffset, vw, vh, VIEWPORT_CLAMP_MARGIN_PX, vx0, vy0);
+        let final = clampToViewport(withManualOffset, vw, vh, VIEWPORT_CLAMP_MARGIN_PX, vx0, vy0);
+        segmentState.qbAuto = { x: merged.x, y: merged.y };
+        // v0.102.0: a kept position replaces the automatic one while it is
+        // fully inside the map; after a resize that hides it, the bar goes
+        // back next to the segment as usual.
+        const kept = settings.quickBarKeepPos && !segmentState.qbDragging ? settings.quickBarPos : null;
+        if (kept) {
+          const cx = vx0 + kept.fx * vw;
+          const cy = vy0 + kept.fy * vh;
+          if (cx - rect.w / 2 >= vx0 && cx + rect.w / 2 <= vx0 + vw && cy - rect.h / 2 >= vy0 && cy + rect.h / 2 <= vy0 + vh) final = { x: cx, y: cy };
+        }
+        segmentState.qbFinal = final;
         segmentState.badge.style.left = `${final.x}px`;
         segmentState.badge.style.top = `${final.y}px`;
       } else {
@@ -3994,6 +4017,10 @@
     segmentState.publishDot = null;
     segmentState.publishDotLastStatus = null;
     segmentState.manualOffset = { dx: 0, dy: 0 };
+    segmentState.qbAuto = null;
+    segmentState.qbFinal = null;
+    segmentState.qbDragging = false;
+    segmentState.pinBtn = null;
     removeQuickActionBar();
     removeUturnAlert();
     segmentState.segmentId = null;
@@ -4023,6 +4050,10 @@
     segmentState.badge.appendChild(dragHandle);
     segmentState.dragHandle = dragHandle;
     wireQuickBarDrag(dragHandle);
+    const pinBtn = createPinButton();
+    segmentState.badge.appendChild(pinBtn);
+    segmentState.pinBtn = pinBtn;
+    quickBarPinRefresh();
     // Livemap publish status dot - second element in the badge, between
     // the handle and the length text. Hidden by default ('display:
     // none') until a known status is available (see
@@ -14797,6 +14828,43 @@
   // so the toolbar still tracks the segment on pan/zoom while allowing a
   // manual adjustment when the automatic position doesn't work (e.g.
   // overlapping native angle/direction arrows near a node).
+  // v0.102.0: a small pin next to the drag handle keeps the bar position
+  // for every segment. Off: outline + dimmed; on: filled pin on the same
+  // highlight as an active quick-bar button.
+  const QB_PIN_SVG = (filled) =>
+    `<svg viewBox="0 0 24 24" width="12" height="12" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M12 14v7"/></svg>`;
+  function quickBarPinRefresh() {
+    const b = segmentState.pinBtn;
+    if (!b) return;
+    const on = !!settings.quickBarKeepPos;
+    b.innerHTML = QB_PIN_SVG(on);
+    b.style.opacity = on ? '1' : '0.55';
+    b.style.background = on ? currentTheme().activeBg : 'transparent';
+    b.title = on
+      ? L('Poziția barei e reținută pentru toate segmentele. Click: oprește', 'The bar position is kept for every segment. Click: turn off')
+      : L('Click: reține poziția barei pentru toate segmentele (mută bara unde vrei)', 'Click: keep the bar position for every segment (move the bar where you want it)');
+  }
+
+  function createPinButton() {
+    const b = document.createElement('span');
+    b.className = 'wme-nal-quickbar-pin';
+    b.style.cssText = 'display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; margin-right:3px; border-radius:4px; cursor:pointer; pointer-events:auto; user-select:none; color:inherit;';
+    b.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    b.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      settings.quickBarKeepPos = !settings.quickBarKeepPos;
+      if (settings.quickBarKeepPos && segmentState.qbFinal) {
+        const vb = getMapViewportBounds();
+        settings.quickBarPos = { fx: +((segmentState.qbFinal.x - vb.vx0) / vb.vw).toFixed(4), fy: +((segmentState.qbFinal.y - vb.vy0) / vb.vh).toFixed(4) };
+      }
+      segmentState.manualOffset = { dx: 0, dy: 0 };
+      saveSettings();
+      quickBarPinRefresh();
+    });
+    return b;
+  }
+
   function createDragHandle() {
     const el = document.createElement('span');
     el.className = 'wme-nal-quickbar-drag-handle';
@@ -14831,10 +14899,18 @@
 
       const startX = ev.clientX;
       const startY = ev.clientY;
-      const startOffset = { ...segmentState.manualOffset };
+      let startOffset = { ...segmentState.manualOffset };
+      let moved = false;
+      // v0.102.0: dragging from a kept position starts from where the bar is.
+      if (settings.quickBarKeepPos && settings.quickBarPos && segmentState.qbAuto && segmentState.qbFinal) {
+        startOffset = { dx: segmentState.qbFinal.x - segmentState.qbAuto.x, dy: segmentState.qbFinal.y - segmentState.qbAuto.y };
+        segmentState.manualOffset = { ...startOffset };
+      }
+      segmentState.qbDragging = true;
       el.style.cursor = 'grabbing';
 
       const onMove = (moveEv) => {
+        if (Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY) > 3) moved = true;
         segmentState.manualOffset = {
           dx: startOffset.dx + (moveEv.clientX - startX),
           dy: startOffset.dy + (moveEv.clientY - startY),
@@ -14842,6 +14918,13 @@
       };
       const onUp = () => {
         el.style.cursor = 'grab';
+        segmentState.qbDragging = false;
+        if (settings.quickBarKeepPos && moved && segmentState.qbFinal) {
+          const vb = getMapViewportBounds();
+          settings.quickBarPos = { fx: +((segmentState.qbFinal.x - vb.vx0) / vb.vw).toFixed(4), fy: +((segmentState.qbFinal.y - vb.vy0) / vb.vh).toFixed(4) };
+          segmentState.manualOffset = { dx: 0, dy: 0 };
+          saveSettings();
+        }
         document.removeEventListener('pointermove', onMove);
         document.removeEventListener('pointerup', onUp);
         segmentState.dragCleanup = null;
@@ -20780,6 +20863,49 @@
     urListPump();
   }
 
+  // v0.101.0: what WME knows about the reporter's app and settings, as short
+  // symbols on the time line. `os` (CARPLAY, ANDROID_MOBILE, ...), `source`
+  // (MOBILE_CLIENT / MOBILE_WEB / WEB), `reporterLanguage` (eng, eng_uk...),
+  // `vehicleType` (PRIVATE, TAXI, MOTORCYCLE...), `avoidTrails` ("Allow" /
+  // "Avoid long ones" / "Don't allow") and `avoidDangerousTurns` (live-read).
+  const UR_LIST_LANG = { eng: 'EN', ron: 'RO', rum: 'RO', hun: 'HU', fra: 'FR', fre: 'FR', deu: 'DE', ger: 'DE', spa: 'ES', ita: 'IT', rus: 'RU', ukr: 'UK', pol: 'PL', bul: 'BG', tur: 'TR', ara: 'AR', nld: 'NL', dut: 'NL', por: 'PT', srp: 'SR', hrv: 'HR', ces: 'CS', cze: 'CS', slk: 'SK', slo: 'SK', ell: 'EL', gre: 'EL', heb: 'HE', zho: 'ZH', chi: 'ZH', jpn: 'JA', kor: 'KO', swe: 'SV', nor: 'NO', dan: 'DA', fin: 'FI' };
+  function urListPlatform(a) {
+    const os = String(a.os || '').toUpperCase();
+    if (os.includes('CARPLAY')) return 'CarPlay';
+    if (os.includes('AUTO')) return 'Android Auto';
+    if (os.includes('ANDROID')) return 'Android';
+    if (os.includes('IOS') || os.includes('IPHONE') || os.includes('APPLE')) return 'iOS';
+    if (os) return os.charAt(0) + os.slice(1).toLowerCase().replace(/_/g, ' ');
+    if (a.source === 'MOBILE_WEB') return 'Web';
+    return '';
+  }
+  function urListLang(code) {
+    const m = String(code || '').toLowerCase().match(/^([a-z]{2,3})(?:[_-]([a-z]{2,3}))?/);
+    if (!m) return '';
+    const base = UR_LIST_LANG[m[1]] || m[1].slice(0, 2).toUpperCase();
+    return m[2] && m[2] !== base.toLowerCase() ? `${base}-${m[2].toUpperCase()}` : base;
+  }
+  function urListVehicle(t) {
+    const v = String(t || '').toUpperCase();
+    if (!v || v === 'PRIVATE') return v ? { icon: '🚗', name: L('Autoturism privat', 'Private car') } : null;
+    if (v === 'TAXI') return { icon: '🚕', name: 'Taxi' };
+    if (v === 'MOTORCYCLE') return { icon: '🏍️', name: L('Motocicletă', 'Motorcycle') };
+    return { icon: v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, ' '), name: v };
+  }
+  function urListReporterParts(a) {
+    const out = [];
+    const platform = urListPlatform(a);
+    if (platform) out.push(urListSpan(platform, 'flex:none;', `${L('Aplicația raportorului', "Reporter's app")}: ${platform}`));
+    const lang = urListLang(a.reporterLanguage);
+    if (lang) out.push(urListSpan(lang, 'flex:none;', `${L('Limba raportorului', "Reporter's language")}: ${a.reporterLanguage}`));
+    const veh = urListVehicle(a.vehicleType);
+    if (veh) out.push(urListSpan(veh.icon, 'flex:none;', `${L('Tip vehicul', 'Vehicle type')}: ${veh.name}`));
+    if (a.avoidTrails === 'Allow') out.push(urListSpan('🥾', 'flex:none;', L('Permite drumuri neasfaltate', 'Allows unpaved roads')));
+    else if (a.avoidTrails === 'Avoid long ones') out.push(urListSpan('🥾⏱', 'flex:none;', L('Evită drumurile neasfaltate lungi', 'Avoids long unpaved roads')));
+    if (a.avoidDangerousTurns === false) out.push(urListSpan('⚠️', 'flex:none;', L('Evitarea intersecțiilor periculoase este dezactivată', 'Avoiding dangerous intersections is turned off')));
+    return out;
+  }
+
   function urListBuild(props, ur, comments, me) {
     const a = ur.attributes;
     const updated = props.model.attributes.updateTimeInMillis;
@@ -20794,8 +20920,8 @@
       'font-size:13px;',
       a.isRead === false ? urListSpan('●', 'color:#33ccff; flex:none;', L('Necitit', 'Unread')) : null,
       locked ? urListSpan('🔒', 'flex:none;', L('Nu îl poți edita', 'You cannot edit it')) : null,
-      urListSpan(props.title || '', 'font-weight:700; flex:0 100 auto; overflow:hidden; text-overflow:ellipsis; min-width:0;', props.title || ''),
-      urListPerson(reporter, `margin-left:auto; padding-left:6px; font-size:12px; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; text-align:right; min-width:${reporter.length > 10 ? 'calc(11ch + 14px)' : 'max-content'};`),
+      urListSpan(props.title || '', 'font-weight:700; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; min-width:min(13ch, 100%);', props.title || ''),
+      urListPerson(reporter, `margin-left:auto; padding-left:6px; font-size:12px; flex:0 100 auto; overflow:hidden; text-overflow:ellipsis; text-align:right; min-width:${reporter.length > 10 ? 'calc(10ch + 14px)' : 'max-content'};`),
     ));
     if (desc) box.appendChild(urListLine('', urListSpan(desc, `opacity:0.7; ${UR_LIST_CUT}`, desc)));
     if (a.cityName) {
@@ -20807,7 +20933,11 @@
       urListSpan(`⚑ ${urListTime(props.reportedDate)}`, 'flex:none;', `${L('Raportat', 'Reported')}: ${urListExact(props.reportedDate)}`),
       urListSpan(`↻ ${urListTime(updated)}`, 'flex:none; margin-right:4px;', `${L('Actualizat', 'Updated')}: ${urListExact(updated)}`),
       comments.length ? urListSpan(`💬 ${comments.length}`, 'flex:none;') : null,
+      ...urListReporterParts(a),
     ));
+    box.lastChild.style.flexWrap = 'wrap';
+    box.lastChild.style.whiteSpace = 'normal';
+    box.lastChild.style.rowGap = '0';
     const c = comments.length ? comments[comments.length - 1] : null;
     if (c) {
       // userID -1 = the reporter (comments from the Waze app).
@@ -20820,7 +20950,6 @@
     } else if (a.hasComments) {
       box.appendChild(urListLine('opacity:0.6;', urListSpan(L('Ultimul: se încarcă…', 'Last: loading…'))));
     }
-    box.title = [a.os, a.vehicleType, a.reporterLanguage].filter(Boolean).join(' · ');
     return box;
   }
 

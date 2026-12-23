@@ -139,7 +139,7 @@ These extra controls appear in the native **Turn instructions** dialog. Nothing 
 
 ## Update Request / Map Problem tools
 - **Clickable GPS coordinates.** Users often reply with coordinates. Decimal (`44.223232, 23.0909034`, also with a decimal comma: `46,4098013, 22,4830233`) and degrees-minutes-seconds (`45°03'19.8"N 26°25'37.8"E`) become links. A click centers the map on the point and shows a pulsing marker, and the problem window stays open. Coordinates typed in the wrong order (longitude first) are detected for Romania.
-- **Detailed request list.** In the Issue Tracker each Update Request shows the reporter, the start of the description, city and county, short report / update times, the number of messages and who wrote last.
+- **Detailed request list.** In the Issue Tracker each Update Request shows the reporter, the start of the description, city and county, short report / update times, the number of messages and who wrote last. The line with the times also shows the reporter's app (iOS / Android / CarPlay / Android Auto), language, vehicle type (🚗 🚕 🏍️), 🥾 when unpaved roads are allowed (🥾⏱ for avoiding the long ones) and ⚠️ when avoiding dangerous intersections is off.
 - **Easy reading of long texts.** The description and comments keep their line breaks, and the "⛶" button opens a large, movable reading window with adjustable font size.
 - **Long message sender.** Splits a reply longer than 2,000 characters into several parts, which you then send one after another. It shows a live preview. It appears in the Update Request / Map Problem windows only, not in the map note panel.
 - **Draft saver.** Keeps your unsent reply for each UR/MP, even if the window or the page reloads.

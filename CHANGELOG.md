@@ -23,6 +23,15 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-23 - v0.102.0 - Bara rapidă își poate reține poziția
+
+- Un mic simbol de pioneză lângă mânerul „⋮” al barei rapide pornește „reține poziția” (evidențiat când e activ): bara rămâne unde ai mutat-o (trăgând de mâner sau de lungime) și la alte segmente selectate, nu doar la cel curent. Încă un click oprește. Poziția se reține relativ la hartă; dacă după redimensionarea ferestrei bara nu mai e complet vizibilă, apare lângă segment ca de obicei (poziția reținută se folosește din nou când încape).
+
+## 2026-12-23 - v0.101.0 - Lista de UR-uri: aplicația, limba, vehiculul și setările raportorului
+
+- Pe linia cu ⚑ raportat / ↻ actualizat / 💬 mesaje apar acum: aplicația raportorului (iOS / Android / CarPlay / Android Auto, „Web” pentru raportările din Ajutor), limba în format scurt (RO, EN…), tipul vehiculului (🚗 privat, 🚕 taxi, 🏍️ motocicletă), 🥾 dacă permite drumuri neasfaltate (🥾⏱ dacă le evită pe cele lungi) și ⚠️ dacă are dezactivată evitarea intersecțiilor periculoase. Detaliile apar la hover. Linia trece pe rândul următor dacă nu încape.
+- Titlul și numele raportorului se taie acum amândouă cu „…” (titlul nu mai rămâne doar „D…” când numele e foarte lung).
+
 ## 2026-12-21 - v0.100.1 - Fix: salvarea refuzată după inversarea unui segment cu semafor
 
 - Fix: după inversarea nodurilor pe un segment cu semafor, salvarea era refuzată cu „TRAFFIC_LIGHT is not on the edge of Segment” (semaforul fusese deplasat ~0,3 m în lateral). Acum semaforul rămâne exact pe capătul segmentului, iar celelalte pericole se deplasează doar de-a lungul segmentului.
