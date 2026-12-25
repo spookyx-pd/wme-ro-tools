@@ -23,6 +23,12 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-25 - v0.106.2 - Profil și chat din discuția UR
+
+- Lângă numele altor editori care au comentat la un UR / MP apar două butoane: profilul lor și chatul WME cu ei.
+- Dacă chatul WME încă se încarcă, se deschide imediat ce e gata.
+- Se pot opri din setări („UR: butoane de profil și chat”).
+
 ## 2026-12-24 - v0.105.0 - Închidere pe sens: dată românească și butoane de durată
 
 - Datele se scriu zz.ll.aaaa, cu ceas de 24 de ore (în WME în engleză americană: luna prima), cu calendar lângă fiecare câmp.

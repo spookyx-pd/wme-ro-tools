@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.105.0
+// @version      0.106.2
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -47,7 +47,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.105.0';
+  const SCRIPT_VERSION = '0.106.2';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -140,6 +140,9 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = i18n(() => [
+    { v: '0.106', items: [
+      L('UR / MP: lângă numele altor editori din discuție apar butoane pentru profil și pentru chat.', 'Update requests: next to the names of other editors in the conversation there are now buttons for their profile and for chat.'),
+    ] },
     { v: '0.105', items: [
       L('Închidere pe sensul de circulație: data ca în WME (zz.ll.aaaa) și ceas de 24 de ore, plus butoane de durată (1 săpt, 2 săpt, 1, 3, 6 luni, 1 an). Reparat: ora închiderii se salva decalată cu 2-3 ore.', 'Closure on the driving direction: the date as WME writes it, a 24-hour clock and duration buttons (1 and 2 weeks, 1, 3, 6 months, 1 year). Fixed: the closure time was saved shifted by the time zone.'),
     ] },
@@ -1429,6 +1432,8 @@
     // UR/MP description and comments keep their line breaks, plus a large
     // reading window (see `urReadPoll`).
     urReadable: true,
+    // v0.106: profile + chat buttons next to other editors in UR/MP comments.
+    urUserButtons: true,
     // Richer UR cards in the issue tracker list (see `urListPoll`).
     urListCards: true,
     // "Mesaj lung" window: live preview (as the app shows it) to the right
@@ -1624,7 +1629,7 @@
     { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'nodeSplitLengths', 'convertRoundabout', 'streetListByDistance', 'roadShieldButton', 'compoundNameButton'] },
     { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines', 'hnHideOnMove'] },
     { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'turnClosureCopy', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
-    { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urListCards', 'urReadable', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
+    { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urListCards', 'urReadable', 'urUserButtons', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
     { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
     { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool'] },
     { id: 'bugfix', title: L('Reparații pentru bug-uri WME', 'WME bug fixes'), keys: ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix', 'streetCapsFix', 'dupVertexGuard'] },
@@ -2208,6 +2213,12 @@
       L('UR: citire ușoară a mesajelor lungi', 'UR: easy reading of long messages'),
       L('Păstrează rândurile în panoul UR și adaugă o fereastră mare de citit.', 'Keeps line breaks in the UR panel and adds a large reading window.'),
       L('WME afișează descrierea și comentariile unui UR/MP ca un singur bloc, chiar dacă utilizatorul a scris pe rânduri. Când e activă, rândurile se văd în panou, iar butonul „⛶” de lângă „Descriere” și „Discuție” deschide o fereastră mare (se poate redimensiona) cu tot textul; separatoarele din răspunsurile trimise redevin rânduri, iar „A- / A+” schimbă mărimea literei.', 'WME shows the description and comments of an UR/MP as one block, even when the user wrote separate lines. When enabled, the line breaks show in the panel, and the "⛶" button next to "Description" and "Conversation" opens a large (resizable) window with the whole text; the separators of sent replies become line breaks again, and "A- / A+" changes the font size.')
+    );
+    addToggle(
+      'urUserButtons',
+      L('UR: butoane de profil și chat', 'UR: profile and chat buttons'),
+      L('Lângă numele altor editori din discuția unui UR.', 'Next to the names of other editors in a UR conversation.'),
+      L('În discuția unui UR/MP, lângă numele fiecărui editor care a comentat (în afară de tine) apar două butoane: profilul lui (se deschide într-un tab nou) și chatul WME cu el. Chatul doar se deschide, mesajul îl scrii și îl trimiți tu.', 'In a UR/MP conversation, two buttons appear next to the name of every other editor who commented: their profile (opens in a new tab) and the WME chat with them. The chat only opens; you write and send the message.')
     );
     addToggle(
       'urDraftSaver',
@@ -20993,6 +21004,138 @@
   }
 
   // ---------------------------------------------------------------------
+  // Profile and chat buttons next to the other editors' names in the UR/MP
+  // conversation (v0.106, Paul). DOM: `.problem-edit [class*="commentTitle--"]
+  // > [class*="username--"]`, text "Name" or "Name(rank)". A name gets the
+  // buttons only if WME knows a user with exactly that name (the reporter's
+  // placeholder matches none) and it is not the logged-in editor.
+  // ---------------------------------------------------------------------
+  const UR_USER_CLASS = 'wme-ro-tools-ur-user';
+
+  function urUserKnown(name) {
+    try {
+      const users = window.W.model.users.objects;
+      return Object.values(users).some((u) => u.attributes.userName === name);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function urUserMe() {
+    try {
+      return window.W.loginManager.user.attributes.userName;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Same icons as WME's own "Username" row of the panel: the external-link
+  // glyph of `wz-a` (inside its shadow root, so copied here) and the font
+  // icon `w-icon-chat` of `span.chatWithUser`.
+  function urUserProfileIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('fill', 'currentColor');
+    svg.style.display = 'block';
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('fill-rule', 'evenodd');
+    path.setAttribute('d', 'M3.33333 3.33333H7.33333V2H3.33333C2.59695 2 2 2.59695 2 3.33333V12.6667C2 13.403 2.59695 14 3.33333 14H12.6667C13.403 14 14 13.403 14 12.6667V8.66667H12.6667V12.6667H3.33333V3.33333ZM7.80483 9.13798L12.6908 4.25015V6.66667H14V2H9.33333V3.30916H11.7462L6.86184 8.19535L7.80483 9.13798Z');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function urUserChatIcon() {
+    const i = document.createElement('i');
+    i.className = 'w-icon w-icon-chat';
+    i.style.cssText = 'font-size:15px; line-height:1;';
+    return i;
+  }
+
+  function urUserStyle(el, title, color) {
+    el.title = title;
+    el.setAttribute('aria-label', title);
+    el.style.cssText = `display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; padding:0; border:0; background:transparent; color:${color}; cursor:pointer;`;
+    el.addEventListener('click', (ev) => ev.stopPropagation());
+  }
+
+  // WME starts its chat service a while after the editor loads (about 35 s
+  // seen live, v2.385); until then `startChat` fails with "Chat service is
+  // not initialized". Retry until it is up; a newer click replaces the
+  // pending one.
+  const UR_CHAT_RETRY_MS = 2000;
+  const UR_CHAT_WAIT_MS = 60000;
+  let urUserChatSeq = 0;
+
+  async function urUserChat(name) {
+    urUserChatSeq += 1;
+    const seq = urUserChatSeq;
+    const until = Date.now() + UR_CHAT_WAIT_MS;
+    let told = false;
+    for (;;) {
+      try {
+        await sdk.Chat.startChat({ userName: name });
+        return;
+      } catch (e) {
+        if (seq !== urUserChatSeq) return;
+        if (!/not initialized/i.test(String(e && e.message)) || Date.now() > until) break;
+      }
+      if (!told) {
+        told = true;
+        phShowToast(L(`Chatul WME încă se încarcă; îl deschid cu ${name} imediat ce e gata.`, `The WME chat is still loading; it will open with ${name} as soon as it is ready.`));
+      }
+      await new Promise((resolve) => setTimeout(resolve, UR_CHAT_RETRY_MS));
+      if (seq !== urUserChatSeq) return;
+    }
+    phShowToast(L(`Nu am putut deschide chatul cu ${name}.`, `Could not open the chat with ${name}.`), true);
+  }
+
+  function urUserButtons(name) {
+    const wrap = document.createElement('span');
+    wrap.className = UR_USER_CLASS;
+    wrap.dataset.user = name;
+    wrap.style.cssText = 'display:inline-flex; align-items:center; gap:2px; margin:0 6px; vertical-align:middle;';
+    const prof = document.createElement('a');
+    urUserStyle(prof, L(`Profilul lui ${name}`, `${name}'s profile`), 'var(--primary, #0075e3)');
+    let url = null;
+    try {
+      url = sdk.DataModel.Users.getUserProfileLink({ userName: name });
+    } catch (e) {
+      url = null;
+    }
+    prof.href = typeof url === 'string' && url ? url : `https://www.waze.com/user/editor/${encodeURIComponent(name)}`;
+    prof.target = '_blank';
+    prof.rel = 'noopener noreferrer';
+    prof.appendChild(urUserProfileIcon());
+    const chat = document.createElement('button');
+    chat.type = 'button';
+    urUserStyle(chat, L(`Chat cu ${name}`, `Chat with ${name}`), 'var(--content_p2, #72767d)');
+    chat.appendChild(urUserChatIcon());
+    chat.addEventListener('click', () => urUserChat(name));
+    wrap.append(prof, chat);
+    return wrap;
+  }
+
+  function urUserPoll() {
+    if (!settings.urUserButtons) {
+      document.querySelectorAll(`.${UR_USER_CLASS}`).forEach((b) => b.remove());
+      return;
+    }
+    let me;
+    document.querySelectorAll('.problem-edit [class*="commentTitle--"] > [class*="username--"]').forEach((span) => {
+      const name = String(span.textContent || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+      const old = span.parentElement.querySelector(`.${UR_USER_CLASS}`);
+      // React reuses the comment rows when another UR is opened.
+      if (old && old.dataset.user === name) return;
+      if (old) old.remove();
+      if (me === undefined) me = urUserMe();
+      if (!name || !me || name === me || !urUserKnown(name)) return;
+      span.after(urUserButtons(name));
+    });
+  }
+
+  // ---------------------------------------------------------------------
   // Richer UR cards in the issue tracker list (v0.97, Paul). The native
   // texts are hidden by CSS only while our block is in the card, and the
   // React nodes are left untouched. The UR id comes from the card's React
@@ -21279,6 +21422,7 @@
   // changed), so no orphaned panel is left floating over the map.
   function urBulkPoll() {
     urReadPoll();
+    urUserPoll();
     urListPoll();
     // "Înlocuiește rândurile noi" checkbox - independent of "Mesaj lung".
     const nlForm = urFindCommentForm();
