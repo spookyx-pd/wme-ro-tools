@@ -23,6 +23,20 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-24 - v0.105.0 - Închidere pe sens: dată românească și butoane de durată
+
+- Datele se scriu zz.ll.aaaa, cu ceas de 24 de ore (în WME în engleză americană: luna prima), cu calendar lângă fiecare câmp.
+- Butoane rapide pentru sfârșit: 1 săpt, 2 săpt, 1 lună, 3 luni, 6 luni, 1 an (de la data de început).
+- Fix: închiderile adăugate din această fereastră primeau ora decalată (cu 2 ore iarna, 3 vara, în România). Verifică închiderile adăugate așa până acum.
+
+## 2026-12-24 - v0.104.0 - Pozele de pe imgpile.com
+
+- Butonul 🖼 apare și la linkurile imgpile.com din UR-uri, mesaje private și note de hartă (atât linkul paginii, cât și cel direct al pozei). Linkurile imgbb merg ca înainte.
+
+## 2026-12-24 - v0.103.0 - Harta se mișcă mai ușor unde sunt multe numere de imobil
+
+- Cât tragi de hartă sau dai zoom, numerele de imobil (și liniile lor punctate) se ascund și reapar la o secundă după ce te-ai oprit. Stratul „Numere de imobil” rămâne cum l-ai lăsat, iar cât adaugi sau editezi numere nu se ascunde nimic. Se poate opri din setări („Ascunde numerele de imobil cât se mișcă harta”).
+
 ## 2026-12-23 - v0.102.0 - Bara rapidă își poate reține poziția
 
 - Un mic simbol de pioneză lângă mânerul „⋮” al barei rapide pornește „reține poziția” (evidențiat când e activ): bara rămâne unde ai mutat-o (trăgând de mâner sau de lungime) și la alte segmente selectate, nu doar la cel curent. Încă un click oprește. Poziția se reține relativ la hartă; dacă după redimensionarea ferestrei bara nu mai e complet vizibilă, apare lângă segment ca de obicei (poziția reținută se folosește din nou când încape).

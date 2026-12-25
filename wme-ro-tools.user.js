@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.102.0
+// @version      0.105.0
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -22,6 +22,7 @@
 // @connect      ibb.co
 // @connect      imgbb.com
 // @connect      imgur.com
+// @connect      imgpile.com
 // @connect      postimg.cc
 // @connect      maps.app.goo.gl
 // @connect      goo.gl
@@ -46,7 +47,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.102.0';
+  const SCRIPT_VERSION = '0.105.0';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -139,6 +140,15 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = i18n(() => [
+    { v: '0.105', items: [
+      L('Închidere pe sensul de circulație: data ca în WME (zz.ll.aaaa) și ceas de 24 de ore, plus butoane de durată (1 săpt, 2 săpt, 1, 3, 6 luni, 1 an). Reparat: ora închiderii se salva decalată cu 2-3 ore.', 'Closure on the driving direction: the date as WME writes it, a 24-hour clock and duration buttons (1 and 2 weeks, 1, 3, 6 months, 1 year). Fixed: the closure time was saved shifted by the time zone.'),
+    ] },
+    { v: '0.104', items: [
+      L('Butonul 🖼 apare și la pozele de pe imgpile.com din UR-uri și mesaje.', 'The 🖼 button also appears for imgpile.com pictures in update requests and messages.'),
+    ] },
+    { v: '0.103', items: [
+      L('Harta se mișcă mai ușor unde sunt multe numere de imobil: cât tragi de hartă sau dai zoom, numerele se ascund și reapar la o secundă după ce te-ai oprit. Se poate opri din setări.', 'The map moves more smoothly where there are many house numbers: while you drag or zoom it they are hidden, and they come back one second after you stop. Can be turned off in the settings.'),
+    ] },
     { v: '0.101', items: [
       L('Lista de UR-uri: pe linia cu timpii apar aplicația raportorului (iOS / Android / CarPlay / Android Auto), limba, tipul vehiculului (🚗 🚕 🏍️), 🥾 dacă permite drumuri neasfaltate (🥾⏱ dacă le evită pe cele lungi) și ⚠️ dacă are dezactivată evitarea intersecțiilor periculoase. Titlul și numele raportorului se taie acum amândouă cu „…”.', 'Update request list: the time line now shows the reporter\'s app (iOS / Android / CarPlay / Android Auto), language, vehicle type (🚗 🚕 🏍️), 🥾 if unpaved roads are allowed (🥾⏱ if it avoids the long ones) and ⚠️ if avoiding dangerous intersections is turned off. The title and the reporter name are now both cut with "…".'),
     ] },
@@ -467,6 +477,7 @@
     hnfRaf: L('Numere deplasate - poziționare', 'Displaced numbers - positioning'),
     hnfRescan: L('Numere deplasate - căutare', 'Displaced numbers - scan'),
     hnLinesPoll: L('Linii la numere de imobil', 'House number lines'),
+    hnhMove: L('Numere ascunse la mișcarea hărții', 'Numbers hidden while the map moves'),
     rcdPoll: L('Închidere pe sens - selecție', 'Closure by direction - selection'),
     tccPoll: L('Închideri de viraj - copiere', 'Turn closures - copy'),
     rtcPoll: L('Convertește în giratoriu - selecție', 'Convert to roundabout - selection'),
@@ -1332,6 +1343,8 @@
     hnShiftDetect: true,
     // v0.84.0: dashed lines to the road points: 'off', 'sel' or 'all'.
     hnLines: 'sel',
+    // v0.103.0: hide the house numbers while the map is dragged / zoomed.
+    hnHideOnMove: true,
     // v0.72.0: lengths of the two pieces in the "Cut segment" preview.
     cutLengths: true,
     // v0.72.0: "closure by direction" button when 2+ segments are selected.
@@ -1609,7 +1622,7 @@
   // box. An option missing from this list still shows, under the last one.
   const SETTINGS_GROUPS = i18n(() => [
     { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'nodeSplitLengths', 'convertRoundabout', 'streetListByDistance', 'roadShieldButton', 'compoundNameButton'] },
-    { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines'] },
+    { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines', 'hnHideOnMove'] },
     { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'turnClosureCopy', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
     { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urListCards', 'urReadable', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
     { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
@@ -1880,6 +1893,13 @@
           settings[key] = checkbox.checked;
           saveSettings();
           if (!checkbox.checked) imgRemoveAll();
+          return;
+        }
+        if (key === 'hnHideOnMove') {
+          settings[key] = checkbox.checked;
+          saveSettings();
+          if (checkbox.checked) startHnh();
+          else stopHnh();
           return;
         }
         if (key === 'savedWarningsList') {
@@ -2169,7 +2189,7 @@
       'urImagePreview',
       L('Previzualizare poze din linkuri (UR / MP / sugestii)', 'Image link preview (UR / MP / suggestions)'),
       L('Buton 🖼 lângă linkurile către site-uri de poze din conversație; poza se deschide într-o fereastră în editor, cu zoom și mutare. Linkurile foarte lungi sunt scurtate.', '🖼 button next to links to picture sites in the conversation; the picture opens in a window inside the editor, with zoom and pan. Very long links are shortened.'),
-      L('În conversația UR / MP și în nota unei sugestii de hartă (unde linkurile devin și clicabile), după fiecare link către un site de poze (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) apare 🖼; la celelalte linkuri (Google Maps, știri etc.) nu apare. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă e în tooltip, iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți). La linkurile Google Maps cu coordonate apare 📍: click = harta se centrează pe punctul din link. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation and in the note of a map suggestion (where links also become clickable), a 🖼 appears after every link to a picture site (ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time); other links (Google Maps, news...) get none. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. Links longer than ~70 characters are shown shortened (the full address is in the tooltip and a click opens the whole link, also when WME cut it into pieces). Google Maps links with coordinates get a 📍: click = the map centers on the point from the link. For the first link from a new site, Tampermonkey may ask for access permission.')
+      L('În conversația UR / MP și în nota unei sugestii de hartă (unde linkurile devin și clicabile), după fiecare link către un site de poze (imgpile, ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) apare 🖼; la celelalte linkuri (Google Maps, știri etc.) nu apare. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă e în tooltip, iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți). La linkurile Google Maps cu coordonate apare 📍: click = harta se centrează pe punctul din link. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation and in the note of a map suggestion (where links also become clickable), a 🖼 appears after every link to a picture site (imgpile, ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time); other links (Google Maps, news...) get none. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. Links longer than ~70 characters are shown shortened (the full address is in the tooltip and a click opens the whole link, also when WME cut it into pieces). Google Maps links with coordinates get a 📍: click = the map centers on the point from the link. For the first link from a new site, Tampermonkey may ask for access permission.')
     );
     addToggle(
       'urCoordLinks',
@@ -2415,6 +2435,12 @@
     hnlRow.append(hnlTitle, hnlSelect, hnlNote);
     wrap.appendChild(hnlRow);
     optionItems.hnLines = { el: hnlRow, text: `${hnlRow.textContent}` };
+    addToggle(
+      'hnHideOnMove',
+      L('Ascunde numerele de imobil cât se mișcă harta', 'Hide house numbers while the map moves'),
+      L('Harta se mișcă mai ușor: numerele reapar la o secundă după ce te oprești.', 'The map moves more smoothly: the numbers come back one second after you stop.'),
+      L('WME desenează fiecare număr de imobil ca element separat, iar în zonele dense tragerea și zoom-ul hărții devin greoaie. Cât tragi de hartă sau dai zoom, numerele (și liniile punctate) se ascund, apoi reapar la o secundă după ce te-ai oprit. Stratul „Numere de imobil” rămâne cum l-ai lăsat. Numerele nu se ascund cât adaugi sau editezi numere.', 'WME draws every house number as a separate element, so in dense areas dragging and zooming the map get heavy. While you drag or zoom, the numbers (and the dashed lines) are hidden, then come back one second after you stop. The "House numbers" layer stays as you left it. They are not hidden while you add or edit numbers.')
+    );
     addToggle(
       'closureByDirection',
       L('Închidere pe sensul de circulație (selecție multiplă)', 'Closure on the driving direction (multi-selection)'),
@@ -7425,6 +7451,129 @@
     }
   }
 
+  // ---------------------------------------------------------------------
+  // Hide the house numbers while the map moves (v0.103.0): WME draws every
+  // number as a DOM marker, which makes dragging and zooming heavy. Only a CSS
+  // class goes on the layer: WME's layer switch and data are not touched.
+  // ---------------------------------------------------------------------
+  const HNH_CLASS = 'wme-ro-tools-hnh-hidden';
+  const HNH_STYLE_ID = 'wme-ro-tools-hnh-style';
+  const HNH_DELAY_MS = 1000;
+  const hnhState = { ol: null, vp: null, divs: null, down: null, timer: null, onMove: null };
+
+  function hnhLayer(name) {
+    return hnhState.ol.layers.find((l) => l.name === name) || null;
+  }
+
+  // True while numbers are being added: they must stay visible. (The numbers
+  // of a selected segment are drawn on a separate WME layer, never hidden.)
+  function hnhEditing() {
+    try {
+      return !!(hnState.active || window.W.app.get('isAddingHouseNumber'));
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function hnhShow() {
+    clearTimeout(hnhState.timer);
+    hnhState.timer = null;
+    if (!hnhState.divs) return;
+    hnhState.divs.forEach((div) => div.classList.remove(HNH_CLASS));
+    hnhState.divs = null;
+  }
+
+  function hnhArm() {
+    clearTimeout(hnhState.timer);
+    hnhState.timer = setTimeout(() => {
+      // Button still held (drag paused): wait for the release.
+      if (hnhState.down) hnhArm();
+      else hnhShow();
+    }, HNH_DELAY_MS);
+  }
+
+  // Runs on every map move step, so it stays cheap once the layers are hidden.
+  function hnhOnMove() {
+    if (hnhEditing()) {
+      hnhShow();
+      return;
+    }
+    if (!hnhState.divs) {
+      const numbers = hnhLayer('house_numbers');
+      if (!numbers || !numbers.div || !numbers.markers || !numbers.markers.length) return;
+      const lines = hnhLayer(HNL_LAYER);
+      hnhState.divs = [numbers.div, lines && lines.div].filter(Boolean);
+      hnhState.divs.forEach((div) => div.classList.add(HNH_CLASS));
+    }
+    hnhArm();
+  }
+
+  function hnhOnDown(ev) {
+    hnhState.down = null;
+    if (ev.button !== 0 && ev.button !== 1) return;
+    if (!hnhState.vp.contains(ev.target)) return;
+    // Pressing on a number is a click or a drag of that number, not of the map.
+    if (ev.target.closest && ev.target.closest('.house-number-marker')) return;
+    hnhState.down = true;
+  }
+
+  // Only tracks the button: hiding is left to the map's own move events, so
+  // dragging a node, a place or a selection box does not hide anything.
+  function hnhOnPointerMove(ev) {
+    if (hnhState.down && !ev.buttons) hnhState.down = null; // released outside the window
+  }
+
+  function hnhOnUp() {
+    hnhState.down = null;
+    if (hnhState.divs) hnhArm();
+  }
+
+  function hnhOnWheel(ev) {
+    if (hnhState.vp.contains(ev.target)) hnhState.onMove();
+  }
+
+  function hnhDomListeners() {
+    return [
+      ['pointerdown', hnhOnDown],
+      ['pointermove', hnhOnPointerMove],
+      ['pointerup', hnhOnUp],
+      ['pointercancel', hnhOnUp],
+      ['blur', hnhOnUp],
+      ['wheel', hnhOnWheel],
+    ];
+  }
+
+  function startHnh() {
+    if (hnhState.ol) return;
+    try {
+      const Wm = window.W.map;
+      const ol = Wm.getOLMap ? Wm.getOLMap() : Wm.olMap;
+      if (!ol || !ol.viewPortDiv || !Array.isArray(ol.layers)) return;
+      hnhState.ol = ol;
+      hnhState.vp = ol.viewPortDiv;
+      if (!document.getElementById(HNH_STYLE_ID)) {
+        const st = document.createElement('style');
+        st.id = HNH_STYLE_ID;
+        st.textContent = `.${HNH_CLASS}{display:none !important;}`;
+        document.head.appendChild(st);
+      }
+      hnhState.onMove = perfFn('hnhMove', hnhOnMove);
+      ['move', 'moveend', 'zoomend'].forEach((name) => ol.events.register(name, null, hnhState.onMove));
+      hnhDomListeners().forEach(([name, fn]) => window.addEventListener(name, fn, { capture: true, passive: true }));
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: ascunderea numerelor de imobil la mișcarea hărții nu a putut porni.`, e);
+    }
+  }
+
+  function stopHnh() {
+    if (!hnhState.ol) return;
+    ['move', 'moveend', 'zoomend'].forEach((name) => hnhState.ol.events.unregister(name, null, hnhState.onMove));
+    hnhDomListeners().forEach(([name, fn]) => window.removeEventListener(name, fn, { capture: true }));
+    hnhShow();
+    hnhState.down = null;
+    hnhState.ol = null;
+  }
+
   const HNF_PILL_CLASS = 'wme-ro-tools-hnf-pill';
   const HNF_MENU_CLASS = 'wme-ro-tools-hnf-menu';
   const HNF_BTN_CLASS = 'wme-ro-tools-hnf-btn';
@@ -8276,7 +8425,96 @@
   }
 
   const rcdPad2 = (n) => String(n).padStart(2, '0');
-  const rcdLocalInput = (d) => `${d.getFullYear()}-${rcdPad2(d.getMonth() + 1)}-${rcdPad2(d.getDate())}T${rcdPad2(d.getHours())}:${rcdPad2(d.getMinutes())}`;
+
+  // Dates as the WME language writes them: month first only in US English,
+  // otherwise day.month.year. The clock is always 24h.
+  function rcdMonthFirst() {
+    try {
+      return window.I18n.currentLocale() === 'en';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function rcdDateText(d) {
+    const day = rcdPad2(d.getDate());
+    const month = rcdPad2(d.getMonth() + 1);
+    return rcdMonthFirst() ? `${month}/${day}/${d.getFullYear()}` : `${day}.${month}.${d.getFullYear()}`;
+  }
+
+  const rcdTimeText = (d) => `${rcdPad2(d.getHours())}:${rcdPad2(d.getMinutes())}`;
+
+  // Typed date + time -> local Date, or null. Accepts . / - as separators and
+  // "2134" / "21.34" for the time.
+  function rcdParse(dateText, timeText) {
+    const d = /^\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4})\s*$/.exec(dateText);
+    const t = /^\s*(\d{1,2})[:.]?(\d{2})\s*$/.exec(timeText);
+    if (!d || !t) return null;
+    const day = +(rcdMonthFirst() ? d[2] : d[1]);
+    const month = +(rcdMonthFirst() ? d[1] : d[2]);
+    const out = new Date(+d[3], month - 1, day, +t[1], +t[2]);
+    return out.getDate() === day && out.getMonth() === month - 1 && +t[1] < 24 && +t[2] < 60 ? out : null;
+  }
+
+  // Calendar months, clamped to the end of a shorter month (31.01 + 1 = 28.02).
+  function rcdAddDuration(from, days, months) {
+    const out = new Date(from.getTime());
+    if (months) {
+      out.setDate(1);
+      out.setMonth(out.getMonth() + months);
+      const last = new Date(out.getFullYear(), out.getMonth() + 1, 0).getDate();
+      out.setDate(Math.min(from.getDate(), last));
+    }
+    out.setDate(out.getDate() + days);
+    return out;
+  }
+
+  // The SDK writes these ms back as UTC fields (confirmed live), so it needs
+  // the wall-clock time expressed as UTC, not the real instant.
+  const rcdWallClockMs = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
+
+  // "Date (dd.mm.yyyy) + time (24h) + calendar" field. The native
+  // datetime-local input follows the browser's language, not WME's.
+  function rcdDateTimeField(initial, fieldCss) {
+    const el = icEl('span', 'display:flex; gap:6px;');
+    const date = icEl('input', `${fieldCss} flex:1; min-width:0; width:auto;`);
+    date.type = 'text';
+    date.placeholder = rcdMonthFirst() ? 'mm/dd/yyyy' : L('zz.ll.aaaa', 'dd.mm.yyyy');
+    const time = icEl('input', `${fieldCss} width:64px; flex:none;`);
+    time.type = 'text';
+    time.placeholder = 'HH:MM';
+    [date, time].forEach((i) => i.setAttribute('autocomplete', 'off'));
+    // Invisible native date input, used only for its calendar.
+    const picker = icEl('input', 'position:absolute; right:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;');
+    picker.type = 'date';
+    picker.tabIndex = -1;
+    picker.addEventListener('change', () => {
+      const [y, m, d] = picker.value.split('-').map(Number);
+      if (y) date.value = rcdDateText(new Date(y, m - 1, d));
+    });
+    const cal = icEl('button', `${fieldCss} width:auto; flex:none; cursor:pointer;`, '📅');
+    cal.type = 'button';
+    cal.title = L('Alege din calendar', 'Pick from the calendar');
+    cal.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const cur = rcdParse(date.value, '00:00');
+      picker.value = cur ? `${cur.getFullYear()}-${rcdPad2(cur.getMonth() + 1)}-${rcdPad2(cur.getDate())}` : '';
+      try {
+        picker.showPicker();
+      } catch (e) {
+        date.focus();
+      }
+    });
+    const wrap = icEl('span', 'position:relative; display:flex;');
+    wrap.append(cal, picker);
+    el.append(date, time, wrap);
+    const set = (d) => {
+      date.value = rcdDateText(d);
+      time.value = rcdTimeText(d);
+    };
+    set(initial);
+    return { el, set, get: () => rcdParse(date.value, time.value) };
+  }
 
   function rcdApply(plan, o) {
     const RC = sdk.DataModel.RoadClosures;
@@ -8349,23 +8587,44 @@
     if (withClosures) card.row('⚠️', '', L(`${withClosures} segment(e) au deja închideri; se adaugă pe lângă ele.`, `${withClosures} segment(s) already have closures; these are added on top.`));
     const sec = card.section('display:flex; flex-direction:column; gap:6px;');
     const fieldCss = 'width:100%; box-sizing:border-box; padding:4px 6px; border-radius:6px; border:1px solid var(--hairline, rgba(128,128,128,0.5)); background:var(--background_default, #fff); color:var(--content_default, #202124); font:12px/16px Rubik, Arial, sans-serif;';
-    const mk = (label, input) => {
-      const w = icEl('label', 'display:flex; flex-direction:column; gap:2px;');
-      w.append(icEl('span', 'opacity:0.8;', label), input);
+    const mk = (label, control, tag) => {
+      const w = icEl(tag || 'label', 'display:flex; flex-direction:column; gap:2px;');
+      w.append(icEl('span', 'opacity:0.8;', label), control);
       sec.appendChild(w);
-      return input;
+      return control;
     };
     const reason = mk(L('Motiv', 'Reason'), icEl('input', fieldCss));
     reason.type = 'text';
     reason.setAttribute('autocomplete', 'off');
     const now = new Date();
     now.setSeconds(0, 0);
-    const start = mk(L('Început', 'Start'), icEl('input', fieldCss));
-    start.type = 'datetime-local';
-    start.value = rcdLocalInput(now);
-    const end = mk(L('Sfârșit', 'End'), icEl('input', fieldCss));
-    end.type = 'datetime-local';
-    end.value = rcdLocalInput(new Date(now.getTime() + 3600000));
+    const start = rcdDateTimeField(now, fieldCss);
+    mk(L('Început', 'Start'), start.el, 'div');
+    const end = rcdDateTimeField(new Date(now.getTime() + 3600000), fieldCss);
+    mk(L('Sfârșit', 'End'), end.el, 'div');
+    const quick = icEl('div', 'display:flex; flex-wrap:wrap; gap:4px;');
+    [
+      [L('1 săpt', '1 week'), 7, 0],
+      [L('2 săpt', '2 weeks'), 14, 0],
+      [L('1 lună', '1 month'), 0, 1],
+      [L('3 luni', '3 months'), 0, 3],
+      [L('6 luni', '6 months'), 0, 6],
+      [L('1 an', '1 year'), 0, 12],
+    ].forEach(([label, days, months]) => {
+      quick.appendChild(
+        icButton(
+          label,
+          L('Sfârșit = început + durata', 'End = start + duration'),
+          () => {
+            const from = start.get();
+            if (from) end.set(rcdAddDuration(from, days, months));
+            else phShowToast(L('Completează întâi corect data și ora de început.', 'Fill in a valid start date and time first.'), true);
+          },
+          'secondary'
+        )
+      );
+    });
+    sec.appendChild(quick);
     const permLabel = icEl('label', 'display:flex; align-items:center; gap:8px; cursor:pointer;');
     const perm = document.createElement('input');
     perm.type = 'checkbox';
@@ -8379,9 +8638,15 @@
         L('🚧 Adaugă închiderile', '🚧 Add the closures'),
         L('Adaugă închiderile (nesalvate)', 'Add the closures (unsaved)'),
         () => {
-          const startMs = new Date(start.value).getTime();
-          const endMs = new Date(end.value).getTime();
-          if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+          const from = start.get();
+          const to = end.get();
+          if (!from || !to) {
+            phShowToast(L('Data sau ora nu e scrisă corect (zz.ll.aaaa și HH:MM).', 'The date or time is not valid (check the format shown in the field).'), true);
+            return;
+          }
+          const startMs = rcdWallClockMs(from);
+          const endMs = rcdWallClockMs(to);
+          if (endMs <= startMs) {
             phShowToast(L('Data de sfârșit trebuie să fie după cea de început.', 'The end date must be after the start date.'), true);
             return;
           }
@@ -25088,7 +25353,7 @@
   // fie de pe site-uri specifice de poză [...] o să actualizăm constant
   // lista" - add new hosts here. Any other link (Google Maps, news...) gets
   // no button.
-  const IMG_HOSTS = ['ibb.co', 'imgbb.com', 'imgur.com', 'postimg.cc', 'postimages.org', 'imgbox.com', 'freeimage.host', 'iili.io', 'prnt.sc'];
+  const IMG_HOSTS = ['ibb.co', 'imgbb.com', 'imgur.com', 'postimg.cc', 'postimages.org', 'imgbox.com', 'freeimage.host', 'iili.io', 'prnt.sc', 'imgpile.com'];
   // Links longer than this are shown shortened (full address in the tooltip,
   // click opens the whole link).
   const IMG_LONG_URL_CHARS = 70;
@@ -25146,12 +25411,34 @@
     });
   }
 
+  async function imgImgpile(id) {
+    const page = encodeURIComponent(`https://imgpile.com/m/${id}`);
+    const r = await imgGm(`https://imgpile.com/oembed?url=${page}&format=json`, 'text');
+    try {
+      const file = String(JSON.parse(r.responseText).url || '');
+      // `_wm` is the watermarked copy; `_xl` is the one the page itself shows.
+      if (/^https:\/\/cdn\.imgpile\.com\//.test(file)) return file.replace(/_wm(\.\w+)$/, '_xl$1');
+      // Some uploads get no file URL from oEmbed; old ones share the page id.
+      return `https://cdn.imgpile.com/f/${id}_xl.webp`;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // Page / link -> direct image URL (or null).
   function imgResolve(url) {
     if (IMG_EXT_RE.test(url)) return Promise.resolve(url);
     let m = /^https?:\/\/(?:www\.)?imgur\.com\/([A-Za-z0-9]{5,8})(?:[?#].*)?$/.exec(url);
     if (m) return Promise.resolve(`https://i.imgur.com/${m[1]}.jpg`);
     if (imgResolveCache.has(url)) return imgResolveCache.get(url);
+    // imgpile: the page sits behind a bot check and the file has its own id,
+    // so ask the oEmbed endpoint.
+    m = /^https?:\/\/(?:www\.)?imgpile\.com\/[mi]\/([A-Za-z0-9]+)\/?(?:[?#].*)?$/.exec(url);
+    if (m) {
+      const q = imgImgpile(m[1]);
+      imgResolveCache.set(url, q);
+      return q;
+    }
     const p = imgGm(url, 'text').then((r) => {
       if (!r) return null;
       const ct = String(r.responseHeaders || '').match(/content-type:\s*([^\r\n;]+)/i);
@@ -28438,6 +28725,7 @@
     if (settings.lock1Badges) startLock1Badges();
     if (settings.reverseNodesBadges) startRvnBadges();
     if (settings.hnShiftDetect) startHnf();
+    if (settings.hnHideOnMove) startHnh();
     if (settings.reverseNodesAuto) startRva();
     if (settings.closureByDirection) startRcd();
     if (settings.turnClosureCopy) startTcc();
