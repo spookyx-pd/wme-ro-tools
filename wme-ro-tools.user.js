@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.106.2
+// @version      0.109.2
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -47,7 +47,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.106.2';
+  const SCRIPT_VERSION = '0.109.2';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -140,6 +140,9 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = i18n(() => [
+    { v: '0.108', items: [
+      L('Click dreapta pe hartă: meniu cu coordonatele și permalinkul punctului, adresa, măsurarea distanței, deschiderea punctului în alte hărți și, pe un segment, ID, permalink și închidere pe sens. Shift + click dreapta deschide meniul browserului.', 'Right-click on the map: a menu with the coordinates and permalink of the point, the address, distance measuring, opening the point in other maps and, on a segment, its ID, permalink and closure by direction. Shift + right-click opens the browser menu.'),
+    ] },
     { v: '0.106', items: [
       L('UR / MP: lângă numele altor editori din discuție apar butoane pentru profil și pentru chat.', 'Update requests: next to the names of other editors in the conversation there are now buttons for their profile and for chat.'),
     ] },
@@ -147,13 +150,13 @@
       L('Închidere pe sensul de circulație: data ca în WME (zz.ll.aaaa) și ceas de 24 de ore, plus butoane de durată (1 săpt, 2 săpt, 1, 3, 6 luni, 1 an). Reparat: ora închiderii se salva decalată cu 2-3 ore.', 'Closure on the driving direction: the date as WME writes it, a 24-hour clock and duration buttons (1 and 2 weeks, 1, 3, 6 months, 1 year). Fixed: the closure time was saved shifted by the time zone.'),
     ] },
     { v: '0.104', items: [
-      L('Butonul 🖼 apare și la pozele de pe imgpile.com din UR-uri și mesaje.', 'The 🖼 button also appears for imgpile.com pictures in update requests and messages.'),
+      L('Butonul de poză apare și la pozele de pe imgpile.com din UR-uri și mesaje.', 'The picture button also appears for imgpile.com pictures in update requests and messages.'),
     ] },
     { v: '0.103', items: [
       L('Harta se mișcă mai ușor unde sunt multe numere de imobil: cât tragi de hartă sau dai zoom, numerele se ascund și reapar la o secundă după ce te-ai oprit. Se poate opri din setări.', 'The map moves more smoothly where there are many house numbers: while you drag or zoom it they are hidden, and they come back one second after you stop. Can be turned off in the settings.'),
     ] },
     { v: '0.101', items: [
-      L('Lista de UR-uri: pe linia cu timpii apar aplicația raportorului (iOS / Android / CarPlay / Android Auto), limba, tipul vehiculului (🚗 🚕 🏍️), 🥾 dacă permite drumuri neasfaltate (🥾⏱ dacă le evită pe cele lungi) și ⚠️ dacă are dezactivată evitarea intersecțiilor periculoase. Titlul și numele raportorului se taie acum amândouă cu „…”.', 'Update request list: the time line now shows the reporter\'s app (iOS / Android / CarPlay / Android Auto), language, vehicle type (🚗 🚕 🏍️), 🥾 if unpaved roads are allowed (🥾⏱ if it avoids the long ones) and ⚠️ if avoiding dangerous intersections is turned off. The title and the reporter name are now both cut with "…".'),
+      L('Lista de UR-uri: pe linia cu timpii apar aplicația raportorului (iOS / Android / CarPlay / Android Auto), limba, tipul vehiculului, o iconiță dacă permite drumuri neasfaltate (cu un ceas dacă le evită pe cele lungi) și un triunghi dacă are dezactivată evitarea intersecțiilor periculoase. Titlul și numele raportorului se taie acum amândouă cu „…”.', 'Update request list: the time line now shows the reporter\'s app (iOS / Android / CarPlay / Android Auto), language, vehicle type, an icon if unpaved roads are allowed (with a clock if it avoids the long ones) and a triangle if avoiding dangerous intersections is turned off. The title and the reporter name are now both cut with "…".'),
     ] },
     { v: '0.100', items: [
       L('Inversarea nodurilor merge și pe segmente foarte lungi, pe segmente cu pericole permanente (camere, praguri, semafoare; rămân la aceleași coordonate GPS) și pe segmente cu propria ghidare pe benzi. Cât lucrează scriptul apare o rotiță care se învârte.', 'Node reversal also works on very long segments, on segments with permanent hazards (cameras, speed bumps, lights; they keep their GPS coordinates) and on segments with their own lane guidance. A spinning ring shows while the script works.'),
@@ -165,10 +168,10 @@
       L('Schimbarea limbii din setări se aplică pe loc, fără reîncărcarea paginii.', 'Changing the language in the settings applies on the spot, without reloading the page.'),
     ] },
     { v: '0.97', items: [
-      L('Lista de UR-uri arată raportorul, localitatea și județul, timpii pe scurt (⚑ raportat, ↻ actualizat) și cine a scris ultimul mesaj.', 'The update request list shows the reporter, city and county, short times (⚑ reported, ↻ updated) and who wrote the last message.'),
+      L('Lista de UR-uri arată raportorul, localitatea și județul, timpii pe scurt (steag = raportat, ↻ actualizat) și cine a scris ultimul mesaj.', 'The update request list shows the reporter, city and county, short times (flag = reported, ↻ updated) and who wrote the last message.'),
     ] },
     { v: '0.96', items: [
-      L('Mesaje lungi în UR-uri: rândurile scrise de utilizator se văd în panou, iar butonul „⛶” de la Descriere / Discuție deschide o fereastră mare de citit.', 'Long messages in update requests: the user\'s line breaks show in the panel, and the "⛶" button on Description / Conversation opens a large reading window.'),
+      L('Mesaje lungi în UR-uri: rândurile scrise de utilizator se văd în panou, iar butonul de mărire de la Descriere / Discuție deschide o fereastră mare de citit.', 'Long messages in update requests: the user\'s line breaks show in the panel, and the enlarge button on Description / Conversation opens a large reading window.'),
     ] },
     { v: '0.95', items: [
       L('Tabul „Drumuri închise”: întâi închiderea activă, apoi cele viitoare și cele trecute, pe fișe compacte cu numele celui care le-a pus.', '"Closures" tab: the active closure first, then the upcoming and past ones, as compact cards with who added them.'),
@@ -201,7 +204,7 @@
       L('„HN rapid”: la numerele fără prefix poți adăuga toate numerele sau doar impare / doar pare (79, 81, 83…).', '"Quick HN": for numbers without a prefix you can add all numbers, or odd / even only (79, 81, 83…).'),
     ] },
     { v: '0.85', items: [
-      L('Detectorul de numere de imobil găsește și numerele legate de sensul greșit pe străzile cu două sensuri separate (🏠 ↔) și le mută pe sensul de lângă ele.', 'The house numbers detector also finds numbers tied to the wrong carriageway of divided streets (🏠 ↔) and moves them to the one next to them.'),
+      L('Detectorul de numere de imobil găsește și numerele legate de sensul greșit pe străzile cu două sensuri separate (↔) și le mută pe sensul de lângă ele.', 'The house numbers detector also finds numbers tied to the wrong carriageway of divided streets (↔) and moves them to the one next to them.'),
     ] },
     { v: '0.84', items: [
       L('Numere de imobil: linii punctate de la fiecare număr la punctul lui de pe drum, la segmentul selectat sau la toate cele din vizualizare (de la zoom 19; alegi din setări).', 'House numbers: dashed lines from each number to its point on the road, for the selected segment or for all in view (from zoom 19; choose in settings).'),
@@ -219,30 +222,30 @@
       L('Desenarea unui segment nou: când punctul de sub cursor e pe un segment existent (conectarea îl taie în două), două pastile arată în timp real lungimea celor două segmente rezultate, ca la „Taie segmentul”.', 'Drawing a new segment: when the point under the cursor is on an existing segment (connecting splits it in two), two pills show live the length of the two resulting segments, as with "Cut segment".'),
     ] },
     { v: '0.80', items: [
-      L('Nume compuse de drum („DN67 - Str. Principală”): la un segment selectat apare butonul „✂ Păstrează doar DN67”. Numele principal rămâne doar „DN67” (cu insigna de drum pusă automat), iar „Str. Principală” trece în adresele alternative. Se aplică la selecție sau, cu confirmare, la toate segmentele din aceeași localitate cu același cod (cele încărcate în editor).', 'Compound road names ("DN67 - Str. Principală"): a "✂ Keep only DN67" button appears for a selected segment. The primary name becomes just "DN67" (the road shield is set automatically) and "Str. Principală" moves to the alternate names. It applies to the selection or, after confirmation, to all the segments of the same locality with the same code (those loaded in the editor).'),
+      L('Nume compuse de drum („DN67 - Str. Principală”): la un segment selectat apare butonul „Păstrează doar DN67”. Numele principal rămâne doar „DN67” (cu insigna de drum pusă automat), iar „Str. Principală” trece în adresele alternative. Se aplică la selecție sau, cu confirmare, la toate segmentele din aceeași localitate cu același cod (cele încărcate în editor).', 'Compound road names ("DN67 - Str. Principală"): a "Keep only DN67" button appears for a selected segment. The primary name becomes just "DN67" (the road shield is set automatically) and "Str. Principală" moves to the alternate names. It applies to the selection or, after confirmation, to all the segments of the same locality with the same code (those loaded in the editor).'),
     ] },
     { v: '0.79', items: [
-      L('Tastatura („🎹 Tastatură” din „Scurtături Tastatură”) e acum și editor: în dreapta ai toate comenzile pe categorii, cu căutare. Click pe o comandă (rămâne portocalie), apoi apeși combinația sau click pe o tastă din desen; ori click pe o tastă și apoi alegi comanda. Poți și șterge tasta și anula ultima schimbare. La comenzile altor scripturi („alt script”) schimbarea merge, dar WME nu o salvează.', 'The keyboard view ("🎹 Keyboard" in "Keyboard shortcuts") is now an editor too: on the right, every command by category, with search. Click a command (it stays orange), then press the combination or click a key on the drawing; or click a key and then pick the command. You can also remove a key and undo the last change. For other scripts’ commands ("other script") the change works, but WME does not store it.'),
-      L('Meniul „⚠️PH”: click pe orice scurtătură (și pe cele ale WME) ca s-o schimbi.', '"⚠️PH" menu: click any shortcut (WME’s own too) to change it.'),
+      L('Tastatura („Tastatură” din „Scurtături Tastatură”) e acum și editor: în dreapta ai toate comenzile pe categorii, cu căutare. Click pe o comandă (rămâne portocalie), apoi apeși combinația sau click pe o tastă din desen; ori click pe o tastă și apoi alegi comanda. Poți și șterge tasta și anula ultima schimbare. La comenzile altor scripturi („alt script”) schimbarea merge, dar WME nu o salvează.', 'The keyboard view ("Keyboard" in "Keyboard shortcuts") is now an editor too: on the right, every command by category, with search. Click a command (it stays orange), then press the combination or click a key on the drawing; or click a key and then pick the command. You can also remove a key and undo the last change. For other scripts’ commands ("other script") the change works, but WME does not store it.'),
+      L('Meniul „PH”: click pe orice scurtătură (și pe cele ale WME) ca s-o schimbi.', '"PH" menu: click any shortcut (WME’s own too) to change it.'),
       L('Câmpurile de căutare din „Scurtături Tastatură” au buton ✕ de golire.', 'The search fields of "Keyboard shortcuts" have an ✕ clear button.'),
     ] },
     { v: '0.78', items: [
       L('Noduri inversate: se pot inversa și segmentele spre care un vecin are ghidare pe benzi (ex. o ieșire de pe drum rapid) - benzile se refac după inversare și se verifică; dacă nu ies identic, totul se anulează.', 'Reversed nodes: segments with a neighbour’s lane guidance leading into them (e.g. a highway exit) can now be reversed - the lanes are restored and checked; if they do not come out identical, everything is undone.'),
     ] },
     { v: '0.77', items: [
-      L('Sugestii de hartă: linkurile din nota utilizatorului devin clicabile, cu 🖼 (poza într-o fereastră) pentru site-urile de poze și 📍 pentru linkurile Google Maps cu coordonate, ca în conversațiile UR.', 'Map suggestions: links in the user’s note are now clickable, with 🖼 (the picture in a window) for picture sites and 📍 for Google Maps links with coordinates, as in UR conversations.'),
+      L('Sugestii de hartă: linkurile din nota utilizatorului devin clicabile, cu un buton de poză (poza într-o fereastră) pentru site-urile de poze și un buton de locație pentru linkurile Google Maps cu coordonate, ca în conversațiile UR.', 'Map suggestions: links in the user’s note are now clickable, with a picture button (the picture in a window) for picture sites and a location button for Google Maps links with coordinates, as in UR conversations.'),
     ] },
     { v: '0.76', items: [
-      L('Linkuri Google Maps în conversațiile UR / MP: lângă link apare un buton 📍 care centrează harta pe punctul GPS din link (pinul locului, sau centrul vizualizării). Nu merge la linkurile scurte maps.app.goo.gl, care nu conțin coordonate.', 'Google Maps links in UR / MP conversations: a 📍 button next to the link centers the map on the GPS point from the link (the place pin, or the view center). Short maps.app.goo.gl links carry no coordinates, so they get none.'),
+      L('Linkuri Google Maps în conversațiile UR / MP: lângă link apare un buton care centrează harta pe punctul GPS din link (pinul locului, sau centrul vizualizării). Nu merge la linkurile scurte maps.app.goo.gl, care nu conțin coordonate.', 'Google Maps links in UR / MP conversations: a button next to the link centers the map on the GPS point from the link (the place pin, or the view center). Short maps.app.goo.gl links carry no coordinates, so they get none.'),
     ] },
     { v: '0.75', items: [
-      L('Previzualizare poze din linkuri: butonul 🖼 apare doar la linkurile către site-uri de poze (ibb.co / imgbb.com, imgur, postimg.cc etc.), nu și la Google Maps sau alte linkuri. Linkurile foarte lungi se afișează scurtat, cu adresa întreagă în tooltip, iar click deschide tot linkul (și când WME l-a tăiat în bucăți).', 'Image link preview: the 🖼 button appears only on links to picture sites (ibb.co / imgbb.com, imgur, postimg.cc etc.), not on Google Maps or other links. Very long links are shown shortened, with the full address in the tooltip, and a click opens the whole link (also when WME cut it into pieces).'),
+      L('Previzualizare poze din linkuri: butonul apare doar la linkurile către site-uri de poze (ibb.co / imgbb.com, imgur, postimg.cc etc.), nu și la Google Maps sau alte linkuri. Linkurile foarte lungi se afișează scurtat, cu adresa întreagă în tooltip, iar click deschide tot linkul (și când WME l-a tăiat în bucăți).', 'Image link preview: the button appears only on links to picture sites (ibb.co / imgbb.com, imgur, postimg.cc etc.), not on Google Maps or other links. Very long links are shown shortened, with the full address in the tooltip, and a click opens the whole link (also when WME cut it into pieces).'),
     ] },
     { v: '0.74', items: [
-      L('Meniul „⚠️PH” (pericole permanente) e acum o bară proprie, mereu pe ecran: o muți trăgând de „⋮”, își ține minte poziția (dublu click pe „⋮” = poziția implicită) și, dacă micșorezi fereastra și ar ieși din hartă, se mută singură în zona vizibilă, apoi revine la loc când fereastra se mărește. Nu mai apare în bara rapidă a segmentului; se poate opri din setări.', 'The "⚠️PH" (permanent hazards) menu is now its own toolbar, always on screen: drag "⋮" to move it, it remembers its position (double-click "⋮" = default position) and, if you shrink the window and it would fall off the map, it moves into the visible area by itself, then returns when the window grows back. It is no longer in the segment quick bar; can be turned off in settings.'),
+      L('Meniul „PH” (pericole permanente) e acum o bară proprie, mereu pe ecran: o muți trăgând de „⋮”, își ține minte poziția (dublu click pe „⋮” = poziția implicită) și, dacă micșorezi fereastra și ar ieși din hartă, se mută singură în zona vizibilă, apoi revine la loc când fereastra se mărește. Nu mai apare în bara rapidă a segmentului; se poate opri din setări.', 'The "PH" (permanent hazards) menu is now its own toolbar, always on screen: drag "⋮" to move it, it remembers its position (double-click "⋮" = default position) and, if you shrink the window and it would fall off the map, it moves into the visible area by itself, then returns when the window grows back. It is no longer in the segment quick bar; can be turned off in settings.'),
     ] },
     { v: '0.72', items: [
-      L('Închidere pe sensul de circulație: la 2+ segmente selectate apare butonul „🚧 Închidere pe sens”, care adaugă (nesalvat) câte o închidere pe sensul în care circulă fiecare segment - sensurile unice B → A nu mai rămân neînchise. Comandă și în Scurtături Tastatură.', 'Closure on the driving direction: with 2+ segments selected the "🚧 Closure by direction" button adds (unsaved) one closure on the direction each segment is driven - one-way B → A segments no longer stay open. Also a command in Keyboard Shortcuts.'),
+      L('Închidere pe sensul de circulație: la 2+ segmente selectate apare butonul „Închidere pe sens”, care adaugă (nesalvat) câte o închidere pe sensul în care circulă fiecare segment - sensurile unice B → A nu mai rămân neînchise. Comandă și în Scurtături Tastatură.', 'Closure on the driving direction: with 2+ segments selected the "Closure by direction" button adds (unsaved) one closure on the direction each segment is driven - one-way B → A segments no longer stay open. Also a command in Keyboard Shortcuts.'),
       L('Tăiere segment (X): lângă punctul de tăiere apar două pastile cu lungimea segmentelor care ar rezulta, spre A și spre B - nu mai tragi de nod după tăiere ca să nimerești lungimea.', 'Cut segment (X): two pills next to the cut point show the length of the segments that would result, towards A and towards B - no more dragging the node after the cut to hit the length.'),
     ] },
     { v: '0.71', items: [
@@ -252,10 +255,10 @@
       L('Noduri inversate: lângă fiecare segment sens unic B → A vizibil apare o pastilă; cu mouse-ul deasupra, butonul „↔ Inversează nodurile” îl face A → B păstrând sensul de circulație, vitezele, virajele și numerele de imobil. Dacă nu se poate (închideri, Boxă de Intersecție, benzi...), pastila e gri și spune de ce. Scurtătură opțională în Scurtături Tastatură.', 'Reversed nodes: a pill next to every visible one-way B → A segment; hover it and "↔ Reverse nodes" makes it A → B keeping the driving direction, speed limits, turns and house numbers. If it cannot be done (closures, Junction Box, lanes...) the pill is grey and says why. Optional shortcut in Keyboard Shortcuts.'),
     ] },
     { v: '0.69', items: [
-      L('Scurtături Tastatură: grupul „WME RO Tools” are acum toate pericolele fără tastă în WME (cu „None” până le dai o tastă) - le poți aloca direct din dialog sau din meniul „⚠️PH”. Scriptul ține minte tastele, inclusiv pentru „Taie segmentul”.', 'Keyboard Shortcuts: the "WME RO Tools" group now lists every hazard without a key in WME ("None" until you give it one) - assign them right in the dialog or from the "⚠️PH" menu. The script remembers the keys, also for "Cut segment".'),
+      L('Scurtături Tastatură: grupul „WME RO Tools” are acum toate pericolele fără tastă în WME (cu „None” până le dai o tastă) - le poți aloca direct din dialog sau din meniul „PH”. Scriptul ține minte tastele, inclusiv pentru „Taie segmentul”.', 'Keyboard Shortcuts: the "WME RO Tools" group now lists every hazard without a key in WME ("None" until you give it one) - assign them right in the dialog or from the "PH" menu. The script remembers the keys, also for "Cut segment".'),
     ] },
     { v: '0.68', items: [
-      L('Scurtături pentru pericolele care n-au tastă în WME (Curbe periculoase, Zonă școlară, Trecere cale ferată, camerele…): în meniul „⚠️PH”, click pe „⌨” de lângă pericol și apeși combinația dorită. Scriptul o ține minte și o arată și în Scurtături Tastatură.', 'Shortcuts for the hazards that have no key in WME (Sharp curve, School zone, Railroad crossing, the cameras…): in the "⚠️PH" menu, click "⌨" next to the hazard and press the combination you want. The script remembers it and also lists it in Keyboard Shortcuts.'),
+      L('Scurtături pentru pericolele care n-au tastă în WME (Curbe periculoase, Zonă școlară, Trecere cale ferată, camerele…): în meniul „PH”, click pe „⌨” de lângă pericol și apeși combinația dorită. Scriptul o ține minte și o arată și în Scurtături Tastatură.', 'Shortcuts for the hazards that have no key in WME (Sharp curve, School zone, Railroad crossing, the cameras…): in the "PH" menu, click "⌨" next to the hazard and press the combination you want. The script remembers it and also lists it in Keyboard Shortcuts.'),
     ] },
     { v: '0.67', items: [
       L('„Mutare noduri” păstrează unghiul cu care pleacă din nod celelalte drumuri (primul punct de geometrie se mută odată cu nodul) și scoate automat punctele de geometrie inutile de lângă nod (bifă în panou).', '"Move nodes" keeps the angle the other roads leave the node with (their first geometry point moves with the node) and automatically removes unneeded geometry points near the node (checkbox in the panel).'),
@@ -264,7 +267,7 @@
       L('„Mutare noduri” la intersecții și bifurcații (ex. ieșire de autostradă): „In” merge mereu - drumurile care continuă în linie preiau traseul (se pot suprapune); la „Out” drumul de continuare se alege după unghi, apoi după același nume / tip de drum, iar dacă tot nu e clar îl alegi tu din panou.', '"Move nodes" at intersections and forks (e.g. a motorway exit): "In" always works - the roads that continue straight on take the path (they may overlap); for "Out" the continuing road is picked by angle, then by the same name / road type, and if it is still unclear you pick it in the panel.'),
     ] },
     { v: '0.65', items: [
-      L('Butonul „⚠️PH” din bara rapidă deschide o copie a meniului WME „+” > Pericol: toate tipurile, cu aceleași grupe (Semafoare, Camere), iconițe și scurtături; cele dezactivate în WME apar estompate. Alegerea pornește plasarea direct, și pentru tipurile fără scurtătură (ex. Pod îngust, Zonă școlară).', 'The "⚠️PH" button of the quick bar opens a copy of WME\'s "+" > Hazard menu: every type, with the same groups (Traffic lights, Cameras), icons and shortcuts; types disabled in WME are dimmed. Picking one starts placing it directly, also for the types without a shortcut (e.g. Narrow bridge, School zone).'),
+      L('Butonul „PH” din bara rapidă deschide o copie a meniului WME „+” > Pericol: toate tipurile, cu aceleași grupe (Semafoare, Camere), iconițe și scurtături; cele dezactivate în WME apar estompate. Alegerea pornește plasarea direct, și pentru tipurile fără scurtătură (ex. Pod îngust, Zonă școlară).', 'The "PH" button of the quick bar opens a copy of WME\'s "+" > Hazard menu: every type, with the same groups (Traffic lights, Cameras), icons and shortcuts; types disabled in WME are dimmed. Picking one starts placing it directly, also for the types without a shortcut (e.g. Narrow bridge, School zone).'),
     ] },
     { v: '0.64', items: [
       L('Voce la benzi: iconița difuzorului (tăiat = „Fără voce”, normal = „Cu voce”) arată pe hartă virajele ale căror benzi au la „Voce” altceva decât „Implicit Waze”: pe segmentul de intrare, înainte de intersecție, în toată zona vizibilă, și lângă săgeata verde când selectezi segmentul.', 'Lane voice: a speaker icon (crossed out = "Display only", normal = "Display and voice") marks on the map the turns whose lanes have a "Voice" setting other than "Waze default": on the approach segment before the intersection, everywhere in view, and next to the green arrow when you select the segment.'),
@@ -273,7 +276,7 @@
       L('Hărți externe: deasupra siglei Google din dreapta jos, iconițe care deschid OpenStreetMap, Yandex, HERE WeGo și Mapillary la centrul hărții.', 'External maps: icons above the Google logo at the bottom right open OpenStreetMap, Yandex, HERE WeGo and Mapillary at the map centre.'),
     ] },
     { v: '0.62', items: [
-      L('„Scurtături Taste”: butonul „🎹 Tastatură” desenează tastatura cu tastele alocate (Ctrl / Shift / Alt rămân apăsate, combinațiile se văd pe rând), cu numele comenzii la hover și lista scurtăturilor ordonată după tastă, plus comenzile fără tastă („None”).', '"Keyboard shortcuts": the "🎹 Keyboard" button draws the keyboard with the assigned keys (Ctrl / Shift / Alt stay pressed, one combination at a time), the action name on hover and the list of shortcuts sorted by key, plus the actions without a key ("None").'),
+      L('„Scurtături Taste”: butonul „Tastatură” desenează tastatura cu tastele alocate (Ctrl / Shift / Alt rămân apăsate, combinațiile se văd pe rând), cu numele comenzii la hover și lista scurtăturilor ordonată după tastă, plus comenzile fără tastă („None”).', '"Keyboard shortcuts": the "Keyboard" button draws the keyboard with the assigned keys (Ctrl / Shift / Alt stay pressed, one combination at a time), the action name on hover and the list of shortcuts sorted by key, plus the actions without a key ("None").'),
       L('Meniul „+” și „Straturi hartă”: un cerculeț albastru arată comenzile care au scurtătură în WME, dar fără tastă alocată; click pe el o găsește în „Scurtături Taste”.', 'The "+" menu and "Map layers": a small blue ring marks the actions that have a WME shortcut but no key assigned; clicking it finds the action in "Keyboard shortcuts".'),
     ] },
     { v: '0.61', items: [
@@ -289,22 +292,22 @@
       L('Note de hartă: titlul apare pe hartă, în mijlocul notei (ca numele locurilor), iar dacă ții mouse-ul puțin deasupra notei se deschide o fereastră cu titlul, textul, comentariile, blocarea, expirarea și autorii. Ambele se pot opri din setări.', 'Map notes: the title is shown on the map, in the middle of the note (like place names), and if you rest the mouse over a note a window opens with its title, text, comments, lock, expiry and authors. Both can be turned off in the settings.'),
     ] },
     { v: '0.57', items: [
-      L('Istoricul segmentului: eticheta „Included Sugestie de <editor>” nu mai e tăiată - se văd linkul spre profilul editorului și butonul de chat 💬.', 'Segment history: the "Included Suggestion by <editor>" badge is no longer cut off - the editor profile link and the 💬 chat button are visible.'),
+      L('Istoricul segmentului: eticheta „Included Sugestie de <editor>” nu mai e tăiată - se văd linkul spre profilul editorului și butonul de chat .', 'Segment history: the "Included Suggestion by <editor>" badge is no longer cut off - the editor profile link and the chat button are visible.'),
     ] },
     { v: '0.56', items: [
       L('Monitor resurse: „⏺ Analiză continuă” - analiza tuturor scripturilor rulează cât vrei tu (lucrezi normal, poți închide monitorul; jos rămâne un indicator cu „⏹ Oprește”), cu fir ocupat în medie, modificări în pagină și cadre lungi pe script.', 'Resource monitor: "⏺ Continuous analysis" - the all-scripts analysis runs as long as you want (work normally, you can close the monitor; a small indicator with "⏹ Stop" stays at the bottom), with average main-thread load, DOM changes and long frames per script.'),
     ] },
     { v: '0.55', items: [
-      L('Monitor de resurse (link „📊 Monitor resurse” în setări): cât procesor consumă fiecare funcție a scriptului, memoria și încărcarea paginii, cadrele lungi pe script și o analiză de 5 s a tuturor scripturilor. Plus: pastilele de pe hartă nu mai consumă procesor când harta stă pe loc.', 'Resource monitor ("📊 Resource monitor" link in the settings): how much CPU each function of the script uses, page memory and load, long frames per script and a 5 s analysis of all scripts. Also: the map pills no longer use CPU while the map is idle.'),
+      L('Monitor de resurse (link „Monitor resurse” în setări): cât procesor consumă fiecare funcție a scriptului, memoria și încărcarea paginii, cadrele lungi pe script și o analiză de 5 s a tuturor scripturilor. Plus: pastilele de pe hartă nu mai consumă procesor când harta stă pe loc.', 'Resource monitor ("Resource monitor" link in the settings): how much CPU each function of the script uses, page memory and load, long frames per script and a 5 s analysis of all scripts. Also: the map pills no longer use CPU while the map is idle.'),
     ] },
     { v: '0.54', items: [
-      L('Insigna de drum din numele străzii: la un segment cu strada fără insignă (DC300, DJ105B, DN1, A1, E60, DEX…), butonul „🛡 Setează insigna” din panou o setează automat (ex. DC300 → Drum Comunal „300”).', 'Road shield from the street name: for a segment whose street has no shield (DC300, DJ105B, DN1, A1, E60, DEX…), the "🛡 Set the shield" button in the panel sets it automatically (e.g. DC300 → Communal road "300").'),
+      L('Insigna de drum din numele străzii: la un segment cu strada fără insignă (DC300, DJ105B, DN1, A1, E60, DEX…), butonul „Setează insigna” din panou o setează automat (ex. DC300 → Drum Comunal „300”).', 'Road shield from the street name: for a segment whose street has no shield (DC300, DJ105B, DN1, A1, E60, DEX…), the "Set the shield" button in the panel sets it automatically (e.g. DC300 → Communal road "300").'),
     ] },
     { v: '0.53', items: [
       L('Căutare locație îmbunătățită: click-ul în afară nu mai sare la un rezultat, caseta se golește după alegere, rezultatele au sursa și distanța, apar și străzile / locurile de pe hartă, poți căuta după ID de segment sau de loc și ai istoricul ultimelor căutări.', 'Better location search: clicking outside no longer jumps to a result, the box is emptied after a pick, results show source and distance, streets / places on the map appear too, you can search by segment or place ID and you get the history of recent searches.'),
     ] },
     { v: '0.52', items: [
-      L('Pastilele de publicare (portocaliu / verde / albastru): textul se încadrează pe mai multe rânduri și au linkul „📜 Istoric recent” - modificările recente ale segmentului (ce s-a schimbat, cine, când, starea pe Livemap), încărcate doar la cerere.', 'Publish pills (orange / green / blue): the text wraps and they have a "📜 Recent history" link - the recent edits of the segment (what changed, who, when, Livemap status), loaded only on demand.'),
+      L('Pastilele de publicare (portocaliu / verde / albastru): textul se încadrează pe mai multe rânduri și au linkul „Istoric recent” - modificările recente ale segmentului (ce s-a schimbat, cine, când, starea pe Livemap), încărcate doar la cerere.', 'Publish pills (orange / green / blue): the text wraps and they have a "Recent history" link - the recent edits of the segment (what changed, who, when, Livemap status), loaded only on demand.'),
     ] },
     { v: '0.51', items: [
       L('Drumuri închise: cu mouse-ul pe simbolul unei închideri vezi detaliile ei (descriere, interval, sens, noduri, detectarea traficului, cine a creat-o / actualizat-o) și ai butoanele „Editează” (deschide direct formularul), „Duplicat”, „Ziua următoare” și „Șterge”.', 'Road closures: hovering a closure symbol shows its details (description, period, direction, nodes, traffic detection, who created / updated it) with "Edit" (opens the form directly), "Duplicate", "Next day" and "Delete" buttons.'),
@@ -313,7 +316,7 @@
       L('Pastila de nivel 1: cu mouse-ul deasupra alegi rapid nivelul de blocare pentru segment.', 'Level 1 pill: hover it to quickly pick the lock level for the segment.'),
     ] },
     { v: '0.49', items: [
-      L('Buton 🔗 lângă căutare: lipești un permalink WME (și beta), un link Google Maps / Waze sau coordonate și mergi acolo fără reîncărcarea paginii - deschizi tot sau doar locația / segmentele / locul / UR-ul; setările straturilor sunt ignorate, iar „↩ Înapoi” te duce unde lucrai.', '🔗 button next to search: paste a WME permalink (beta too), a Google Maps / Waze link or coordinates and go there without reloading the page - open everything or only the location / segments / place / UR; layer settings are ignored, and "↩ Go back" returns you to where you were working.'),
+      L('Buton lângă căutare: lipești un permalink WME (și beta), un link Google Maps / Waze sau coordonate și mergi acolo fără reîncărcarea paginii - deschizi tot sau doar locația / segmentele / locul / UR-ul; setările straturilor sunt ignorate, iar „↩ Înapoi” te duce unde lucrai.', 'button next to search: paste a WME permalink (beta too), a Google Maps / Waze link or coordinates and go there without reloading the page - open everything or only the location / segments / place / UR; layer settings are ignored, and "↩ Go back" returns you to where you were working.'),
     ] },
     { v: '0.48', items: [
       L('Hartă mai aerisită: problemele de hartă la jumătate, pericolele permanente mai mici, camerele și trecerile CF la mărimea celorlalte pericole.', 'Less crowded map: map problems at half size, permanent hazards smaller, cameras and railroad crossings at the size of the other hazards.'),
@@ -325,15 +328,15 @@
       L('Lungimea în timp real, într-o pastilă lângă cursor, cât desenezi un segment nou.', 'Live length in a pill next to the cursor while drawing a new segment.'),
     ] },
     { v: '0.46', items: [
-      L('Poze din linkuri în UR / MP: buton 🖼 lângă link, poza se vede într-o fereastră în editor, cu zoom, mutare și rotire (imgbb, imgur, postimg, linkuri directe; punctul de după link e ignorat).', 'Pictures from links in UR / MP: 🖼 button next to the link, the picture opens in a window inside the editor, with zoom, pan and rotate (imgbb, imgur, postimg, direct links; a dot after the link is ignored).'),
+      L('Poze din linkuri în UR / MP: buton lângă link, poza se vede într-o fereastră în editor, cu zoom, mutare și rotire (imgbb, imgur, postimg, linkuri directe; punctul de după link e ignorat).', 'Pictures from links in UR / MP: button next to the link, the picture opens in a window inside the editor, with zoom, pan and rotate (imgbb, imgur, postimg, direct links; a dot after the link is ignored).'),
     ] },
     { v: '0.45', items: [
       L('Sugestii de hartă: după respingere, modificările apar într-o listă în dreapta sus; cele nemarcate greșite se aplică pe hartă - inclusiv segment nou, neasfaltat, viraje și întoarceri U. Pentru nume de stradă și numere de imobil pe drum fără nume poți alege un nume din jur.', 'Map suggestions: after rejecting, the changes go to a list at the top right; those not marked wrong can be applied - including a new segment, unpaved, turns and U-turns. For street names and house numbers on an unnamed road you can pick a nearby name.'),
-      L('„💬 Trimite în chat”: analiza ajunge în chatul WME cu utilizatorul (tu apeși Trimite), utilă și când aprobi sugestia. Întoarcerile U sunt numite clar în analiză.', '"💬 Send in chat": the review goes to the WME chat with the user (you press Send), useful also when you approve. U-turns are clearly named in the review.'),
+      L('„Trimite în chat”: analiza ajunge în chatul WME cu utilizatorul (tu apeși Trimite), utilă și când aprobi sugestia. Întoarcerile U sunt numite clar în analiză.', '"Send in chat": the review goes to the WME chat with the user (you press Send), useful also when you approve. U-turns are clearly named in the review.'),
       L('Mesajul către utilizator începe cu un text de aprobare sau de respingere (data și ora sugestiei completate automat), opțional cu nota lui; textele se pot modifica din „Texte personalizabile”.', 'The message to the user starts with an approval or rejection text (date and time of the suggestion filled in), optionally with his note; the texts can be changed in "Customizable texts".'),
     ] },
     { v: '0.44', items: [
-      L('Sugestii de hartă: „📝 Analiză modificări” - fiecare modificare propusă cu stare (corectă / greșită / o refac eu), explicație și „Aplică pe hartă” pentru tip drum, nume stradă și numere de imobil.', 'Map suggestions: "📝 Review changes" - each proposed change with a status (correct / wrong / I\'ll redo it), an explanation and "Apply on the map" for road type, street name and house numbers.'),
+      L('Sugestii de hartă: „Analiză modificări” - fiecare modificare propusă cu stare (corectă / greșită / o refac eu), explicație și „Aplică pe hartă” pentru tip drum, nume stradă și numere de imobil.', 'Map suggestions: "Review changes" - each proposed change with a status (correct / wrong / I\'ll redo it), an explanation and "Apply on the map" for road type, street name and house numbers.'),
       L('Fereastra de respingere e mai mare, cu lista modificărilor de inserat, „Inserează analiza” și ciornă păstrată pe fiecare sugestie. După respingere poți aplica modificările bune.', 'The rejection dialog is bigger, with the list of changes to insert, "Insert the review" and a draft kept per suggestion. After rejecting you can apply the good changes.'),
     ] },
     { v: '0.43', items: [L(
@@ -374,12 +377,12 @@
       '"What\'s new" window: after an update you see what changed since your version; "Full changelog" and the settings link show the whole history.'
     )] },
     { v: '0.34', items: [
-      L('„Instrucțiuni viraje”: ⚡ Implicit (insigna + numele local al drumului-țintă, „»” în Înspre, TTS), „»” și „·” la cursor, „+ nume local”.',
-        '"Turn instructions": ⚡ Default (shield + local name of the target road, "»" in Towards, TTS), "»" and "·" at the cursor, "+ local name".'),
+      L('„Instrucțiuni viraje”: Implicit (insigna + numele local al drumului-țintă, „»” în Înspre, TTS), „»” și „·” la cursor, „+ nume local”.',
+        '"Turn instructions": Default (shield + local name of the target road, "»" in Towards, TTS), "»" and "·" at the cursor, "+ local name".'),
       L('Insigne tastate (A2, DN1A, E60, DEx12, DJ601, DC43, CB) și insignele văzute pe hartă în județ - fără segmente helper.',
         'Typed shields (A2, DN1A, E60, DEx12, DJ601, DC43, CB) and the shields seen on the map in the county - no helper segments needed.'),
-      L('Avertizări gabarit / tonaj / Bus-Taxi în Înspre și TTS; unelte TTS (⟳ Tot, +P, +Î, 🗑) și simulare vocală completă.',
-        'Height / weight / Bus-Taxi warnings in Towards and TTS; TTS tools (⟳ All, +P, +T, 🗑) and full voice simulation.'),
+      L('Avertizări gabarit / tonaj / Bus-Taxi în Înspre și TTS; unelte TTS (⟳ Tot, +P, +Î, ștergere) și simulare vocală completă.',
+        'Height / weight / Bus-Taxi warnings in Towards and TTS; TTS tools (⟳ All, +P, +T, clear) and full voice simulation.'),
     ] },
     { v: '0.33', items: [
       L('„Scurtături Tastatură”: căutare, căutare după tastă, confirmare înainte să iei o tastă deja alocată.',
@@ -487,7 +490,7 @@
     slsSort: L('Lista de străzi - ordonare', 'Street list - sorting'),
     clsApply: L('Lista de închideri - grupare', 'Closure list - grouping'),
     selBarPlace: L('Butoanele selecției - așezare', 'Selection buttons - placement'),
-    phBarPoll: L('Bara ⚠️PH - poziție', 'PH toolbar - position'),
+    phBarPoll: L('Bara PH - poziție', 'PH toolbar - position'),
     rvaSnap: L('Inversare automată noduri - instantaneu', 'Automatic node reversal - snapshot'),
     segmentRafLoop: L('Segment selectat - insignă lungime', 'Selected segment - length badge'),
     multiSegmentRafLoop: L('Segmente selectate - lungimi', 'Selected segments - lengths'),
@@ -848,7 +851,7 @@
       const mk = (label, title, fn) => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = label;
+        b.append(label);
         b.title = title;
         b.style.cssText = 'padding:2px 9px; font-size:12px; border:1px solid rgba(128,128,128,.6); border-radius:12px; background:transparent; color:inherit; cursor:pointer;';
         b.addEventListener('click', fn);
@@ -856,15 +859,15 @@
       };
       el.append(
         txt,
-        mk(L('📊 Vezi', '📊 View'), L('Deschide monitorul de resurse cu rezultatele de până acum', 'Open the resource monitor with the results so far'), () => perfOpen()),
+        mk(iconText('fa-bar-chart', L('Vezi', 'View')), L('Deschide monitorul de resurse cu rezultatele de până acum', 'Open the resource monitor with the results so far'), () => perfOpen()),
         mk(L('⏹ Oprește', '⏹ Stop'), L('Oprește analiza și arată rezultatele', 'Stop the analysis and show the results'), () => perfAnStop(true))
       );
       document.body.appendChild(el);
       ownTopPlace(el);
     }
     const txt = el.querySelector('.ro-perf-an-txt');
-    const s = L(`🔬 Analiza scripturilor rulează · ${perfFmtDur(performance.now() - perfAn.t0)}`, `🔬 Script analysis running · ${perfFmtDur(performance.now() - perfAn.t0)}`);
-    if (txt.textContent !== s) txt.textContent = s;
+    const s = L(`Analiza scripturilor rulează · ${perfFmtDur(performance.now() - perfAn.t0)}`, `Script analysis running · ${perfFmtDur(performance.now() - perfAn.t0)}`);
+    if (txt.textContent !== s) txt.replaceChildren(iconText('fa-flask', s));
   }
 
   function perfAnStart(limitMs) {
@@ -1040,11 +1043,11 @@
     const head = document.createElement('div');
     head.style.cssText = 'display:flex; align-items:center; gap:8px; margin-bottom:4px;';
     const title = document.createElement('div');
-    title.textContent = L('📊 Monitor resurse', '📊 Resource monitor');
+    title.replaceChildren(iconText('fa-bar-chart', L('Monitor resurse', 'Resource monitor')));
     title.style.cssText = 'font-weight:600; font-size:14px; flex:1;';
     const x = document.createElement('button');
     x.type = 'button';
-    x.textContent = '✕';
+    x.appendChild(wIcon('x', 12));
     x.title = L('Închide', 'Close');
     x.style.cssText = 'border:none; background:transparent; color:inherit; font-size:15px; cursor:pointer;';
     x.addEventListener('click', perfClose);
@@ -1055,7 +1058,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = cls;
-      b.textContent = label;
+      b.append(label);
       b.title = title;
       b.style.cssText = 'padding:3px 10px; font-size:12px; border:1px solid rgba(128,128,128,.6); border-radius:14px; background:transparent; color:inherit; cursor:pointer;';
       b.addEventListener('click', fn);
@@ -1064,7 +1067,7 @@
     };
     mkBtn(
       'ro-perf-an-quick',
-      L('🔬 Analiză 5 s', '🔬 5 s analysis'),
+      iconText('fa-flask', L('Analiză 5 s', '5 s analysis')),
       L(
         'Timp de 5 s cronometrează apelurile la WME SDK, măsurătorile de layout și căutările în pagină și arată ce script le face. Mută harta în timpul analizei ca să vezi ce încetinește la mișcare.',
         'For 5 s, times calls to the WME SDK, layout reads and page queries and shows which script makes them. Move the map during the analysis to see what slows panning.'
@@ -1326,7 +1329,7 @@
     // Status dot in the selected segment's badge, right before the length,
     // showing whether the segment's last edit has reached Livemap yet.
     publishStatusIndicator: true,
-    // "Cut segment" (✂️) button in the quick-action bar - arms a cut mode
+    // "Cut segment" button in the quick-action bar - arms a cut mode
     // with a visual indicator (white dot + dashed line anchored to the
     // segment geometry); a single map click cuts via
     // `sdk.DataModel.Segments.splitSegment`.
@@ -1392,6 +1395,8 @@
     // v0.49: 🔗 button next to the top search box - open a WME permalink
     // (beta too) / Google Maps / Waze link / coordinates without reloading.
     permalinkTool: true,
+    // v0.107: right-click menu on the map (GPS coordinates, permalink).
+    mapContextMenu: true,
     // v0.53: better location search (no jump on blur, box emptied after a
     // pick, Waze / Google + distance, results from the map, segment / place
     // ID, links, history).
@@ -1631,7 +1636,7 @@
     { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'turnClosureCopy', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
     { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urListCards', 'urReadable', 'urUserButtons', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
     { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
-    { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool'] },
+    { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool', 'mapContextMenu'] },
     { id: 'bugfix', title: L('Reparații pentru bug-uri WME', 'WME bug fixes'), keys: ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix', 'streetCapsFix', 'dupVertexGuard'] },
     { id: 'general', title: L('General', 'General'), keys: ['updateCheck', 'shortcutsHelper'] },
   ]);
@@ -1663,7 +1668,7 @@
     search.style.cssText = 'flex:1; min-width:0; box-sizing:border-box; padding:5px 8px; font-size:12px; border-radius:6px; border:1px solid rgba(128,128,128,0.6); background:transparent; color:inherit;';
     const clear = document.createElement('button');
     clear.type = 'button';
-    clear.textContent = '✕';
+    clear.appendChild(wIcon('x', 12));
     clear.title = L('Șterge căutarea', 'Clear the search');
     clear.style.cssText = 'display:none; border:0; background:transparent; color:inherit; cursor:pointer; font-size:13px; padding:2px 6px;';
     searchRow.append(search, clear);
@@ -1811,7 +1816,7 @@
     version.append(' · ');
     const perfLink = document.createElement('a');
     perfLink.href = '#';
-    perfLink.textContent = L('📊 Monitor resurse', '📊 Resource monitor');
+    perfLink.replaceChildren(iconText('fa-bar-chart', L('Monitor resurse', 'Resource monitor')));
     perfLink.title = L('Cât procesor consumă funcțiile scriptului, plus memoria și încărcarea paginii', 'How much CPU the script functions use, plus the page memory and load');
     perfLink.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -1949,6 +1954,10 @@
         if (key === 'permalinkTool') {
           if (checkbox.checked) plEnsureButton();
           else plRemoveAll();
+          return;
+        }
+        if (key === 'mapContextMenu') {
+          if (!checkbox.checked) ctxClose();
           return;
         }
         if (key === 'compactMapIcons' || key === 'trafficLightsBehind') {
@@ -2176,7 +2185,7 @@
       'editSuggestionHelper',
       L('Ajutor pentru sugestiile de hartă', 'Map edit suggestions helper'),
       L('Analiză pe fiecare modificare propusă, mesaj la respingere sau în chat, aplicarea modificărilor bune după respingere.', 'Review each proposed change, message on rejection or in the chat, apply the good changes after rejecting.'),
-      L('În fereastra „Sugestie hartă”: butonul „📝 Analiză modificări” deschide un panou cu fiecare modificare propusă (valoarea veche tăiată, cea nouă, locul; întoarcerile U sunt numite ca atare), cu stare (✔ corectă / ✖ greșită / ↻ o refac eu) și explicație. Mesajul compus merge în fereastra de respingere („Respinge cu acest mesaj” - ajunge prin e-mail) sau în chatul WME cu utilizatorul („💬 Trimite în chat” - tu apeși Trimite; merge și când aprobi sugestia). Fereastra nativă de respingere devine mai mare, are lista modificărilor (click = inserează la cursor) și „Inserează analiza”; textul se păstrează pe fiecare sugestie. După respingere, modificările apar într-o listă în dreapta sus (butonul 📝 de lângă Salvează o redeschide): cele care nu sunt marcate greșite se pot aplica pe hartă - segment nou, tip drum, nume stradă (cu nume din jur la alegere), număr de imobil, neasfaltat, viraje și întoarceri U - ca editări nesalvate, pe care le verifici și le salvezi. Textele de stare se pot personaliza din „Texte personalizabile”.', 'In the "Map suggestion" window: the "📝 Review changes" button opens a panel with each proposed change (old value struck out, new value, location; U-turns are named as such), a status (✔ correct / ✖ wrong / ↻ I\'ll redo it) and an explanation. The composed message goes to the rejection dialog ("Reject with this message" - sent by e-mail) or to the WME chat with the user ("💬 Send in chat" - you press Send; also works when you approve). The native rejection dialog gets bigger, with the list of changes (click = insert at the cursor) and "Insert the review"; the text is kept per suggestion. After rejecting, the changes go to a list at the top right (the 📝 button next to Save reopens it): those not marked wrong can be applied on the map - new segment, road type, street name (with nearby names to choose from), house number, unpaved, turns and U-turns - as unsaved edits you check and save. The status texts can be customized in "Customizable texts".')
+      L('În fereastra „Sugestie hartă”: butonul „Analiză modificări” deschide un panou cu fiecare modificare propusă (valoarea veche tăiată, cea nouă, locul; întoarcerile U sunt numite ca atare), cu stare (✔ corectă / ✖ greșită / ↻ o refac eu) și explicație. Mesajul compus merge în fereastra de respingere („Respinge cu acest mesaj” - ajunge prin e-mail) sau în chatul WME cu utilizatorul („Trimite în chat” - tu apeși Trimite; merge și când aprobi sugestia). Fereastra nativă de respingere devine mai mare, are lista modificărilor (click = inserează la cursor) și „Inserează analiza”; textul se păstrează pe fiecare sugestie. După respingere, modificările apar într-o listă în dreapta sus (butonul cu creion de lângă Salvează o redeschide): cele care nu sunt marcate greșite se pot aplica pe hartă - segment nou, tip drum, nume stradă (cu nume din jur la alegere), număr de imobil, neasfaltat, viraje și întoarceri U - ca editări nesalvate, pe care le verifici și le salvezi. Textele de stare se pot personaliza din „Texte personalizabile”.', 'In the "Map suggestion" window: the "Review changes" button opens a panel with each proposed change (old value struck out, new value, location; U-turns are named as such), a status (✔ correct / ✖ wrong / ↻ I\'ll redo it) and an explanation. The composed message goes to the rejection dialog ("Reject with this message" - sent by e-mail) or to the WME chat with the user ("Send in chat" - you press Send; also works when you approve). The native rejection dialog gets bigger, with the list of changes (click = insert at the cursor) and "Insert the review"; the text is kept per suggestion. After rejecting, the changes go to a list at the top right (the pencil button next to Save reopens it): those not marked wrong can be applied on the map - new segment, road type, street name (with nearby names to choose from), house number, unpaved, turns and U-turns - as unsaved edits you check and save. The status texts can be customized in "Customizable texts".')
     );
     addToggle(
       'jbCheckButton',
@@ -2193,8 +2202,8 @@
     addToggle(
       'urImagePreview',
       L('Previzualizare poze din linkuri (UR / MP / sugestii)', 'Image link preview (UR / MP / suggestions)'),
-      L('Buton 🖼 lângă linkurile către site-uri de poze din conversație; poza se deschide într-o fereastră în editor, cu zoom și mutare. Linkurile foarte lungi sunt scurtate.', '🖼 button next to links to picture sites in the conversation; the picture opens in a window inside the editor, with zoom and pan. Very long links are shortened.'),
-      L('În conversația UR / MP și în nota unei sugestii de hartă (unde linkurile devin și clicabile), după fiecare link către un site de poze (imgpile, ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) apare 🖼; la celelalte linkuri (Google Maps, știri etc.) nu apare. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă e în tooltip, iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți). La linkurile Google Maps cu coordonate apare 📍: click = harta se centrează pe punctul din link. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation and in the note of a map suggestion (where links also become clickable), a 🖼 appears after every link to a picture site (imgpile, ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time); other links (Google Maps, news...) get none. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. Links longer than ~70 characters are shown shortened (the full address is in the tooltip and a click opens the whole link, also when WME cut it into pieces). Google Maps links with coordinates get a 📍: click = the map centers on the point from the link. For the first link from a new site, Tampermonkey may ask for access permission.')
+      L('Buton lângă linkurile către site-uri de poze din conversație; poza se deschide într-o fereastră în editor, cu zoom și mutare. Linkurile foarte lungi sunt scurtate.', 'button next to links to picture sites in the conversation; the picture opens in a window inside the editor, with zoom and pan. Very long links are shortened.'),
+      L('În conversația UR / MP și în nota unei sugestii de hartă (unde linkurile devin și clicabile), după fiecare link către un site de poze (imgpile, ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; lista se completează în timp) apare un buton de poză; la celelalte linkuri (Google Maps, știri etc.) nu apare. Click = fereastră în editor cu poza: rotița mouse-ului face zoom la cursor, tragi cu mouse-ul ca să muți poza, dublu-click = potrivește / 2x, butoane −/+, Potrivește, 1:1, rotire 90°, ↗ deschide linkul într-un tab nou, Esc închide. Fereastra se mută de bara de titlu și se redimensionează din colț. Merge cu linkuri directe la poze și cu pagini de găzduire (imgbb / ibb.co, imgur, postimg etc. - poza e luată din pagină). Punctul (sau altă punctuație) pus după link e ignorat. Linkurile mai lungi de ~70 de caractere se afișează scurtat (adresa întreagă e în tooltip, iar click deschide tot linkul, chiar dacă WME l-a tăiat în bucăți). La linkurile Google Maps cu coordonate apare un buton de locație: click = harta se centrează pe punctul din link. La primul link de pe un site nou Tampermonkey poate cere permisiunea de acces.', 'In the UR / MP conversation and in the note of a map suggestion (where links also become clickable), a picture button appears after every link to a picture site (imgpile, ibb.co / imgbb.com, imgur, postimg.cc, postimages.org, imgbox, freeimage.host, prnt.sc; the list grows over time); other links (Google Maps, news...) get none. Click = a window in the editor with the picture: mouse wheel zooms at the cursor, drag to move the picture, double click = fit / 2x, −/+ buttons, Fit, 1:1, rotate 90°, ↗ opens the link in a new tab, Esc closes. Drag the window by its title bar and resize it from the corner. Works with direct picture links and with hosting pages (imgbb / ibb.co, imgur, postimg etc. - the picture is taken from the page). A dot (or other punctuation) typed after the link is ignored. Links longer than ~70 characters are shown shortened (the full address is in the tooltip and a click opens the whole link, also when WME cut it into pieces). Google Maps links with coordinates get a location button: click = the map centers on the point from the link. For the first link from a new site, Tampermonkey may ask for access permission.')
     );
     addToggle(
       'urCoordLinks',
@@ -2206,13 +2215,13 @@
       'urListCards',
       L('UR: listă detaliată în Issue Tracker', 'UR: detailed list in the Issue Tracker'),
       L('Raportor, localitate, timpi scurți și autorul ultimului mesaj.', 'Reporter, city, short times and last message author.'),
-      L('Fiecare UR din listă arată: tipul și începutul descrierii; raportorul, localitatea și județul; ⚑ când a fost raportat și ↻ când a fost actualizat (sub 24 h „cât a trecut”, apoi data; ora exactă la hover); 💬 numărul de mesaje și cine a scris ultimul (mov = raportorul, verde = tu). Punct albastru = necitit, 🔒 = nu îl poți edita.', 'Each request in the list shows: type and start of the description; reporter, city and county; ⚑ when it was reported and ↻ when it was updated (relative under 24 h, then the date; exact time on hover); 💬 message count and who wrote last (purple = reporter, green = you). Blue dot = unread, 🔒 = you cannot edit it.')
+      L('Fiecare UR din listă arată: tipul și începutul descrierii; raportorul, localitatea și județul; steag = când a fost raportat și ↻ când a fost actualizat (sub 24 h „cât a trecut”, apoi data; ora exactă la hover); numărul de mesaje și cine a scris ultimul (mov = raportorul, verde = tu). Punct albastru = necitit, lacăt = nu îl poți edita.', 'Each request in the list shows: type and start of the description; reporter, city and county; flag = when it was reported and ↻ when it was updated (relative under 24 h, then the date; exact time on hover); message count and who wrote last (purple = reporter, green = you). Blue dot = unread, lock = you cannot edit it.')
     );
     addToggle(
       'urReadable',
       L('UR: citire ușoară a mesajelor lungi', 'UR: easy reading of long messages'),
       L('Păstrează rândurile în panoul UR și adaugă o fereastră mare de citit.', 'Keeps line breaks in the UR panel and adds a large reading window.'),
-      L('WME afișează descrierea și comentariile unui UR/MP ca un singur bloc, chiar dacă utilizatorul a scris pe rânduri. Când e activă, rândurile se văd în panou, iar butonul „⛶” de lângă „Descriere” și „Discuție” deschide o fereastră mare (se poate redimensiona) cu tot textul; separatoarele din răspunsurile trimise redevin rânduri, iar „A- / A+” schimbă mărimea literei.', 'WME shows the description and comments of an UR/MP as one block, even when the user wrote separate lines. When enabled, the line breaks show in the panel, and the "⛶" button next to "Description" and "Conversation" opens a large (resizable) window with the whole text; the separators of sent replies become line breaks again, and "A- / A+" changes the font size.')
+      L('WME afișează descrierea și comentariile unui UR/MP ca un singur bloc, chiar dacă utilizatorul a scris pe rânduri. Când e activă, rândurile se văd în panou, iar butonul de mărire de lângă „Descriere” și „Discuție” deschide o fereastră mare (se poate redimensiona) cu tot textul; separatoarele din răspunsurile trimise redevin rânduri, iar „A- / A+” schimbă mărimea literei.', 'WME shows the description and comments of an UR/MP as one block, even when the user wrote separate lines. When enabled, the line breaks show in the panel, and the enlarge button next to "Description" and "Conversation" opens a large (resizable) window with the whole text; the separators of sent replies become line breaks again, and "A- / A+" changes the font size.')
     );
     addToggle(
       'urUserButtons',
@@ -2236,7 +2245,7 @@
       'shortcutsHelper',
       L('Ajutor pentru scurtături de tastatură', 'Keyboard shortcuts helper'),
       L('Căutare și editor pe tastatură în "Scurtături Tastatură", confirmare la tastă deja alocată, taste afișate în meniuri.', 'Search and keyboard editor in "Keyboard shortcuts", confirmation for an already assigned key, keys shown in menus.'),
-      L('În fereastra "Scurtături Tastatură": câmp de căutare cu ✕ (după numele comenzii sau după tastă, ex. "Shift+H"), buton "Caută după tastă" (apeși o combinație și vezi ce comandă o folosește sau că e liberă) și bifa "Doar cu tastă alocată"; comenzile fără tastă apar estompate. Când aloci unei comenzi o tastă deja folosită de alta, WME o mută fără avertizare - acum întreabă înainte ("Înlocuiește" / "Anulează"). În plus, tasta fiecărei comenzi apare lângă ea în "Straturi hartă" și în meniul "+" (Drum, Giratoriu, Pericol etc.); un cerculeț albastru arată comenzile care au scurtătură în WME, dar fără tastă (click pe el o găsește în listă). Butonul "🎹 Tastatură" desenează tastatura și o face editor: tastele alocate sunt albastre (roșu = mai multe comenzi pe aceeași tastă), Ctrl / Shift / Alt rămân apăsate la click și arată combinațiile lor, iar la hover vezi comanda. În dreapta sunt toate comenzile, pe categorii colapsabile (sau ordonate după tastă), cu căutare. Click pe o comandă (rămâne portocalie), apoi apeși combinația sau click pe o tastă din desen; ori click pe o tastă și apoi alegi comanda. Del șterge tasta, Esc renunță, "↶" anulează ultima schimbare. La comenzile altor scripturi (marcate "alt script") schimbarea merge, dar WME nu o salvează.', 'In the "Keyboard shortcuts" window: a search field with ✕ (by command name or by key, e.g. "Shift+H"), a "Search by key" button (press a combination and see which command uses it, or that it\'s free) and an "Only with assigned key" checkbox; commands without a key are dimmed. When you assign a key already used by another command, WME moves it without warning - now it asks first ("Replace" / "Cancel"). Also, each command\'s key is shown next to it in "Map layers" and in the "+" menu (Road, Roundabout, Hazard etc.); a small blue ring marks the actions that have a WME shortcut but no key (clicking it finds the action in the list). The "🎹 Keyboard" button draws the keyboard and makes it an editor: assigned keys are blue (red = several actions on the same key), Ctrl / Shift / Alt stay pressed when clicked and show their combinations, and hovering shows the action. On the right is every command, in collapsible categories (or sorted by key), with search. Click a command (it stays orange), then press the combination or click a key on the drawing; or click a key and then pick the command. Del removes the key, Esc cancels, "↶" undoes the last change. For other scripts’ commands (tagged "other script") the change works, but WME does not store it.')
+      L('În fereastra "Scurtături Tastatură": câmp de căutare cu ✕ (după numele comenzii sau după tastă, ex. "Shift+H"), buton "Caută după tastă" (apeși o combinație și vezi ce comandă o folosește sau că e liberă) și bifa "Doar cu tastă alocată"; comenzile fără tastă apar estompate. Când aloci unei comenzi o tastă deja folosită de alta, WME o mută fără avertizare - acum întreabă înainte ("Înlocuiește" / "Anulează"). În plus, tasta fiecărei comenzi apare lângă ea în "Straturi hartă" și în meniul "+" (Drum, Giratoriu, Pericol etc.); un cerculeț albastru arată comenzile care au scurtătură în WME, dar fără tastă (click pe el o găsește în listă). Butonul "Tastatură" desenează tastatura și o face editor: tastele alocate sunt albastre (roșu = mai multe comenzi pe aceeași tastă), Ctrl / Shift / Alt rămân apăsate la click și arată combinațiile lor, iar la hover vezi comanda. În dreapta sunt toate comenzile, pe categorii colapsabile (sau ordonate după tastă), cu căutare. Click pe o comandă (rămâne portocalie), apoi apeși combinația sau click pe o tastă din desen; ori click pe o tastă și apoi alegi comanda. Del șterge tasta, Esc renunță, "↶" anulează ultima schimbare. La comenzile altor scripturi (marcate "alt script") schimbarea merge, dar WME nu o salvează.', 'In the "Keyboard shortcuts" window: a search field with ✕ (by command name or by key, e.g. "Shift+H"), a "Search by key" button (press a combination and see which command uses it, or that it\'s free) and an "Only with assigned key" checkbox; commands without a key are dimmed. When you assign a key already used by another command, WME moves it without warning - now it asks first ("Replace" / "Cancel"). Also, each command\'s key is shown next to it in "Map layers" and in the "+" menu (Road, Roundabout, Hazard etc.); a small blue ring marks the actions that have a WME shortcut but no key (clicking it finds the action in the list). The "Keyboard" button draws the keyboard and makes it an editor: assigned keys are blue (red = several actions on the same key), Ctrl / Shift / Alt stay pressed when clicked and show their combinations, and hovering shows the action. On the right is every command, in collapsible categories (or sorted by key), with search. Click a command (it stays orange), then press the combination or click a key on the drawing; or click a key and then pick the command. Del removes the key, Esc cancels, "↶" undoes the last change. For other scripts’ commands (tagged "other script") the change works, but WME does not store it.')
     );
     addToggle(
       'layerQuickButtons',
@@ -2254,7 +2263,7 @@
       'turnInstructionsHelper',
       L('Ajutor pentru „Instrucțiuni viraje”', 'Helper for "Turn instructions"'),
       L('Completare implicită, », ·, nume local, insigne fără segmente helper, avertizări, TTS și simulare vocală.', 'Default fill, », ·, local name, shields without helper segments, warnings, TTS and voice simulation.'),
-      L('În fereastra „Instrucțiuni viraje” (creionul de la Instrucțiuni, în meniul săgeții verzi) apar butoane noi: „⚡ Implicit” (principal = insigna + numele local al drumului spre care se face virajul, Înspre = „»”, TTS refăcut - cu confirmare dacă există deja date), „»” și „·” inserate unde e cursorul, „+ nume local” lângă Înspre, „🛡 Insigne” (tastezi A2, DN1A, E60, DEx12, DJ601, DC43, CB sau alegi din insignele văzute pe hartă în județ - fără segmente helper), „⚠️ Avertizare” (gabarit înălțime, tonaj, Bus/Taxi - în Înspre și în TTS). Lângă TTS: „⟳ Tot”, „+P”, „+Î”, „🗑” și „🔊 Simulare” (vocea WME: „În 800 de metri, virează la dreapta pe …”). Nimic nu ajunge pe hartă până nu apeși „Aplică”.', 'In the "Turn instructions" window (the pencil next to Instructions, in the green arrow menu) new buttons appear: "⚡ Default" (primary = shield + local name of the road being turned onto, Towards = "»", TTS rebuilt - with confirmation if data already exists), "»" and "·" inserted at the cursor, "+ local name" next to Towards, "🛡 Shields" (type A2, DN1A, E60, DEx12, DJ601, DC43, CB or pick from the shields seen on the map in the county - without helper segments), "⚠️ Warning" (height clearance, weight, Bus/Taxi - in Towards and in TTS). Next to TTS: "⟳ All", "+P", "+T", "🗑" and "🔊 Simulate" (the WME voice: "În 800 de metri, virează la dreapta pe …"). Nothing goes onto the map until you press "Apply".')
+      L('În fereastra „Instrucțiuni viraje” (creionul de la Instrucțiuni, în meniul săgeții verzi) apar butoane noi: „Implicit” (principal = insigna + numele local al drumului spre care se face virajul, Înspre = „»”, TTS refăcut - cu confirmare dacă există deja date), „»” și „·” inserate unde e cursorul, „+ nume local” lângă Înspre, „Insigne” (tastezi A2, DN1A, E60, DEx12, DJ601, DC43, CB sau alegi din insignele văzute pe hartă în județ - fără segmente helper), „Avertizare” (gabarit înălțime, tonaj, Bus/Taxi - în Înspre și în TTS). Lângă TTS: „⟳ Tot”, „+P”, „+Î”, „coș” și „Simulare” (vocea WME: „În 800 de metri, virează la dreapta pe …”). Nimic nu ajunge pe hartă până nu apeși „Aplică”.', 'In the "Turn instructions" window (the pencil next to Instructions, in the green arrow menu) new buttons appear: "Default" (primary = shield + local name of the road being turned onto, Towards = "»", TTS rebuilt - with confirmation if data already exists), "»" and "·" inserted at the cursor, "+ local name" next to Towards, "Shields" (type A2, DN1A, E60, DEx12, DJ601, DC43, CB or pick from the shields seen on the map in the county - without helper segments), "Warning" (height clearance, weight, Bus/Taxi - in Towards and in TTS). Next to TTS: "⟳ All", "+P", "+T", "bin" and "Simulate" (the WME voice: "În 800 de metri, virează la dreapta pe …"). Nothing goes onto the map until you press "Apply".')
     );
     addToggle(
       'forceSidebarOpen',
@@ -2288,14 +2297,14 @@
     );
     addToggle(
       'cutSegmentTool',
-      L('Buton "Taie segmentul" (✂️) / scurtătură X', '"Cut segment" button (✂️) / X shortcut'),
+      L('Buton "Taie segmentul" (foarfecă) / scurtătură X', '"Cut segment" button (scissors) / X shortcut'),
       L('Un click pe hartă, lângă orice segment, îl taie exact în acel punct.', 'One click on the map, next to any segment, cuts it exactly at that point.'),
-      L('Armează un mod de tăiere GLOBAL, FĂRĂ să fie nevoie de vreun segment selectat în prealabil: apare un punct alb + linie punctată, care urmăresc cursorul și se "prind" automat de segmentul cel mai apropiat, dintre toate cele încărcate - un singur click pe hartă, lângă orice segment, îl taie exact în acel punct (adaugă un nod nou), prin SDK (`splitSegment`). Rămâne modificare NESALVATĂ, ca orice editare - anulabilă cu Undo/Ctrl+Z. Escape anulează armarea fără să taie. Are și scurtătură de tastatură (X, vizibilă în panoul nativ "Scurtături Tastatură") - funcționează doar dacă tasta X e liberă (nu mai e folosită de alt script); butonul ✂️ (vizibil doar când e selectat un singur segment) armează exact aceeași unealtă globală.', 'Arms a GLOBAL cut mode, WITHOUT needing a segment selected beforehand: a white dot + dashed line appear, follow the cursor and automatically snap to the nearest segment among all loaded ones - a single map click next to any segment cuts it exactly at that point (adds a new node), via the SDK (`splitSegment`). It stays an UNSAVED change, like any edit - undoable with Undo/Ctrl+Z. Escape cancels without cutting. It also has a keyboard shortcut (X, visible in the native "Keyboard shortcuts" panel) - works only if the X key is free (not used by another script); the ✂️ button (visible only when a single segment is selected) arms exactly the same global tool.')
+      L('Armează un mod de tăiere GLOBAL, FĂRĂ să fie nevoie de vreun segment selectat în prealabil: apare un punct alb + linie punctată, care urmăresc cursorul și se "prind" automat de segmentul cel mai apropiat, dintre toate cele încărcate - un singur click pe hartă, lângă orice segment, îl taie exact în acel punct (adaugă un nod nou), prin SDK (`splitSegment`). Rămâne modificare NESALVATĂ, ca orice editare - anulabilă cu Undo/Ctrl+Z. Escape anulează armarea fără să taie. Are și scurtătură de tastatură (X, vizibilă în panoul nativ "Scurtături Tastatură") - funcționează doar dacă tasta X e liberă (nu mai e folosită de alt script); butonul cu foarfecă (vizibil doar când e selectat un singur segment) armează exact aceeași unealtă globală.', 'Arms a GLOBAL cut mode, WITHOUT needing a segment selected beforehand: a white dot + dashed line appear, follow the cursor and automatically snap to the nearest segment among all loaded ones - a single map click next to any segment cuts it exactly at that point (adds a new node), via the SDK (`splitSegment`). It stays an UNSAVED change, like any edit - undoable with Undo/Ctrl+Z. Escape cancels without cutting. It also has a keyboard shortcut (X, visible in the native "Keyboard shortcuts" panel) - works only if the X key is free (not used by another script); the scissors button (visible only when a single segment is selected) arms exactly the same global tool.')
     );
     addToggle(
       'unpublishedSegmentsWarning',
       L('Avertizare segmente nepublicate, pe toată zona vizibilă', 'Unpublished segments warning, across the whole visible area'),
-      L('Pastilă ⚠️ lângă fiecare segment vizibil nepublicat încă pe Livemap.', '⚠️ pill next to every visible segment not yet published on Livemap.'),
+      L('Pastilă lângă fiecare segment vizibil nepublicat încă pe Livemap.', 'A pill next to every visible segment not yet published on Livemap.'),
       L('O pastilă rotundă lângă FIECARE segment vizibil pe hartă a cărui ultimă modificare NU a ajuns încă pe Livemap (nu doar la segmentul selectat - asta face deja "Indicator stare publicare pe Livemap" de mai sus). Poziționată lângă segment, fără să-l acopere (ca pastila de lungime). Trece cu mouse-ul peste ea: se extinde și arată exact "Ultima actualizare: ... de <utilizator>" (ca la istoricul segmentului), cu link către profilul utilizatorului. Funcționează independent de orice selecție - poate rămâne activă tot timpul.', 'A round pill next to EVERY segment visible on the map whose last edit has NOT reached Livemap yet (not just the selected segment - that is what "Livemap publish status indicator" above does). Placed next to the segment without covering it (like the length pill). Hover over it: it expands and shows exactly "Last update: ... by <user>" (as in the segment history), with a link to the user\'s profile. Works independently of any selection - can stay on all the time.')
     );
     addToggle(
@@ -2308,7 +2317,7 @@
       'closureQuickActions',
       L('Butoane rapide la drumurile închise', 'Quick buttons on road closures'),
       L('Cu mouse-ul pe simbolul unui drum închis vezi detaliile și ai Editează, Duplicat, Ziua următoare, Șterge.', 'Hovering a road closure symbol shows its details with Edit, Duplicate, Next day, Delete.'),
-      L('Când ții mouse-ul deasupra simbolului roșu al unui drum închis (pe hartă), apare deasupra lui o fereastră mică cu starea (activă / programată / încheiată), descrierea (sau „fără descriere”), intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început cu numele lui și dacă e închis, detectarea traficului (activă / dezactivată), cine a creat-o și când, ultima actualizare. Butoane: „✏️ Editează” selectează segmentul, deschide tabul „Drumuri închise” și formularul de editare al închiderii; „⧉ Duplicat” și „↻ Ziua următoare” rulează acțiunile WME din meniul închiderii; „🗑 Șterge” rulează „Șterge” din meniul închiderii (acțiunea WME): ambele sensuri dacă sunt pe aceeași fișă, cu confirmarea WME, și se salvează imediat, ca în WME (nu rămâne de salvat și nu se anulează cu Ctrl+Z); WME o păstrează apoi ca „Încheiată mai devreme”. La închiderile deja încheiate apare doar „Editează”. Dacă aceeași închidere (aceeași descriere, același interval, același eveniment) e pusă și pe alte segmente încărcate pe hartă, butoanele întreabă întâi unde se aplică: doar segmentul acesta, toată strada (segmentele cu același nume), toate segmentele cu aceeași închidere sau tot evenimentul; pentru mai multe segmente scriptul le selectează și folosește fișa comună a WME (sau marchează fișele, dacă WME le împarte după sens / interval).', 'When you hover the red symbol of a road closure (on the map), a small window shows above it with the status (active / scheduled / finished), description (or "no description"), period and duration, direction (A → B, B → A or both), the start node with its name and whether it is closed, traffic detection (enabled / disabled), who created it and when, last update. Buttons: "✏️ Edit" selects the segment, opens the "Closures" tab and the closure\'s edit form; "⧉ Duplicate" and "↻ Next day" run the WME actions from the closure menu; "🗑 Delete" runs "Delete" from the closure menu (the WME action): both directions if they are on the same card, with WME\'s confirmation, and it is saved right away, as in WME (nothing is left to save and Ctrl+Z does not undo it); WME then keeps it as "Finished early". Closures that already ended only get "Edit". If the same closure (same description, period and event) is also on other loaded segments, the buttons first ask where it applies: this segment only, the whole street (segments with the same name), every segment with the same closure or the whole event; for several segments the script selects them and uses WME\x27s shared card (or outlines the cards when WME splits them by direction / period).')
+      L('Când ții mouse-ul deasupra simbolului roșu al unui drum închis (pe hartă), apare deasupra lui o fereastră mică cu starea (activă / programată / încheiată), descrierea (sau „fără descriere”), intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început cu numele lui și dacă e închis, detectarea traficului (activă / dezactivată), cine a creat-o și când, ultima actualizare. Butoane: „Editează” selectează segmentul, deschide tabul „Drumuri închise” și formularul de editare al închiderii; „⧉ Duplicat” și „↻ Ziua următoare” rulează acțiunile WME din meniul închiderii; „Șterge” rulează „Șterge” din meniul închiderii (acțiunea WME): ambele sensuri dacă sunt pe aceeași fișă, cu confirmarea WME, și se salvează imediat, ca în WME (nu rămâne de salvat și nu se anulează cu Ctrl+Z); WME o păstrează apoi ca „Încheiată mai devreme”. La închiderile deja încheiate apare doar „Editează”. Dacă aceeași închidere (aceeași descriere, același interval, același eveniment) e pusă și pe alte segmente încărcate pe hartă, butoanele întreabă întâi unde se aplică: doar segmentul acesta, toată strada (segmentele cu același nume), toate segmentele cu aceeași închidere sau tot evenimentul; pentru mai multe segmente scriptul le selectează și folosește fișa comună a WME (sau marchează fișele, dacă WME le împarte după sens / interval).', 'When you hover the red symbol of a road closure (on the map), a small window shows above it with the status (active / scheduled / finished), description (or "no description"), period and duration, direction (A → B, B → A or both), the start node with its name and whether it is closed, traffic detection (enabled / disabled), who created it and when, last update. Buttons: "Edit" selects the segment, opens the "Closures" tab and the closure\'s edit form; "⧉ Duplicate" and "↻ Next day" run the WME actions from the closure menu; "Delete" runs "Delete" from the closure menu (the WME action): both directions if they are on the same card, with WME\'s confirmation, and it is saved right away, as in WME (nothing is left to save and Ctrl+Z does not undo it); WME then keeps it as "Finished early". Closures that already ended only get "Edit". If the same closure (same description, period and event) is also on other loaded segments, the buttons first ask where it applies: this segment only, the whole street (segments with the same name), every segment with the same closure or the whole event; for several segments the script selects them and uses WME\x27s shared card (or outlines the cards when WME splits them by direction / period).')
     );
     addToggle(
       'drawLengthBadge',
@@ -2332,7 +2341,7 @@
       'convertRoundabout',
       L('Convertește în giratoriu (segmentele selectate)', 'Convert to roundabout (selected segments)'),
       L('Când selectezi segmentele unei bucle închise, apare un buton care o transformă în sens giratoriu, păstrându-i forma.', 'When you select the segments of a closed loop, a button appears that turns it into a roundabout, keeping its shape.'),
-      L('Pentru giratorii alungite sau cu formă neregulată: desenezi bucla din segmente pe geometria reală, cu drumurile legate în noduri, selectezi toate segmentele buclei și apeși „🔄 Convertește în giratoriu” (lângă segmentele selectate). Segmentele devin sens unic în sensul de circulație al țării (antiorar în România; orar unde se circulă pe stânga, ex. Marea Britanie), virajele contra sensului se închid și sunt legate într-un singur giratoriu. Totul e nesalvat și se anulează cu un singur Ctrl+Z. Nu merge dacă bucla se intersectează cu ea însăși (un „8” se face din două). Există și o comandă în Scurtături Tastatură, fără tastă implicită. Folosește părți interne din WME: dacă o actualizare le schimbă, nu se modifică nimic.', 'For elongated or irregular roundabouts: draw the loop from segments on the real geometry, with the roads connected at nodes, select all the loop segments and press "🔄 Convert to roundabout" (next to the selected segments). The segments become one-way in the driving rotation of the country (counter-clockwise in Romania; clockwise where traffic keeps left, e.g. the UK), turns against it are closed and they are joined into one roundabout. Everything is unsaved and a single Ctrl+Z undoes it. It does not work if the loop crosses itself (make a figure 8 as two). A command is also listed in Keyboard Shortcuts, with no default key. It uses internal parts of WME: if an update changes them, nothing is modified.')
+      L('Pentru giratorii alungite sau cu formă neregulată: desenezi bucla din segmente pe geometria reală, cu drumurile legate în noduri, selectezi toate segmentele buclei și apeși „Convertește în giratoriu” (lângă segmentele selectate). Segmentele devin sens unic în sensul de circulație al țării (antiorar în România; orar unde se circulă pe stânga, ex. Marea Britanie), virajele contra sensului se închid și sunt legate într-un singur giratoriu. Totul e nesalvat și se anulează cu un singur Ctrl+Z. Nu merge dacă bucla se intersectează cu ea însăși (un „8” se face din două). Există și o comandă în Scurtături Tastatură, fără tastă implicită. Folosește părți interne din WME: dacă o actualizare le schimbă, nu se modifică nimic.', 'For elongated or irregular roundabouts: draw the loop from segments on the real geometry, with the roads connected at nodes, select all the loop segments and press "Convert to roundabout" (next to the selected segments). The segments become one-way in the driving rotation of the country (counter-clockwise in Romania; clockwise where traffic keeps left, e.g. the UK), turns against it are closed and they are joined into one roundabout. Everything is unsaved and a single Ctrl+Z undoes it. It does not work if the loop crosses itself (make a figure 8 as two). A command is also listed in Keyboard Shortcuts, with no default key. It uses internal parts of WME: if an update changes them, nothing is modified.')
     );
     addToggle(
       'streetListByDistance',
@@ -2344,13 +2353,13 @@
       'searchHelper',
       L('Căutare locație îmbunătățită', 'Better location search'),
       L('Fără salturi la click în afară, rezultate de pe hartă, distanță, ID segment / loc, istoric.', 'No jumps on clicking outside, results from the map, distance, segment / place ID, history.'),
-      L('Bara de căutare de sus: (1) click-ul în afara casetei nu mai selectează un rezultat și nu mai readuce locul căutat anterior (Enter merge ca înainte); (2) după ce alegi un rezultat, caseta se golește; (3) rezultatele au sursa (Waze / Google) și distanța față de centrul hărții; (4) primele rezultate sunt cele „🗺 pe hartă”, din datele deja încărcate - o stradă (îi selectează segmentele încărcate) sau un loc (îl selectează); (5) un număr = ID de segment, n.n.n = ID de loc: îl selectează, iar dacă nu e încărcat îi găsește locația în istoricul WME; (6) un permalink, link Google / Waze sau coordonate în grade-minute-secunde → „🔗 Deschide linkul”; (7) caseta goală arată ultimele 15 căutări (păstrate în browser), cu „Șterge istoricul”.', 'Top search box: (1) clicking outside the box no longer selects a result or brings the previous place back (Enter works as before); (2) after you pick a result the box is emptied; (3) results show their source (Waze / Google) and the distance from the map center; (4) the first results are "🗺 on the map" ones, from the data already loaded - a street (selects its loaded segments) or a place (selects it); (5) a number = segment ID, n.n.n = place ID: it gets selected, and if it is not loaded its location is found in the WME history; (6) a permalink, a Google / Waze link or degrees-minutes-seconds coordinates → "🔗 Open the link"; (7) an empty box shows the last 15 searches (kept in the browser), with "Clear the history".')
+      L('Bara de căutare de sus: (1) click-ul în afara casetei nu mai selectează un rezultat și nu mai readuce locul căutat anterior (Enter merge ca înainte); (2) după ce alegi un rezultat, caseta se golește; (3) rezultatele au sursa (Waze / Google) și distanța față de centrul hărții; (4) primele rezultate sunt cele „pe hartă”, din datele deja încărcate - o stradă (îi selectează segmentele încărcate) sau un loc (îl selectează); (5) un număr = ID de segment, n.n.n = ID de loc: îl selectează, iar dacă nu e încărcat îi găsește locația în istoricul WME; (6) un permalink, link Google / Waze sau coordonate în grade-minute-secunde → „Deschide linkul”; (7) caseta goală arată ultimele 15 căutări (păstrate în browser), cu „Șterge istoricul”.', 'Top search box: (1) clicking outside the box no longer selects a result or brings the previous place back (Enter works as before); (2) after you pick a result the box is emptied; (3) results show their source (Waze / Google) and the distance from the map center; (4) the first results are "on the map" ones, from the data already loaded - a street (selects its loaded segments) or a place (selects it); (5) a number = segment ID, n.n.n = place ID: it gets selected, and if it is not loaded its location is found in the WME history; (6) a permalink, a Google / Waze link or degrees-minutes-seconds coordinates → "Open the link"; (7) an empty box shows the last 15 searches (kept in the browser), with "Clear the history".')
     );
     addToggle(
       'suggestionBadgeWrap',
       L('Istoric: „Inclus din sugestie” pe două rânduri', 'History: "Included suggestion" on two lines'),
       L('În istoricul segmentului, eticheta „Included Sugestie de <editor>” nu mai e tăiată: se văd linkul spre profil și butonul de chat.', 'In the segment history, the "Included Suggestion by <editor>" badge is no longer cut off: the profile link and the chat button are visible.'),
-      L('WME taie eticheta cu „…” când numele editorului e mai lung, așa că butonul de chat (💬) și iconița de profil nu se văd. Cu opțiunea activă eticheta trece pe două rânduri; numele duce la profilul editorului, iar 💬 (colorat) deschide chatul cu el - ambele sunt butoanele native WME.', 'WME cuts the badge with "…" when the editor name is longer, so the chat button (💬) and the profile icon are hidden. With this option the badge wraps onto two lines; the name opens the editor\'s profile and 💬 (highlighted) opens the chat with them - both are the native WME buttons.')
+      L('WME taie eticheta cu „…” când numele editorului e mai lung, așa că butonul de chat și iconița de profil nu se văd. Cu opțiunea activă eticheta trece pe două rânduri; numele duce la profilul editorului, iar butonul de chat (colorat) deschide chatul cu el - ambele sunt butoanele native WME.', 'WME cuts the badge with "…" when the editor name is longer, so the chat button and the profile icon are hidden. With this option the badge wraps onto two lines; the name opens the editor\'s profile and the chat button (highlighted) opens the chat with them - both are the native WME buttons.')
     );
     addToggle(
       'dateWithTime',
@@ -2385,8 +2394,14 @@
     addToggle(
       'permalinkTool',
       L('Buton „Deschide un link” lângă căutare', '"Open a link" button next to search'),
-      L('🔗 lângă bara de căutare: lipești un permalink (și beta), un link Google Maps / Waze sau coordonate și mergi acolo fără reîncărcarea paginii.', '🔗 next to the search bar: paste a permalink (beta too), a Google Maps / Waze link or coordinates and go there without reloading the page.'),
+      L('lângă bara de căutare: lipești un permalink (și beta), un link Google Maps / Waze sau coordonate și mergi acolo fără reîncărcarea paginii.', 'next to the search bar: paste a permalink (beta too), a Google Maps / Waze link or coordinates and go there without reloading the page.'),
       L('Fereastra arată ce conține linkul și cât de departe e de vizualizarea ta. Pentru un permalink WME (www sau beta) ai butoane separate: „Deschide tot” (ca și cum l-ai deschide în browser: locația, obiectele selectate, UR-ul / problema deschisă), „Doar locația”, „Selectează segmentele / nodurile / locul / JB-ul…” (cu zoom cât să se vadă toate) și „Deschide UR-ul / problema”. Obiectele selectate sunt și evidențiate cu mov, ca să le vezi și după ce UR-ul deschis le deselectează. Setările straturilor din permalink (s=…) și orice alt parametru sunt ignorate. Pentru Google Maps (inclusiv linkuri scurte maps.app.goo.gl), Waze sau coordonate GPS (și cu virgulă zecimală: 46,4098013, 22,4830233), harta se mută la coordonate. Punctul exact al coordonatelor din link e marcat pe hartă cu un cerc roșu (rămâne și când faci zoom, până apeși „Șterge marcajele”, „↩ Înapoi” sau deschizi alt link). Locația de unde ai plecat e memorată pe durata sesiunii, cu buton „↩ Înapoi”; se păstrează cât treci de la un link la altul și se înlocuiește doar dacă te-ai întors singur departe (peste 2 km) de ultimul link deschis.', 'The window shows what the link contains and how far it is from your view. For a WME permalink (www or beta) there are separate buttons: "Open everything" (as if you opened it in the browser: location, selected objects, open UR / issue), "Location only", "Select the segments / nodes / place / JB…" (zoomed to show them all) and "Open the UR / issue". Selected objects are also highlighted in purple, so you still see them after the opened UR deselects them. Layer settings in the permalink (s=…) and any other parameter are ignored. For Google Maps (incl. maps.app.goo.gl short links), Waze or GPS coordinates (a decimal comma works too: 46,4098013, 22,4830233) the map moves to the coordinates. The exact point of the coordinates in the link is marked on the map with a red circle (it stays when you zoom, until "Clear markers", "↩ Go back" or another link). The place you left from is remembered for the session, with a "↩ Go back" button; it is kept while you move from link to link and replaced only if you went back by yourself far (over 2 km) from the last opened link.')
+    );
+    addToggle(
+      'mapContextMenu',
+      L('Meniu la click dreapta pe hartă', 'Right-click menu on the map'),
+      L('Click dreapta pe hartă: coordonate, permalink, adresă, distanță, alte hărți și acțiuni pe segment.', 'Right-click on the map: coordinates, permalink, address, distance, other maps and segment actions.'),
+      L('Permalinkul e centrat pe punctul pe care ai dat click, la zoomul curent (minimum 17). Adresa e luată de la cel mai apropiat segment încărcat. „Deschide în”: Google Maps, Street View, Live Map, OpenStreetMap, Yandex, HERE și Mapillary. Click pe un segment adaugă ID-ul, permalinkul cu segmentul selectat și închiderea pe sensul de circulație (dacă segmentul face parte din selecție, pentru toată selecția). Măsurarea pornește rigla editorului, cu primul punct acolo unde ai dat click. Shift + click dreapta deschide meniul obișnuit al browserului. Meniul nu apare cât desenezi un segment sau un loc.', 'The permalink is centred on the clicked point, at the current zoom (at least 17). The address comes from the nearest loaded segment. "Open in": Google Maps, Street View, Live Map, OpenStreetMap, Yandex, HERE and Mapillary. Clicking on a segment adds its ID, a permalink with the segment selected and the closure on the driving direction (for the whole selection if the segment is part of it). Measuring starts the WME ruler with its first point where you clicked. Shift + right-click opens the usual browser menu. The menu does not appear while you draw a segment or a place.')
     );
     addToggle(
       'compactMapIcons',
@@ -2416,7 +2431,7 @@
       'hnShiftDetect',
       L('Detector numere de imobil deplasate', 'Displaced house numbers detector'),
       L('Semnalează segmentele unde punctele de pe drum ale numerelor de imobil sunt în oglindă (de obicei după inversarea nodurilor) și le repară.', 'Flags segments where the house numbers’ points on the road are mirrored (usually after reversing the nodes) and fixes them.'),
-      L('Fiecare număr de imobil are un punct pe drum, unde ajunge navigația. După inversarea nodurilor unui segment, punctele pot ajunge în oglindă: numărul de lângă un capăt trimite la celălalt capăt. O inversare se recunoaște după partea de drum (stânga / dreapta) pe care WME o ține minte pentru fiecare număr; pozițiile alese intenționat (o poartă comună, o curte în adâncime) sunt lăsate cum sunt. O pastilă portocalie (🏠 ⇄ și câte numere sunt afectate) apare lângă fiecare astfel de segment, cu un card și butonul „⇄ Repară”, care aduce fiecare punct în dreptul numărului lui (numărul se mișcă cu vreo 10 cm, ca la „Nudge”). Verificarea e automată pentru numerele pe care WME le-a încărcat (zoom 19+, stratul „Numere de imobil”). Pentru restul zonei vizibile folosește butonul rotund cu casă și săgeți din coloana de lângă „Straturi”: scanează și arată lista segmentelor afectate. „?” înseamnă un singur număr în oglindă, de verificat pe hartă. Pe străzile cu două sensuri separate sunt semnalate și numerele legate de sensul mai îndepărtat (🏠 ↔): butonul „↔ Mută” le trece pe sensul de lângă ele. Modificările sunt nesalvate (Ctrl+Z anulează); harta poate sări scurt la segment ca să încarce numerele.', 'Every house number has a point on the road, where navigation ends. After reversing the nodes of a segment the points can end up mirrored: the number near one end sends drivers to the other. A reversal is recognised by the side of the road (left / right) WME remembers for each number; positions chosen on purpose (a shared gate, a deep lot) are left alone. An orange pill (🏠 ⇄ and the count of affected numbers) appears next to each such segment, with a card and the "⇄ Fix" button, which brings each point next to its number (the number moves about 10 cm, like a "Nudge"). The check is automatic for the numbers WME has loaded (zoom 19+, "House numbers" layer). For the rest of the visible area use the round button with a house and arrows in the column next to "Layers": it scans and shows the list of affected segments. "?" means a single mirrored number, to be checked on the map. On divided streets it also flags numbers tied to the far carriageway (🏠 ↔): the "↔ Move" button puts them on the carriageway next to them. Changes are unsaved (Ctrl+Z undoes); the map may jump briefly to the segment to load the numbers.')
+      L('Fiecare număr de imobil are un punct pe drum, unde ajunge navigația. După inversarea nodurilor unui segment, punctele pot ajunge în oglindă: numărul de lângă un capăt trimite la celălalt capăt. O inversare se recunoaște după partea de drum (stânga / dreapta) pe care WME o ține minte pentru fiecare număr; pozițiile alese intenționat (o poartă comună, o curte în adâncime) sunt lăsate cum sunt. O pastilă portocalie (⇄ și câte numere sunt afectate) apare lângă fiecare astfel de segment, cu un card și butonul „⇄ Repară”, care aduce fiecare punct în dreptul numărului lui (numărul se mișcă cu vreo 10 cm, ca la „Nudge”). Verificarea e automată pentru numerele pe care WME le-a încărcat (zoom 19+, stratul „Numere de imobil”). Pentru restul zonei vizibile folosește butonul rotund cu casă și săgeți din coloana de lângă „Straturi”: scanează și arată lista segmentelor afectate. „?” înseamnă un singur număr în oglindă, de verificat pe hartă. Pe străzile cu două sensuri separate sunt semnalate și numerele legate de sensul mai îndepărtat (↔): butonul „↔ Mută” le trece pe sensul de lângă ele. Modificările sunt nesalvate (Ctrl+Z anulează); harta poate sări scurt la segment ca să încarce numerele.', 'Every house number has a point on the road, where navigation ends. After reversing the nodes of a segment the points can end up mirrored: the number near one end sends drivers to the other. A reversal is recognised by the side of the road (left / right) WME remembers for each number; positions chosen on purpose (a shared gate, a deep lot) are left alone. An orange pill (⇄ and the count of affected numbers) appears next to each such segment, with a card and the "⇄ Fix" button, which brings each point next to its number (the number moves about 10 cm, like a "Nudge"). The check is automatic for the numbers WME has loaded (zoom 19+, "House numbers" layer). For the rest of the visible area use the round button with a house and arrows in the column next to "Layers": it scans and shows the list of affected segments. "?" means a single mirrored number, to be checked on the map. On divided streets it also flags numbers tied to the far carriageway (↔): the "↔ Move" button puts them on the carriageway next to them. Changes are unsaved (Ctrl+Z undoes); the map may jump briefly to the segment to load the numbers.')
     );
     const hnlRow = document.createElement('div');
     hnlRow.style.cssText = 'margin-bottom:10px;';
@@ -2456,7 +2471,7 @@
       'closureByDirection',
       L('Închidere pe sensul de circulație (selecție multiplă)', 'Closure on the driving direction (multi-selection)'),
       L('La 2+ segmente selectate apare un buton care adaugă câte o închidere pe sensul în care circulă fiecare segment (nu pe A → B la toate).', 'With 2+ segments selected a button appears that adds one closure on the direction each segment is driven (not A → B on all of them).'),
-      L('Când selectezi două sau mai multe segmente, WME aplică direcția aleasă în formular (implicit A → B) tuturor, deci un sens unic B → A primește închidere pe sensul pe care nu circulă nimeni. Butonul „🚧 Închidere pe sens” (lângă segmentele selectate) deschide o fereastră cu motiv, început, sfârșit și „Dezactivează detecția traficului”, apoi adaugă câte o închidere pe sensul de circulație al fiecărui segment: sens unic A → B = înainte, sens unic B → A = înapoi, două sensuri = ambele (două închideri). Închiderile se adaugă NESALVATE (le vezi în panou, salvezi tu; Ctrl+Z le anulează); dacă ceva nu merge, totul se anulează. Există și o comandă în Scurtături Tastatură („Închidere pe sensul de circulație”), fără tastă implicită, care merge și pe un singur segment selectat.', 'When you select two or more segments, WME applies the direction chosen in the form (A → B by default) to all of them, so a one-way B → A gets a closure on the direction nobody drives. The "🚧 Closure by direction" button (next to the selected segments) opens a window with reason, start, end and "Disable traffic detection", then adds one closure on the driving direction of each segment: one-way A → B = forward, one-way B → A = reverse, two-way = both (two closures). The closures are added UNSAVED (you see them in the panel and save yourself; Ctrl+Z undoes them); if anything fails, everything is undone. A command is also listed in Keyboard Shortcuts ("Closure on the driving direction"), with no default key, which also works on a single selected segment.')
+      L('Când selectezi două sau mai multe segmente, WME aplică direcția aleasă în formular (implicit A → B) tuturor, deci un sens unic B → A primește închidere pe sensul pe care nu circulă nimeni. Butonul „Închidere pe sens” (lângă segmentele selectate) deschide o fereastră cu motiv, început, sfârșit și „Dezactivează detecția traficului”, apoi adaugă câte o închidere pe sensul de circulație al fiecărui segment: sens unic A → B = înainte, sens unic B → A = înapoi, două sensuri = ambele (două închideri). Închiderile se adaugă NESALVATE (le vezi în panou, salvezi tu; Ctrl+Z le anulează); dacă ceva nu merge, totul se anulează. Există și o comandă în Scurtături Tastatură („Închidere pe sensul de circulație”), fără tastă implicită, care merge și pe un singur segment selectat.', 'When you select two or more segments, WME applies the direction chosen in the form (A → B by default) to all of them, so a one-way B → A gets a closure on the direction nobody drives. The "Closure by direction" button (next to the selected segments) opens a window with reason, start, end and "Disable traffic detection", then adds one closure on the driving direction of each segment: one-way A → B = forward, one-way B → A = reverse, two-way = both (two closures). The closures are added UNSAVED (you see them in the panel and save yourself; Ctrl+Z undoes them); if anything fails, everything is undone. A command is also listed in Keyboard Shortcuts ("Closure on the driving direction"), with no default key, which also works on a single selected segment.')
     );
     addToggle(
       'turnClosureCopy',
@@ -2466,9 +2481,9 @@
     );
     addToggle(
       'phToolbar',
-      L('Bară „⚠️PH” permanentă (pericole permanente)', 'Permanent "⚠️PH" toolbar (permanent hazards)'),
+      L('Bară „PH” permanentă (pericole permanente)', 'Permanent "PH" toolbar (permanent hazards)'),
       L('Meniul de pericole permanente într-o bară mică mereu pe ecran, pe care o muți unde vrei; poziția se ține minte.', 'The permanent hazards menu in a small toolbar always on screen, which you can move anywhere; its position is remembered.'),
-      L('Meniul „⚠️PH” (copia meniului WME „+” > Pericol) nu mai e în bara rapidă a segmentului: e o bară proprie, mereu vizibilă, care nu depinde de ce ai selectat. Se mută trăgând de „⋮” (dublu click pe „⋮” o readuce la poziția implicită, jos în stânga hărții) și își ține minte poziția între sesiuni. Dacă micșorezi fereastra browserului sau schimbi mărimea panoului lateral și bara ar ieși din partea vizibilă a hărții, se mută singură în zona vizibilă; când fereastra se mărește la loc, revine unde o pusesei. Pericolele se plasează la fel ca din „+” > Pericol: alegi tipul, apoi dai click pe drum; click pe scurtătura oricăruia (sau pe „⌨”) ca s-o schimbi din acest meniu.', 'The "⚠️PH" menu (a copy of WME\'s "+" > Hazard menu) is no longer in the segment quick bar: it is its own toolbar, always visible, independent of what is selected. Move it by dragging "⋮" (double-click "⋮" returns it to the default position, bottom-left of the map) and its position is remembered between sessions. If you shrink the browser window or resize the side panel and the toolbar would end up outside the visible part of the map, it moves into the visible area by itself; when the window grows back it returns where you put it. Hazards are placed as from "+" > Hazard: pick the type, then click the road; click any hazard’s shortcut (or "⌨") to change it from this menu.')
+      L('Meniul „PH” (copia meniului WME „+” > Pericol) nu mai e în bara rapidă a segmentului: e o bară proprie, mereu vizibilă, care nu depinde de ce ai selectat. Se mută trăgând de „⋮” (dublu click pe „⋮” o readuce la poziția implicită, jos în stânga hărții) și își ține minte poziția între sesiuni. Dacă micșorezi fereastra browserului sau schimbi mărimea panoului lateral și bara ar ieși din partea vizibilă a hărții, se mută singură în zona vizibilă; când fereastra se mărește la loc, revine unde o pusesei. Pericolele se plasează la fel ca din „+” > Pericol: alegi tipul, apoi dai click pe drum; click pe scurtătura oricăruia (sau pe „⌨”) ca s-o schimbi din acest meniu.', 'The "PH" menu (a copy of WME\'s "+" > Hazard menu) is no longer in the segment quick bar: it is its own toolbar, always visible, independent of what is selected. Move it by dragging "⋮" (double-click "⋮" returns it to the default position, bottom-left of the map) and its position is remembered between sessions. If you shrink the browser window or resize the side panel and the toolbar would end up outside the visible part of the map, it moves into the visible area by itself; when the window grows back it returns where you put it. Hazards are placed as from "+" > Hazard: pick the type, then click the road; click any hazard’s shortcut (or "⌨") to change it from this menu.')
     );
     addToggle(
       'cutLengths',
@@ -2504,7 +2519,7 @@
       'saveErrorTurns',
       L('Erori la salvare: arată virajul', 'Save errors: show the turn'),
       L('Când salvarea e refuzată din cauza unui viraj, arată care e virajul și buton „Arată virajul”.', 'When Save is refused because of a turn, shows which turn it is and a “Show the turn” button.'),
-      L('Unele erori de salvare privesc un viraj (legătura dintre două segmente), de exemplu „Modifying GuidanceMode is allowed only for CS Lanes”. WME scrie doar mesajul, fără buton de focalizare, deși serverul spune exact care e virajul. Scriptul adaugă sub eroare segmentele virajului („de pe … spre …”), butonul „📍 Arată virajul” (selectează segmentul de plecare și centrează harta pe nod) și, la erorile cunoscute, o explicație în română. Pentru eroarea GuidanceMode: virajul are la „Voce” „Afișare doar” / „Afișare și voce”, dar săgeata benzii nu mai e „Drept” - WME recalculează săgețile când muți un nod sau schimbi geometria; serverul acceptă vocea doar pe benzile care merg drept. Nu modifică și nu salvează nimic.', 'Some save errors are about a turn (the connection between two segments), e.g. “Modifying GuidanceMode is allowed only for CS Lanes”. WME writes only the message, with no focus button, although the server says exactly which turn it is. The script adds under the error the segments of the turn (“from … to …”), the “📍 Show the turn” button (selects the segment the turn starts from and centres the map on the node) and, for known errors, an explanation. For the GuidanceMode error: the turn has “Display only” / “Display and voice” as lane voice, but the lane arrow is no longer “Straight” - WME recomputes the arrows when you move a node or change the geometry; the server accepts the voice setting only on lanes that go straight. It does not change or save anything.')
+      L('Unele erori de salvare privesc un viraj (legătura dintre două segmente), de exemplu „Modifying GuidanceMode is allowed only for CS Lanes”. WME scrie doar mesajul, fără buton de focalizare, deși serverul spune exact care e virajul. Scriptul adaugă sub eroare segmentele virajului („de pe … spre …”), butonul „Arată virajul” (selectează segmentul de plecare și centrează harta pe nod) și, la erorile cunoscute, o explicație în română. Pentru eroarea GuidanceMode: virajul are la „Voce” „Afișare doar” / „Afișare și voce”, dar săgeata benzii nu mai e „Drept” - WME recalculează săgețile când muți un nod sau schimbi geometria; serverul acceptă vocea doar pe benzile care merg drept. Nu modifică și nu salvează nimic.', 'Some save errors are about a turn (the connection between two segments), e.g. “Modifying GuidanceMode is allowed only for CS Lanes”. WME writes only the message, with no focus button, although the server says exactly which turn it is. The script adds under the error the segments of the turn (“from … to …”), the “Show the turn” button (selects the segment the turn starts from and centres the map on the node) and, for known errors, an explanation. For the GuidanceMode error: the turn has “Display only” / “Display and voice” as lane voice, but the lane arrow is no longer “Straight” - WME recomputes the arrows when you move a node or change the geometry; the server accepts the voice setting only on lanes that go straight. It does not change or save anything.')
     );
     addToggle(
       'hazardMoveFix',
@@ -4430,7 +4445,7 @@
     box.addEventListener('mouseleave', pcScheduleHide);
     ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
 
-    const who = card.row('✏️', updated ? L('Editat', 'Edited') : L('Creat', 'Created'), '');
+    const who = card.row('w:pencil', updated ? L('Editat', 'Edited') : L('Creat', 'Created'), '');
     if (!userName || !ts) {
       who.textContent = L('Nu am putut citi ultima actualizare.', 'Could not read the last update.');
     } else {
@@ -4452,11 +4467,11 @@
       });
     }
     const liveText = ts ? publishLiveText(ts, status) : '';
-    if (liveText) card.row('📡', L('Livemap', 'Livemap'), liveText);
+    if (liveText) card.row('w:wifi', L('Livemap', 'Livemap'), liveText);
     // v0.52: recent history on demand (one request, only when clicked).
     card.footer().appendChild(
       icButton(
-        L('📜 Istoric recent', '📜 Recent history'),
+        iconText('history', L('Istoric recent', 'Recent history')),
         L('Arată modificările recente ale segmentului (nepublicate, din ultimul build și cele recente), luate din istoricul WME.', 'Shows the recent edits of the segment (unpublished, last build and recent ones), from the WME history.'),
         () => {
           const r = el.getBoundingClientRect();
@@ -4502,10 +4517,31 @@
   const IC_DIVIDER = '1px solid var(--hairline, rgba(128,128,128,0.28))';
   const IC_FONT = 'Rubik, Arial, sans-serif';
 
+  // One of the editor's own icons (font `waze-web-icons`). The interface
+  // uses these instead of emoji.
+  function wIcon(name, size) {
+    const icon = document.createElement('i');
+    // Both icon fonts ship with WME: its own (`w-icon`) and FontAwesome 4
+    // (names starting with "fa-").
+    icon.className = name.startsWith('fa-') ? `fa ${name}` : `w-icon w-icon-${name}`;
+    icon.setAttribute('aria-hidden', 'true');
+    icon.style.cssText = `flex:none; font-size:${size || 14}px; line-height:1;`;
+    return icon;
+  }
+
+  // Icon followed by text, for buttons and titles.
+  function iconText(name, text) {
+    const out = document.createDocumentFragment();
+    const icon = wIcon(name, 13);
+    icon.style.marginRight = '5px';
+    out.append(icon, text);
+    return out;
+  }
+
   function icEl(tag, css, text) {
     const e = document.createElement(tag);
     if (css) e.style.cssText = css;
-    if (text !== undefined) e.textContent = text;
+    if (text !== undefined) e.append(text);
     return e;
   }
 
@@ -4600,7 +4636,8 @@
       top.appendChild(c);
     }
     if (o.onClose) {
-      const x = icEl('button', 'flex:none; border:none; background:transparent; color:inherit; cursor:pointer; font-size:13px; line-height:18px; padding:0 2px;', '✕');
+      const x = icEl('button', 'flex:none; border:none; background:transparent; color:inherit; cursor:pointer; font-size:13px; line-height:18px; padding:0 2px;');
+      x.appendChild(wIcon('x', 13));
       x.type = 'button';
       x.title = L('Închide', 'Close');
       x.addEventListener('click', o.onClose);
@@ -4619,7 +4656,9 @@
       head,
       row(icon, label, content, dim) {
         const r = icEl('div', `display:flex; gap:8px; padding:${pad}; border-top:${IC_DIVIDER};`);
-        const i = icEl('span', 'flex:none; width:16px; text-align:center;', icon);
+        const isIcon = icon.startsWith('w:');
+        const i = icEl('span', 'flex:none; width:16px; text-align:center;', isIcon ? undefined : icon);
+        if (isIcon) i.appendChild(wIcon(icon.slice(2), 15));
         if (label) i.title = label;
         const v = icEl('div', `flex:1; min-width:0; overflow-wrap:anywhere;${dim ? ' opacity:0.6;' : ''}`);
         if (content instanceof Node) v.appendChild(content);
@@ -4649,8 +4688,9 @@
     const b = icEl(
       'button',
       `padding:5px 10px; border-radius:8px; cursor:pointer; font:${filled ? 700 : 600} 12px/16px ${IC_FONT}; white-space:nowrap; border:1px solid ${c}; ${filled ? `background:${c}; color:#fff;` : `background:transparent; color:${c};`}`,
-      label
+      label instanceof Node ? undefined : label
     );
+    if (label instanceof Node) b.appendChild(label);
     b.type = 'button';
     if (title) b.title = title;
     b.addEventListener('mouseenter', () => {
@@ -4813,7 +4853,7 @@
       width: 360,
       z: OWN_UI_MENU_Z_INDEX + 1,
       interactive: true,
-      title: L(`📜 Istoric recent · segment ${segmentId}`, `📜 Recent history · segment ${segmentId}`),
+      title: iconText('history', L(`Istoric recent · segment ${segmentId}`, `Recent history · segment ${segmentId}`)),
       onClose: histClose,
     });
     const box = card.box;
@@ -5474,14 +5514,14 @@
     };
 
     if (!lock1CanEdit(segmentId)) {
-      card.row('⛔', '', L('Nu ai drept de editare pe acest segment.', 'You may not edit this segment.'));
+      card.row('w:alert-danger', '', L('Nu ai drept de editare pe acest segment.', 'You may not edit this segment.'));
     } else {
-      const r1 = levelRow('🔒', L('Segmentul ăsta:', 'This segment:'));
+      const r1 = levelRow('w:lock', L('Segmentul ăsta:', 'This segment:'));
       levels.forEach((lv) => r1.appendChild(lock1Chip(String(lv), L(`Blochează segmentul la nivelul ${lv}`, `Lock the segment at level ${lv}`), () => lock1Apply([segmentId], lv))));
     }
     const ids = max >= 6 ? lock1VisibleIds() : [];
     if (ids.length > 1) {
-      const r2 = levelRow('🗺️', L(`Toate ${ids.length} de pe ecran:`, `All ${ids.length} on screen:`));
+      const r2 = levelRow('w:map', L(`Toate ${ids.length} de pe ecran:`, `All ${ids.length} on screen:`));
       levels.forEach((lv) => {
         const tip = L(`Toate segmentele de nivel 1 vizibile (${ids.length}) la nivelul ${lv} - click de 2 ori`, `All visible level 1 segments (${ids.length}) to level ${lv} - click twice`);
         r2.appendChild(
@@ -7279,10 +7319,10 @@
     if (!ok) {
       const list = icEl('div', 'display:flex; flex-direction:column; gap:3px;');
       a.reasons.forEach((r) => list.appendChild(icEl('div', '', `• ${r}`)));
-      card.row('⛔', L('Nu se poate inversa', 'Cannot be reversed'), list);
+      card.row('w:alert-danger', L('Nu se poate inversa', 'Cannot be reversed'), list);
     }
     if (ok && a.laneTurns) {
-      card.row('🛣️', L('Benzi', 'Lanes'), L('Un viraj spre acest segment are ghidare pe benzi: o refac după inversare și verific că e identică. Uită-te și tu la ea înainte de salvare.', 'A turn into this segment has lane guidance: it is restored after the reversal and checked to be identical. Look at it yourself before saving.'));
+      card.row('w:road', L('Benzi', 'Lanes'), L('Un viraj spre acest segment are ghidare pe benzi: o refac după inversare și verific că e identică. Uită-te și tu la ea înainte de salvare.', 'A turn into this segment has lane guidance: it is restored after the reversal and checked to be identical. Look at it yourself before saving.'));
     }
     const foot = card.footer();
     const btn = icButton(L('↔ Inversează nodurile', '↔ Reverse nodes'), ok ? L('Face segmentul A → B păstrând sensul de circulație (nesalvat, Ctrl+Z anulează)', 'Makes the segment A → B keeping the driving direction (unsaved, Ctrl+Z undoes)') : L('Nu se poate inversa - vezi motivele de mai sus', 'Cannot be reversed - see the reasons above'), () => {
@@ -7714,13 +7754,13 @@
         return L('Un număr are punctul de pe drum în oglindă. Poate fi o inversare sau o poziție aleasă intenționat: verifică pe hartă.', 'One number has its point on the road mirrored. It may be a reversal or intended: check on the map.');
       };
       card.row('ℹ️', '', why());
-      card.row('🏠', L('Numere', 'Numbers'), hnfNumbersText(r.targets));
+      card.row('w:home', L('Numere', 'Numbers'), hnfNumbersText(r.targets));
     }
     if (r.across.length) {
       card.row('↔', '', L('Legate de sensul mai îndepărtat: linia lor trece peste celălalt sens. Locul lor e pe sensul de lângă ele.', 'Tied to the far carriageway: their line crosses the other one. They belong on the carriageway next to them.'));
-      card.row('🏠', L('Pe sensul opus', 'Wrong carriageway'), hnfNumbersText(r.across));
+      card.row('w:home', L('Pe sensul opus', 'Wrong carriageway'), hnfNumbersText(r.across));
     }
-    if (r.forced) card.row('✋', '', L(`${r.forced} numere cu poziție forțată nu sunt atinse - verifică-le.`, `${r.forced} forced numbers are not touched - check them.`));
+    if (r.forced) card.row('w:alert-warning', '', L(`${r.forced} numere cu poziție forțată nu sunt atinse - verifică-le.`, `${r.forced} forced numbers are not touched - check them.`));
     const foot = card.footer();
     if (r.targets.length) {
       foot.appendChild(
@@ -7770,7 +7810,7 @@
       const what = [];
       if (e.r.targets.length) what.push(`${e.r.targets.length}${e.r.level === 'sure' ? '' : L(' - de verificat', ' - to check')}`);
       if (e.r.across.length) what.push(L(`${e.r.across.length} pe sensul opus`, `${e.r.across.length} on the wrong carriageway`));
-      const icon = e.r.level === 'sure' ? '⇄' : e.r.level === 'across' ? '↔' : '❓';
+      const icon = e.r.level === 'sure' ? '⇄' : e.r.level === 'across' ? '↔' : '?';
       const line = icEl('div', 'cursor:pointer;', `${icon} ${hnfStreetName(e.id)} (${e.id}): ${what.join(', ')}`);
       line.title = L('Click: selectează segmentul', 'Click: select the segment');
       line.addEventListener('click', () => {
@@ -7885,7 +7925,7 @@
   // Stays on screen while the scan runs. Returns { update(done), close() }.
   function hnfScanProgress(total) {
     const card = icCard({ id: HNF_BUSY_ID, width: 300, accent: HNF_COLOR, title: L('⏳ Scanare în curs…', '⏳ Scanning…') });
-    const text = card.row('🏠', '', '');
+    const text = card.row('w:home', '', '');
     const update = (done) => {
       text.textContent = L(`Așteaptă: verificate ${done} din ${total} segmente cu numere de imobil.`, `Please wait: ${done} of ${total} segments with house numbers checked.`);
     };
@@ -8029,7 +8069,7 @@
       const parts = [];
       if (r.targets.length) parts.push(`${r.level === 'sure' ? '⇄' : '?'} ${r.targets.length}`);
       if (r.across.length) parts.push(`↔ ${r.across.length}`);
-      const text = `🏠 ${parts.join(' ')}`;
+      const text = `${parts.join(' ')}`;
       if (el.firstChild.textContent !== text) el.firstChild.textContent = text;
     });
     hnfState.badges.forEach((el, id) => {
@@ -8268,7 +8308,7 @@
     if (blocked.length) {
       const list = icEl('div', 'display:flex; flex-direction:column; gap:3px;');
       blocked.forEach((b) => list.appendChild(icEl('div', '', `• ${b.id}: ${b.reasons.join(' ')}`)));
-      card.row('⛔', L('Nu se pot inversa', 'Cannot be reversed'), list);
+      card.row('w:alert-danger', L('Nu se pot inversa', 'Cannot be reversed'), list);
     }
     const sec = card.section('');
     const label = icEl('label', 'display:flex; align-items:center; gap:8px; cursor:pointer;');
@@ -8503,7 +8543,8 @@
       const [y, m, d] = picker.value.split('-').map(Number);
       if (y) date.value = rcdDateText(new Date(y, m - 1, d));
     });
-    const cal = icEl('button', `${fieldCss} width:auto; flex:none; cursor:pointer;`, '📅');
+    const cal = icEl('button', `${fieldCss} width:auto; flex:none; cursor:pointer;`);
+    cal.appendChild(wIcon('calendar'));
     cal.type = 'button';
     cal.title = L('Alege din calendar', 'Pick from the calendar');
     cal.addEventListener('click', (ev) => {
@@ -8595,7 +8636,7 @@
         `One closure on the direction each segment is driven: ${nA} one-way A → B, ${nB} one-way B → A, ${n2} two-way (two closures each, one per direction) = ${plan.length} closures.`
       )
     );
-    if (withClosures) card.row('⚠️', '', L(`${withClosures} segment(e) au deja închideri; se adaugă pe lângă ele.`, `${withClosures} segment(s) already have closures; these are added on top.`));
+    if (withClosures) card.row('w:alert-warning', '', L(`${withClosures} segment(e) au deja închideri; se adaugă pe lângă ele.`, `${withClosures} segment(s) already have closures; these are added on top.`));
     const sec = card.section('display:flex; flex-direction:column; gap:6px;');
     const fieldCss = 'width:100%; box-sizing:border-box; padding:4px 6px; border-radius:6px; border:1px solid var(--hairline, rgba(128,128,128,0.5)); background:var(--background_default, #fff); color:var(--content_default, #202124); font:12px/16px Rubik, Arial, sans-serif;';
     const mk = (label, control, tag) => {
@@ -8646,7 +8687,7 @@
     const foot = card.footer();
     foot.appendChild(
       icButton(
-        L('🚧 Adaugă închiderile', '🚧 Add the closures'),
+        iconText('closure', L('Adaugă închiderile', 'Add the closures')),
         L('Adaugă închiderile (nesalvate)', 'Add the closures (unsaved)'),
         () => {
           const from = start.get();
@@ -8702,9 +8743,9 @@
       if (old) old.remove();
       return;
     }
-    const label = L(`🚧 Închidere pe sensul de circulație (${count})`, `🚧 Closure on the driving direction (${count})`);
+    const label = L(`Închidere pe sensul de circulație (${count})`, `Closure on the driving direction (${count})`);
     if (old && old.previousElementSibling === host) {
-      if (old.textContent !== label) old.textContent = label;
+      if (old.textContent !== label) old.replaceChildren(iconText('closure', label));
       return;
     }
     if (old) old.remove();
@@ -8713,7 +8754,7 @@
     b.setAttribute('color', 'secondary');
     b.setAttribute('size', 'md');
     b.title = L('Adaugă (nesalvat) câte o închidere pe sensul de circulație al fiecărui segment selectat, ca să nu rămână segmente fără închidere', 'Add (unsaved) one closure on the driving direction of each selected segment, so no segment is left without a closure');
-    b.textContent = label;
+    b.append(iconText('closure', label));
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       rcdOpenCard();
@@ -8781,7 +8822,7 @@
     const wrap = icEl('div', `position:fixed; z-index:${OWN_UI_MENU_Z_INDEX - 1}; pointer-events:auto; background:var(--background_default, #fff); border-radius:8px;`);
     wrap.id = RCD_CHIP_ID;
     ['mousedown', 'mouseup', 'dblclick', 'wheel'].forEach((n) => wrap.addEventListener(n, (ev) => ev.stopPropagation()));
-    wrap.appendChild(icButton(L(`🚧 Închidere pe sens (${segs.length})`, `🚧 Closure by direction (${segs.length})`), L('Adaugă câte o închidere pe sensul de circulație al fiecărui segment selectat', "Add one closure on the driving direction of each selected segment"), rcdOpenCard, 'secondary'));
+    wrap.appendChild(icButton(iconText('closure', L(`Închidere pe sens (${segs.length})`, `Closure by direction (${segs.length})`)), L('Adaugă câte o închidere pe sensul de circulație al fiecărui segment selectat', "Add one closure on the driving direction of each selected segment"), rcdOpenCard, 'secondary'));
     document.body.appendChild(wrap);
     selBarPlace();
   }
@@ -9520,23 +9561,23 @@
     if (!a.blockers.length) {
       const flips = a.ring.filter((p) => !p.ok).length;
       card.row(
-        '🔄',
+        'w:refresh',
         '',
         L(
           `Sens unic ${a.ccw ? 'antiorar' : 'orar'} pe toată bucla (${flips} segmente își schimbă direcția); virajele contra sensului se închid.`,
           `One-way ${a.ccw ? 'counter-clockwise' : 'clockwise'} around the loop (${flips} segments change direction); turns against it are closed.`
         )
       );
-      card.row('🛣️', '', a.approaches === 1 ? L('1 drum legat de buclă.', '1 road connected to the loop.') : L(`${a.approaches} drumuri legate de buclă.`, `${a.approaches} roads connected to the loop.`));
+      card.row('w:road', '', a.approaches === 1 ? L('1 drum legat de buclă.', '1 road connected to the loop.') : L(`${a.approaches} drumuri legate de buclă.`, `${a.approaches} roads connected to the loop.`));
     }
-    a.warnings.forEach((w) => card.row('⚠️', '', w));
-    a.blockers.forEach((w) => card.row('⛔', '', w));
+    a.warnings.forEach((w) => card.row('w:alert-warning', '', w));
+    a.blockers.forEach((w) => card.row('w:alert-danger', '', w));
     card.section().appendChild(icEl('div', 'opacity:0.7;', L('Se face nesalvat, într-un singur pas (Ctrl+Z); salvezi tu.', 'Done unsaved, in one step (Ctrl+Z); you save it yourself.')));
     const foot = card.footer();
     if (!a.blockers.length) {
       foot.appendChild(
         icButton(
-          L('🔄 Convertește', '🔄 Convert'),
+          iconText('roundabout', L('Convertește', 'Convert')),
           L('Creează sensul giratoriu din segmentele selectate', 'Create the roundabout from the selected segments'),
           () => {
             // The map may have changed while the card was open.
@@ -9586,7 +9627,7 @@
     const wrap = icEl('div', `position:fixed; z-index:${OWN_UI_MENU_Z_INDEX - 1}; pointer-events:auto; background:var(--background_default, #fff); border-radius:8px;`);
     wrap.id = RTC_CHIP_ID;
     ['mousedown', 'mouseup', 'dblclick', 'wheel'].forEach((n) => wrap.addEventListener(n, (ev) => ev.stopPropagation()));
-    wrap.appendChild(icButton(L(`🔄 Convertește în giratoriu (${segs.length})`, `🔄 Convert to roundabout (${segs.length})`), L('Bucla selectată devine sens giratoriu, cu geometria ei', 'The selected loop becomes a roundabout, keeping its geometry'), rtcOpenCard, 'secondary'));
+    wrap.appendChild(icButton(iconText('roundabout', L(`Convertește în giratoriu (${segs.length})`, `Convert to roundabout (${segs.length})`)), L('Bucla selectată devine sens giratoriu, cu geometria ei', 'The selected loop becomes a roundabout, keeping its geometry'), rtcOpenCard, 'secondary'));
     document.body.appendChild(wrap);
     selBarPlace();
   }
@@ -9884,13 +9925,13 @@
     const box = card.box;
     box.id = MN_POPUP_ID;
     const body = typeof m.body === 'string' ? m.body.trim() : '';
-    if (body) card.row('📝', L('Text', 'Text'), body.length > MN_BODY_MAX_CHARS ? `${body.slice(0, MN_BODY_MAX_CHARS)}…` : body).style.whiteSpace = 'pre-wrap';
+    if (body) card.row('w:doc', L('Text', 'Text'), body.length > MN_BODY_MAX_CHARS ? `${body.slice(0, MN_BODY_MAX_CHARS)}…` : body).style.whiteSpace = 'pre-wrap';
     const nc = Array.isArray(m.conversation) ? m.conversation.length : 0;
-    card.row('💬', L('Comentarii', 'Comments'), nc ? L(`${nc} ${nc === 1 ? 'comentariu' : 'comentarii'}`, `${nc} ${nc === 1 ? 'comment' : 'comments'}`) : L('Fără comentarii', 'No comments'), !nc);
-    card.row('🔒', L('Nivel blocare', 'Lock level'), m.lockRank !== null && m.lockRank !== undefined ? L(`Nivel blocare: ${m.lockRank + 1}`, `Lock level: ${m.lockRank + 1}`) : L('Nivel blocare: auto', 'Lock level: auto'));
+    card.row('w:chat', L('Comentarii', 'Comments'), nc ? L(`${nc} ${nc === 1 ? 'comentariu' : 'comentarii'}`, `${nc} ${nc === 1 ? 'comment' : 'comments'}`) : L('Fără comentarii', 'No comments'), !nc);
+    card.row('w:lock', L('Nivel blocare', 'Lock level'), m.lockRank !== null && m.lockRank !== undefined ? L(`Nivel blocare: ${m.lockRank + 1}`, `Lock level: ${m.lockRank + 1}`) : L('Nivel blocare: auto', 'Lock level: auto'));
     if (typeof m.endDate === 'number') card.row('⏳', L('Expirare', 'Expiry'), L(`${expired ? 'Expirată' : 'Expiră'}: ${formatNativeHistoryDate(m.endDate)}`, `${expired ? 'Expired' : 'Expires'}: ${formatNativeHistoryDate(m.endDate)}`));
-    if (md.createdOn) card.row('👤', L('Creat', 'Created'), L(`Creat: ${formatNativeHistoryDate(md.createdOn)}${md.createdBy ? ` de ${md.createdBy}` : ''}`, `Created: ${formatNativeHistoryDate(md.createdOn)}${md.createdBy ? ` by ${md.createdBy}` : ''}`));
-    if (md.updatedOn && md.updatedOn !== md.createdOn) card.row('✏️', L('Actualizat', 'Updated'), L(`Actualizat: ${formatNativeHistoryDate(md.updatedOn)}${md.updatedBy ? ` de ${md.updatedBy}` : ''}`, `Updated: ${formatNativeHistoryDate(md.updatedOn)}${md.updatedBy ? ` by ${md.updatedBy}` : ''}`));
+    if (md.createdOn) card.row('w:user', L('Creat', 'Created'), L(`Creat: ${formatNativeHistoryDate(md.createdOn)}${md.createdBy ? ` de ${md.createdBy}` : ''}`, `Created: ${formatNativeHistoryDate(md.createdOn)}${md.createdBy ? ` by ${md.createdBy}` : ''}`));
+    if (md.updatedOn && md.updatedOn !== md.createdOn) card.row('w:pencil', L('Actualizat', 'Updated'), L(`Actualizat: ${formatNativeHistoryDate(md.updatedOn)}${md.updatedBy ? ` de ${md.updatedBy}` : ''}`, `Updated: ${formatNativeHistoryDate(md.updatedOn)}${md.updatedBy ? ` by ${md.updatedBy}` : ''}`));
     getMapOverlayContainer().appendChild(box);
     // Next to the pointer, kept inside the map viewport.
     const { vw, vh, vx0, vy0 } = getCardViewportBounds();
@@ -10168,7 +10209,7 @@
     });
     label.append(cb, icEl('span', '', L('Elimină automat (doar în sesiunea curentă)', 'Remove automatically (this session only)')));
     label.title = L('Cât ține sesiunea (până reîncarci pagina), vârfurile duplicate nou apărute se șterg singure. Ctrl+Z anulează o curățare; după un Ctrl+Z nu se mai curăță singure până la următoarea modificare.', 'For this page session (until you reload), newly appearing duplicate vertices are removed by themselves. Ctrl+Z undoes a cleaning; after a Ctrl+Z they are not cleaned automatically until the next edit.');
-    card.row('⚙️', '', label);
+    card.row('w:settings', '', label);
   }
 
   // Short card after an automatic cleaning (the checkbox lets you turn the
@@ -10180,7 +10221,7 @@
       width: 380,
       interactive: true,
       accent: '#2DB84C',
-      title: L('🧹 Vârfuri duplicate șterse automat', '🧹 Duplicate vertices removed automatically'),
+      title: iconText('fa-eraser', L('Vârfuri duplicate șterse automat', 'Duplicate vertices removed automatically')),
       chips: [{ text: ok === 1 ? L('1 loc', '1 place') : L(`${ok} locuri`, `${ok} places`), color: '#2DB84C' }],
       onClose: dvgHideCard,
     });
@@ -10212,14 +10253,14 @@
       interactive: true,
       accent: '#e5484d',
       tint: '#e5484d',
-      title: L('⚠ Vârfuri duplicate la un loc', '⚠ Duplicate place vertices'),
+      title: iconText('alert-warning', L('Vârfuri duplicate la un loc', 'Duplicate place vertices')),
       chips: [{ text: L('WME nu va putea salva', 'WME will refuse to save'), color: '#e5484d' }],
       onClose: () => {
         dvgState.dismissed.add(key);
         dvgHideCard();
       },
     });
-    card.row('📍', L('Loc', 'Place'), offs.length === 1 ? `${label} · ${L('vârfuri identice', 'identical vertices')}: ${first.at.slice(0, 4).join(', ')}${first.at.length > 4 ? '…' : ''}` : label);
+    card.row('w:location', L('Loc', 'Place'), offs.length === 1 ? `${label} · ${L('vârfuri identice', 'identical vertices')}: ${first.at.slice(0, 4).join(', ')}${first.at.length > 4 ? '…' : ''}` : label);
     card.row(
       'ℹ️',
       '',
@@ -10234,7 +10275,7 @@
       if (on) dvgFix(dvgState.offenders, true);
     });
     const foot = card.footer();
-    foot.appendChild(icButton(L('🧹 Curăță', '🧹 Clean'), L('Șterge vârfurile duplicate (nesalvat, anulabil).', 'Removes the duplicate vertices (unsaved, undoable).'), () => dvgFix(dvgState.offenders), 'primary'));
+    foot.appendChild(icButton(iconText('fa-eraser', L('Curăță', 'Clean')), L('Șterge vârfurile duplicate (nesalvat, anulabil).', 'Removes the duplicate vertices (unsaved, undoable).'), () => dvgFix(dvgState.offenders), 'primary'));
     foot.appendChild(
       icButton(L('Arată locul', 'Show the place'), '', () => {
         try {
@@ -10479,7 +10520,7 @@
       wrap.appendChild(line);
       if (isGuidance) wrap.appendChild(icEl('div', 'opacity:0.85;', sveExplainGuidance(node ? sveLaneData(t, node.id) : null)));
       const btns = icEl('div', 'display:flex; gap:6px;');
-      btns.appendChild(icButton(L('📍 Arată virajul', '📍 Show the turn'), L('Selectează segmentul de plecare și centrează harta pe nodul virajului.', 'Selects the segment the turn starts from and centres the map on the node.'), () => sveShow(t)));
+      btns.appendChild(icButton(iconText('location', L('Arată virajul', 'Show the turn')), L('Selectează segmentul de plecare și centrează harta pe nodul virajului.', 'Selects the segment the turn starts from and centres the map on the node.'), () => sveShow(t)));
       wrap.appendChild(btns);
     });
     return wrap;
@@ -11038,6 +11079,306 @@
     document.removeEventListener('input', cfxOnInput, true);
     document.removeEventListener('focusout', cfxOnFocusOut, true);
     document.removeEventListener('submit', cfxOnSubmit, true);
+  }
+
+  // ---------------------------------------------------------------------
+  // Right-click menu on the map (v0.107). WME itself leaves right-click to
+  // the browser, so the menu only replaces the native one; Shift +
+  // right-click still opens the native menu. It stays out of the way when
+  // another handler already called preventDefault or while drawing.
+  // To add an action, add an item to a section in `ctxSections`.
+  // ---------------------------------------------------------------------
+  const CTX_MENU_ID = 'wme-ro-tools-ctx-menu';
+  const CTX_PERMALINK_MIN_ZOOM = 17;
+  const ctxState = { el: null, bound: false };
+
+  // Permalink centred on the point, on the same server / interface language
+  // (and www or beta) as the current page.
+  function ctxPermalink(point) {
+    const env = new URLSearchParams(location.search).get('env') || 'row';
+    const zoom = Math.max(CTX_PERMALINK_MIN_ZOOM, Math.round(sdk.Map.getZoomLevel()));
+    return `${location.origin}${location.pathname}?env=${env}&lat=${point.lat.toFixed(6)}&lon=${point.lon.toFixed(6)}&zoomLevel=${zoom}`;
+  }
+
+  async function ctxCopy(text, message, anchor) {
+    try {
+      await navigator.clipboard.writeText(text);
+      phShowToast(message, false, anchor);
+    } catch (e) {
+      phShowToast(L(`Nu am putut copia. Textul: ${text}`, `Could not copy. The text: ${text}`), true, anchor);
+    }
+  }
+
+  // Segments closer than this to the pointer count as "clicked".
+  const CTX_SEGMENT_PX = 12;
+  // Longer than one `rcdPoll`, which closes the closure card when the
+  // selection changes.
+  const CTX_CLOSURE_DELAY_MS = RCD_POLL_MS + 200;
+
+  function ctxAddress(segmentId) {
+    try {
+      const a = sdk.DataModel.Segments.getAddress({ segmentId });
+      if (!a) return '';
+      return [a.street && a.street.name, a.city && !a.city.isEmpty && a.city.name, a.state && a.state.name]
+        .filter(Boolean)
+        .join(', ');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // The clicked segment, or the whole selection when it is part of it.
+  function ctxSegmentIds(segmentId) {
+    const selected = rcdSelectedSegments().map((seg) => seg.id);
+    return selected.includes(segmentId) ? selected : [segmentId];
+  }
+
+  function ctxClosure(ids) {
+    const selected = rcdSelectedSegments().map((seg) => seg.id);
+    if (selected.length === ids.length && ids.every((id) => selected.includes(id))) {
+      rcdOpenCard();
+      return;
+    }
+    try {
+      sdk.Editing.setSelection({ selection: { objectType: 'segment', ids } });
+    } catch (e) {
+      phShowToast(L('Segmentul nu a putut fi selectat.', 'The segment could not be selected.'), true);
+      return;
+    }
+    setTimeout(rcdOpenCard, CTX_CLOSURE_DELAY_MS);
+  }
+
+  // "Open in": the point in other maps. The services of the external maps
+  // bar come with their logos.
+  function ctxMapLinks(point) {
+    const lat = point.lat.toFixed(6);
+    const lon = point.lon.toFixed(6);
+    const zoom = Math.min(21, Math.max(3, Math.round(sdk.Map.getZoomLevel())));
+    const lang = LANG === 'ro' ? '/ro' : '';
+    return [
+      { name: 'Google Maps', icon: 'google-fill', url: `https://maps.google.com/?q=${lat},${lon}&z=${zoom}${settings.googleTrafficLink ? '&layer=t' : ''}` },
+      { name: 'Street View', icon: 'streetview', url: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}` },
+      { name: 'Live Map', icon: 'map', url: `https://www.waze.com${lang}/live-map/directions?latlng=${lat}%2C${lon}` },
+      ...EM_SERVICES.map((svc) => ({ name: svc.name, svc, url: emUrl(svc, point) })),
+    ];
+  }
+
+  // [{ title?, items: [{ label, run }] }]
+  function ctxSections(point, clientX, clientY, anchor) {
+    const coords = plFmtLL(point);
+    const snap = cutFindNearestSegmentSnap(clientX, clientY);
+    const address = snap ? ctxAddress(snap.segmentId) : '';
+    const main = [
+      {
+        label: L('Copiază coordonatele', 'Copy coordinates'),
+        icon: 'copy',
+        run: () => ctxCopy(coords, L(`Coordonate copiate: ${coords}`, `Coordinates copied: ${coords}`), anchor),
+      },
+      {
+        label: L('Copiază permalink', 'Copy permalink'),
+        icon: 'link',
+        run: () => ctxCopy(ctxPermalink(point), L('Permalink copiat.', 'Permalink copied.'), anchor),
+      },
+    ];
+    if (address) {
+      main.push({
+        label: address,
+        icon: 'location',
+        title: L('Copiază adresa (de la cel mai apropiat segment)', 'Copy the address (of the nearest segment)'),
+        run: () => ctxCopy(address, L(`Adresă copiată: ${address}`, `Address copied: ${address}`), anchor),
+      });
+    }
+    main.push({ label: L('Măsoară distanța de aici', 'Measure distance from here'), icon: 'ruler', run: () => msrStart(clientX, clientY) });
+    const sections = [{ items: main }];
+    if (snap && snap.dist <= CTX_SEGMENT_PX) {
+      const ids = ctxSegmentIds(snap.segmentId);
+      const list = ids.join(',');
+      const many = ids.length > 1;
+      sections.push({
+        title: many ? L(`${ids.length} segmente selectate`, `${ids.length} selected segments`) : L(`Segment ${snap.segmentId}`, `Segment ${snap.segmentId}`),
+        items: [
+          {
+            label: many ? L('Copiază ID-urile', 'Copy the IDs') : L('Copiază ID-ul', 'Copy the ID'),
+            icon: 'copy',
+            run: () => ctxCopy(list, L(`Copiat: ${list}`, `Copied: ${list}`), anchor),
+          },
+          {
+            label: many ? L('Permalink cu segmentele', 'Permalink with the segments') : L('Permalink cu segmentul', 'Permalink with the segment'),
+            icon: 'link',
+            run: () => ctxCopy(`${ctxPermalink(point)}&segments=${list}`, L('Permalink copiat.', 'Permalink copied.'), anchor),
+          },
+          { label: L('Închidere pe sens…', 'Closure by direction…'), icon: 'closure', run: () => ctxClosure(ids) },
+        ],
+      });
+    }
+    return sections;
+  }
+
+  function ctxClose() {
+    if (!ctxState.el) return;
+    ctxState.el.remove();
+    ctxState.el = null;
+    window.removeEventListener('mousedown', ctxOutside, true);
+    window.removeEventListener('wheel', ctxOutside, true);
+    window.removeEventListener('keydown', ctxKey, true);
+    window.removeEventListener('blur', ctxClose);
+    window.removeEventListener('resize', ctxClose);
+  }
+
+  function ctxOutside(ev) {
+    if (ctxState.el && !ctxState.el.contains(ev.target)) ctxClose();
+  }
+
+  function ctxKey(ev) {
+    if (ev.key !== 'Escape') return;
+    // Escape only closes the menu, the WME selection stays.
+    ev.preventDefault();
+    ev.stopPropagation();
+    ctxClose();
+  }
+
+  function ctxOpen(clientX, clientY, point) {
+    ctxClose();
+    const t = currentTheme();
+    const el = document.createElement('div');
+    el.id = CTX_MENU_ID;
+    el.style.cssText = `position:fixed; left:0; top:0; width:280px; max-height:calc(100vh - 8px); overflow-y:auto; padding:4px 0; border-radius:8px; border:1px solid rgba(128,128,128,0.45); background:${t.barBg}; color:${t.badgeText}; box-shadow:0 4px 14px rgba(0,0,0,0.35); font:400 13px/1.3 Arial, sans-serif; z-index:${OWN_UI_Z_INDEX + 40}; user-select:none;`;
+    ['mousedown', 'mouseup', 'click', 'dblclick', 'wheel'].forEach((n) => el.addEventListener(n, (ev) => ev.stopPropagation()));
+    el.addEventListener('contextmenu', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    const anchor = { left: clientX, top: clientY, bottom: clientY };
+    const head = document.createElement('div');
+    const headText = document.createElement('span');
+    headText.textContent = plFmtLL(point);
+    head.append(wIcon('location-fill', 15), headText);
+    head.style.cssText = 'display:flex; align-items:center; gap:8px; padding:5px 12px 7px; font-weight:700; border-bottom:1px solid rgba(128,128,128,0.35); margin-bottom:3px; user-select:text;';
+    el.appendChild(head);
+    const addTitle = (text) => {
+      const title = document.createElement('div');
+      title.textContent = text;
+      title.style.cssText = 'padding:6px 12px 2px; margin-top:3px; border-top:1px solid rgba(128,128,128,0.35); font-size:11px; font-weight:700; opacity:0.7;';
+      el.appendChild(title);
+    };
+    const hover = (node) => {
+      node.addEventListener('mouseenter', () => { node.style.background = 'rgba(128,128,128,0.22)'; });
+      node.addEventListener('mouseleave', () => { node.style.background = ''; });
+    };
+    ctxSections(point, clientX, clientY, anchor).forEach((section) => {
+      if (section.title) addTitle(section.title);
+      section.items.forEach((item) => {
+        const row = document.createElement('div');
+        const text = document.createElement('span');
+        text.textContent = item.label;
+        text.style.cssText = 'overflow:hidden; text-overflow:ellipsis;';
+        row.append(wIcon(item.icon, 16), text);
+        if (item.title) row.title = item.title;
+        row.style.cssText = 'display:flex; align-items:center; gap:8px; padding:6px 12px; cursor:pointer; white-space:nowrap;';
+        hover(row);
+        row.addEventListener('click', () => {
+          ctxClose();
+          item.run();
+        });
+        el.appendChild(row);
+      });
+    });
+    addTitle(L('Deschide în', 'Open in'));
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; padding:0 4px;';
+    ctxMapLinks(point).forEach((link) => {
+      const cell = document.createElement('div');
+      cell.style.cssText = 'display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:6px; cursor:pointer; white-space:nowrap;';
+      const icon = document.createElement('span');
+      icon.style.cssText = 'display:flex; flex:none; align-items:center; justify-content:center; width:20px; height:20px; border-radius:5px;';
+      // The brand logos keep the dark tile of the external maps bar.
+      if (link.svc) {
+        icon.style.background = '#202124';
+        icon.appendChild(emLogo(link.svc));
+      } else {
+        icon.appendChild(wIcon(link.icon, 16));
+      }
+      const name = document.createElement('span');
+      name.textContent = link.name;
+      cell.append(icon, name);
+      hover(cell);
+      cell.addEventListener('click', () => {
+        ctxClose();
+        window.open(link.url, '_blank', 'noopener');
+      });
+      grid.appendChild(cell);
+    });
+    el.appendChild(grid);
+    document.body.appendChild(el);
+    // Keep the whole menu inside the window.
+    const r = el.getBoundingClientRect();
+    el.style.left = `${Math.max(4, Math.min(clientX, window.innerWidth - r.width - 4))}px`;
+    el.style.top = `${Math.max(4, Math.min(clientY, window.innerHeight - r.height - 4))}px`;
+    ctxState.el = el;
+    window.addEventListener('mousedown', ctxOutside, true);
+    window.addEventListener('wheel', ctxOutside, true);
+    window.addEventListener('keydown', ctxKey, true);
+    window.addEventListener('blur', ctxClose);
+    window.addEventListener('resize', ctxClose);
+  }
+
+  function ctxOnContextMenu(ev) {
+    ctxClose();
+    if (!settings.mapContextMenu || ev.defaultPrevented || ev.shiftKey) return;
+    if (ev.target.closest && ev.target.closest('input, textarea, select, a[href], [contenteditable="true"]')) return;
+    let point = null;
+    try {
+      if (sdk.Editing.isDrawingInProgress()) return;
+      // Same coordinate space as clientX / clientY (no offset correction).
+      point = sdk.Map.getLonLatFromPixel({ x: ev.clientX, y: ev.clientY });
+    } catch (e) {
+      return;
+    }
+    if (!point) return;
+    ev.preventDefault();
+    ctxOpen(ev.clientX, ev.clientY, point);
+  }
+
+  function ctxInit() {
+    if (ctxState.bound) return;
+    const el = sdk.Map.getMapViewportElement ? sdk.Map.getMapViewportElement() : null;
+    if (!el) return;
+    el.addEventListener('contextmenu', ctxOnContextMenu);
+    sdk.Events.on({ eventName: 'wme-map-move-end', eventHandler: ctxClose });
+    ctxState.bound = true;
+  }
+
+  // ---------------------------------------------------------------------
+  // Measure distance (v0.109.1): WME's own ruler, started at the clicked
+  // point. The ruler button is the only way in (no SDK call); the first
+  // point is placed with synthetic mouse events on the map viewport, which
+  // the OpenLayers Measure control accepts (checked live, WME 2.385).
+  // ---------------------------------------------------------------------
+  function msrRulerActive() {
+    try {
+      const control = window.W.map.getOLMap().controls.find((c) => c.CLASS_NAME === 'OpenLayers.Control.Measure');
+      return !!(control && control.active);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function msrStart(clientX, clientY) {
+    const icon = document.querySelector('wz-button .w-icon-ruler');
+    const button = icon && icon.closest('wz-button');
+    const viewport = sdk.Map.getMapViewportElement();
+    if (!button || !viewport) {
+      phShowToast(L('Rigla editorului nu a fost găsită.', "The editor's ruler was not found."), true);
+      return;
+    }
+    if (cutState.active) cutDisarm();
+    // A ruler already on is switched off first, to start a new line.
+    if (msrRulerActive()) button.click();
+    button.click();
+    const init = { bubbles: true, cancelable: true, composed: true, clientX, clientY, button: 0, view: window };
+    [['mousemove', 0], ['mousedown', 1], ['mouseup', 0], ['click', 0]].forEach(([type, buttons]) => {
+      viewport.dispatchEvent(new MouseEvent(type, { ...init, buttons }));
+    });
   }
 
   // ---------------------------------------------------------------------
@@ -11649,7 +11990,7 @@
     const b = document.createElement('wz-button');
     b.setAttribute('size', 'sm');
     b.setAttribute('color', primary ? 'primary' : 'secondary');
-    b.textContent = label;
+    b.append(label);
     if (title) b.title = title;
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -11727,7 +12068,7 @@
     });
     row.appendChild(input);
     row.appendChild(
-      plMkBtn(L('📋 Lipește', '📋 Paste'), L('Ia linkul din clipboard', 'Take the link from the clipboard'), async () => {
+      plMkBtn(iconText('paste', L('Lipește', 'Paste')), L('Ia linkul din clipboard', 'Take the link from the clipboard'), async () => {
         try {
           const txt = await navigator.clipboard.readText();
           input.value = txt || '';
@@ -11818,13 +12159,13 @@
         if (p.zoom) what.push(`zoom ${p.zoom}`);
         plLine(info, what.join(' · ')).style.fontWeight = '600';
         if (p.env && envNow && p.env !== envNow) {
-          plLine(info, L(`⚠ Permalinkul e pe serverul „${p.env}”, tu ești pe „${envNow}”: obiectele nu se vor găsi, doar locația.`, `⚠ The permalink is on the "${p.env}" server, you are on "${envNow}": the objects won't be found, only the location.`)).style.color = '#e8590c';
+          plLine(info, L(`Permalinkul e pe serverul „${p.env}”, tu ești pe „${envNow}”: obiectele nu se vor găsi, doar locația.`, `The permalink is on the "${p.env}" server, you are on "${envNow}": the objects won't be found, only the location.`)).style.color = '#e8590c';
         }
       } else {
         plLine(info, `${p.source}${p.zoom ? ` · zoom ${p.zoom}` : ''}`).style.fontWeight = '600';
       }
       const dist = cur ? ` - ${L('la', 'at')} ${plFmtDist(plDistM(cur, p))} ${L('spre', 'to the')} ${plBearingName(cur, p)} ${L('de vizualizarea ta', 'of your view')}` : '';
-      plLine(info, `📍 ${plFmtLL(p)}${dist}`);
+      plLine(info, `${plFmtLL(p)}${dist}`).prepend(wIcon('location', 13), ' ');
       if (p.kind === 'wme') {
         const parts = PL_KINDS.filter((k) => p.ids[k.param]).map((k) => {
           const n = p.ids[k.param].length;
@@ -11851,7 +12192,7 @@
       }
       acts.appendChild(
         plMkBtn(
-          hasObj ? L('📍 Doar locația', '📍 Location only') : L('📍 Deschide locația', '📍 Open the location'),
+          hasObj ? iconText('location', L('Doar locația', 'Location only')) : iconText('location', L('Deschide locația', 'Open the location')),
           hasObj ? L('Mută harta la coordonate, fără să selecteze nimic.', 'Moves the map to the coordinates without selecting anything.') : L('Mută harta la coordonate.', 'Moves the map to the coordinates.'),
           () =>
             plRun(async () => {
@@ -12235,7 +12576,7 @@
         // v0.64.2: plain coordinates are shown converted ("46,40980, 22,48302" -> "46.40980, 22.48302").
         const plain = p.kind === 'coords' && !/https?:|waze\.com/i.test(t);
         const shownTxt = plain ? `${p.lat}, ${p.lon}` : t;
-        out.push(srAddItem({ kind: 'link', text: plain ? shownTxt : t, label: shownTxt.length > 60 ? `${shownTxt.slice(0, 57)}…` : shownTxt }, plain ? L(`📍 Mergi la ${shownTxt}`, `📍 Go to ${shownTxt}`) : L('🔗 Deschide linkul', '🔗 Open the link'), `${what}${p.lat != null && center ? ` · ${plFmtDist(plDistM(center, p))}` : ''}`));
+        out.push(srAddItem({ kind: 'link', text: plain ? shownTxt : t, label: shownTxt.length > 60 ? `${shownTxt.slice(0, 57)}…` : shownTxt }, plain ? L(`Mergi la ${shownTxt}`, `Go to ${shownTxt}`) : L('Deschide linkul', 'Open the link'), `${what}${p.lat != null && center ? ` · ${plFmtDist(plDistM(center, p))}` : ''}`));
       }
     }
     return out;
@@ -12952,11 +13293,11 @@
     },
   ];
 
-  function emUrl(svc) {
+  function emUrl(svc, point) {
     let c;
     let z;
     try {
-      c = sdk.Map.getMapCenter();
+      c = point || sdk.Map.getMapCenter();
       z = Math.round(sdk.Map.getZoomLevel());
     } catch (e) {
       return null;
@@ -13223,7 +13564,7 @@
     btn.type = 'button';
     btn.dataset.key = key;
     btn.style.cssText = 'display:inline-flex; align-items:center; flex-wrap:wrap; gap:2px; width:auto; margin:0 0 6px 0; padding:3px 10px; font-size:12px; font-weight:600; border:1px solid rgba(128,128,128,.6); border-radius:14px; background:transparent; color:inherit; cursor:pointer;';
-    btn.appendChild(document.createTextNode(cands.length === 1 ? L('🛡 Setează insigna', '🛡 Set the shield') : L(`🛡 Setează insignele (${cands.length})`, `🛡 Set the shields (${cands.length})`)));
+    btn.appendChild(iconText('sheild', cands.length === 1 ? L('Setează insigna', 'Set the shield') : L(`Setează insignele (${cands.length})`, `Set the shields (${cands.length})`)));
     for (const c of cands.slice(0, 4)) btn.appendChild(rsBadge(c));
     btn.title = cands.map((c) => `${c.name} → ${RS_SIGN_NAMES[c.signType]} „${c.signText}”`).join('\n') + '\n' + L('Se aplică tuturor segmentelor cu această stradă (ca la dialogul WME). Se poate anula cu Undo.', 'Applies to every segment with this street (as with the WME dialog). Can be undone with Undo.');
     btn.addEventListener('click', (ev) => {
@@ -13431,7 +13772,7 @@
     btn.setAttribute('size', 'sm');
     btn.setAttribute('type', 'button');
     btn.style.cssText = 'display:block; margin:6px 0 8px 0;';
-    btn.textContent = L(`✂ Păstrează doar ${codes}`, `✂ Keep only ${codes}`);
+    btn.replaceChildren(iconText('fa-scissors', L(`Păstrează doar ${codes}`, `Keep only ${codes}`)));
     btn.title = L('Numele principal devine doar codul drumului, iar numele local trece în adrese alternative. Se poate aplica la selecție sau la toată localitatea. Nesalvat; Undo îl anulează.', 'The primary name becomes just the road code and the local name moves to the alternate names. Can be applied to the selection or to the whole locality. Unsaved; Undo reverts it.');
     btn.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -14283,7 +14624,7 @@
       className: RC_POPUP_CLASS,
       accent: pc,
       tint: active ? pc : '',
-      title: L('⛔ Drum închis', '⛔ Road closure'),
+      title: iconText('closure', L('Drum închis', 'Road closure')),
       chips: [{ text: statusText, color: pc, dark: !finished && !active }],
     });
     const box = card.box;
@@ -14294,10 +14635,10 @@
     box.addEventListener('mouseleave', rcScheduleHide);
     ['mousedown', 'mouseup', 'click', 'dblclick'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
 
-    card.row('📝', L('Descriere', 'Description'), c.description || L('fără descriere', 'no description'), !c.description);
+    card.row('w:doc', L('Descriere', 'Description'), c.description || L('fără descriere', 'no description'), !c.description);
     const dur = rcDuration(c);
-    card.row('🕒', L('Interval', 'Period'), `${rcFmtDate(c.startDate)} → ${c.endDate ? rcFmtDate(c.endDate) : L('fără sfârșit', 'no end')}${dur ? ` (${dur})` : ''}`);
-    if (early && c.statusSince) card.row('🏁', L('Încheiată la', 'Ended on'), `${L('Încheiată la', 'Ended on')}: ${rcFmtDate(c.statusSince)}`);
+    card.row('w:clock', L('Interval', 'Period'), `${rcFmtDate(c.startDate)} → ${c.endDate ? rcFmtDate(c.endDate) : L('fără sfârșit', 'no end')}${dur ? ` (${dur})` : ''}`);
+    if (early && c.statusSince) card.row('w:flag', L('Încheiată la', 'Ended on'), `${L('Încheiată la', 'Ended on')}: ${rcFmtDate(c.statusSince)}`);
     const both = closures.some((x) => x.isForward) && closures.some((x) => !x.isForward);
     card.row('↔️', L('Sens', 'Direction'), `${L('Sens', 'Direction')}: ${both ? L('ambele sensuri (A ⇆ B)', 'both directions (A ⇆ B)') : c.isForward ? 'A → B' : 'B → A'}`);
     // Closed nodes: the start node of each closure of the card.
@@ -14312,12 +14653,12 @@
       })
       .filter(Boolean)
       .join(' · ');
-    if (nodeTxt) card.row('📍', L('Noduri', 'Nodes'), `${L('Noduri', 'Nodes')}: ${nodeTxt}`);
-    card.row('📡', L('Detectare trafic', 'Traffic detection'), `${L('Detectare trafic', 'Traffic detection')}: ${c.permanent ? L('dezactivată (închidere fixă)', 'disabled (fixed closure)') : L('activă', 'enabled')}`);
+    if (nodeTxt) card.row('w:location', L('Noduri', 'Nodes'), `${L('Noduri', 'Nodes')}: ${nodeTxt}`);
+    card.row('w:wifi', L('Detectare trafic', 'Traffic detection'), `${L('Detectare trafic', 'Traffic detection')}: ${c.permanent ? L('dezactivată (închidere fixă)', 'disabled (fixed closure)') : L('activă', 'enabled')}`);
     const cr = rcFmtTs(c.createdOn);
-    card.row('👤', L('Creat', 'Created'), `${L('Creat', 'Created')}: ${cr ? `${cr}${c.createdBy != null ? ` ${L('de', 'by')} ${rcUser(c.createdBy)}` : ''}` : '—'}`, !cr);
+    card.row('w:user', L('Creat', 'Created'), `${L('Creat', 'Created')}: ${cr ? `${cr}${c.createdBy != null ? ` ${L('de', 'by')} ${rcUser(c.createdBy)}` : ''}` : '—'}`, !cr);
     const up = rcFmtTs(c.updatedOn);
-    card.row('✏️', L('Actualizat', 'Updated'), `${L('Actualizat', 'Updated')}: ${up ? `${up}${c.updatedBy != null ? ` ${L('de', 'by')} ${rcUser(c.updatedBy)}` : ''}` : L('niciodată', 'never')}`, !up);
+    card.row('w:pencil', L('Actualizat', 'Updated'), `${L('Actualizat', 'Updated')}: ${up ? `${up}${c.updatedBy != null ? ` ${L('de', 'by')} ${rcUser(c.updatedBy)}` : ''}` : L('niciodată', 'never')}`, !up);
 
     // v0.60.0: same closure on other segments -> the action buttons first
     // ask where it applies (this segment / street / all / event).
@@ -14325,7 +14666,7 @@
     if (scopes.length > 1) {
       const sameScope = scopes.find((o) => o.id === 'same') || scopes[scopes.length - 1];
       const evName = c.eventId ? rcEventName(c.eventId) : '';
-      card.row('🔗', L('Și pe alte segmente', 'Also on other segments'), `${L('Aceeași închidere e și pe alte segmente', 'The same closure is also on other segments')}: ${rcSegCount(sameScope.list)} ${L('seg.', 'seg.')}${evName ? ` · ${L('eveniment', 'event')} „${evName}”` : ''}`);
+      card.row('w:link', L('Și pe alte segmente', 'Also on other segments'), `${L('Aceeași închidere e și pe alte segmente', 'The same closure is also on other segments')}: ${rcSegCount(sameScope.list)} ${L('seg.', 'seg.')}${evName ? ` · ${L('eveniment', 'event')} „${evName}”` : ''}`);
     }
     const row = card.footer();
     const mk = (label, title2, onClick, kind) => icButton(label, title2, onClick, kind);
@@ -14364,7 +14705,7 @@
       keepBottom();
       return true;
     };
-    row.appendChild(mk(L('✏️ Editează', '✏️ Edit'), L('Selectează segmentul și deschide închiderea în tabul „Drumuri închise”.', 'Selects the segment and opens the closure in the "Closures" tab.'), () => ask('edit', L('✏️ Editează', '✏️ Edit')) || rcCardAction(closures, 'edit'), 'primary'));
+    row.appendChild(mk(iconText('pencil', L('Editează', 'Edit')), L('Selectează segmentul și deschide închiderea în tabul „Drumuri închise”.', 'Selects the segment and opens the closure in the "Closures" tab.'), () => ask('edit', L('Editează', 'Edit')) || rcCardAction(closures, 'edit'), 'primary'));
     row.appendChild(mk(L('⧉ Duplicat', '⧉ Duplicate'), L('Copie a închiderii începând de acum: același sfârșit (ora și câte zile după început), niciodată în trecut. Formularul rămâne deschis - verifici și apeși Salvează.', 'Copy of the closure starting now: the same end (time and how many days after the start), never in the past. The form stays open - check it and press Save.'), () => ask('duplicate', L('⧉ Duplicat', '⧉ Duplicate')) || rcCardAction(closures, 'duplicate')));
     if (!finished) {
       row.appendChild(mk(L('↻ Ziua următoare', '↻ Next day'), L('„Repetă ziua următoare” din meniul închiderii (acțiunea WME).', '"Repeat next day" from the closure menu (the WME action).'), () => ask('repeat', L('↻ Ziua următoare', '↻ Next day')) || rcCardAction(closures, 'repeat')));
@@ -14372,9 +14713,9 @@
       // history).
       row.appendChild(
         mk(
-          L('🗑 Șterge', '🗑 Delete'),
+          iconText('trash', L('Șterge', 'Delete')),
           L('„Șterge” din meniul închiderii (acțiunea WME): WME cere confirmarea și o salvează imediat, ca în tabul „Drumuri închise”; apoi o arată „Încheiată mai devreme”.', '"Delete" from the closure menu (the WME action): WME asks for confirmation and saves it at once, as in the "Closures" tab; then it shows it as "Finished early".'),
-          () => ask('delete', L('🗑 Șterge', '🗑 Delete')) || rcCardAction(closures, 'delete'),
+          () => ask('delete', L('Șterge', 'Delete')) || rcCardAction(closures, 'delete'),
           'danger'
         )
       );
@@ -15071,7 +15412,7 @@
   // "Move nodes" icon: unicode "✥" (4-direction move symbol), more legible
   // at small size than a custom SVG. Font-size matched to the other 14px
   // SVG icons for visual consistency with the rest of the bar.
-  const QUICK_BAR_ICON_MOVE_NODES_SVG = '<span style="font-size: 15px; line-height: 1;">✥</span>';
+  const QUICK_BAR_ICON_MOVE_NODES_SVG = '<i class="fa fa-arrows" aria-hidden="true" style="font-size:14px;"></i>';
 
   function setQuickBarActive(btn, active) {
     if (btn) btn.style.background = active ? currentTheme().activeBg : 'transparent';
@@ -16270,7 +16611,7 @@
     handle.style.marginRight = '0';
     handle.style.width = '16px';
     handle.style.height = '24px';
-    const btn = makeQuickBarButton('<span>⚠️PH</span>', L('Adaugă Pericol Permanent', 'Add Permanent Hazard'));
+    const btn = makeQuickBarButton('<i class="w-icon w-icon-alert-warning" aria-hidden="true" style="font-size:14px;"></i><span style="margin-left:2px;">PH</span>', L('Adaugă Pericol Permanent', 'Add Permanent Hazard'));
     el.appendChild(handle);
     el.appendChild(btn);
     // a click on the button while its menu is open closes the menu (the
@@ -16435,7 +16776,7 @@
     // segmentul" section below for full details (arm/disarm, visual
     // indicator, `splitSegment`).
     const btnCut = settings.cutSegmentTool
-      ? makeQuickBarButton('<span>✂️</span>', L('Taie orice segment (X) - click apoi click pe hartă, lângă orice segment, ca să-l tai (adaugă un nod nou)', 'Cut any segment (X) - click, then click on the map next to any segment to cut it (adds a new node)'))
+      ? makeQuickBarButton('<i class="fa fa-scissors" aria-hidden="true" style="font-size:14px;"></i>', L('Taie orice segment (X) - click apoi click pe hartă, lângă orice segment, ca să-l tai (adaugă un nod nou)', 'Cut any segment (X) - click, then click on the map next to any segment to cut it (adds a new node)'))
       : null;
 
     [btnUnpaved, btnHeadlights, btnHov, btnLock, btnDirection, btnHnRapid, btnToll, btnRestrictions, btnMoveNodes, btnCut]
@@ -16747,7 +17088,7 @@
     const titleText = document.createElement('span');
     titleText.textContent = L('Mutare noduri', 'Move nodes');
     const closeBtn = document.createElement('span');
-    closeBtn.textContent = '✕';
+    closeBtn.appendChild(wIcon('x', 12));
     closeBtn.title = L('Închide', 'Close');
     closeBtn.style.cssText = 'cursor: pointer; padding: 0 3px; font-weight: 700;';
     closeBtn.addEventListener('click', (ev) => {
@@ -17778,7 +18119,7 @@
     const titleText = document.createElement('span');
     titleText.textContent = L('HN rapid', 'Quick HN');
     const closeBtn = document.createElement('span');
-    closeBtn.textContent = '✕';
+    closeBtn.appendChild(wIcon('x', 12));
     closeBtn.title = L('Închide', 'Close');
     closeBtn.style.cssText = 'cursor: pointer; padding: 0 3px; font-weight: 700;';
     closeBtn.addEventListener('click', (ev) => {
@@ -19166,7 +19507,7 @@
   function registerCutShortcut() {
     const id = `${SCRIPT_ID}-cut-segment`;
     if (scState.ids.has(id)) return;
-    scCreate(id, scSavedKeys(id, 'X'), L('Taie orice segment (armează modul de tăiere ✂️, fără să fie nevoie de selecție)', 'Cut any segment (arms cut mode ✂️, no selection needed)'), cutToggleGlobal);
+    scCreate(id, scSavedKeys(id, 'X'), L('Taie orice segment (armează modul de tăiere, fără să fie nevoie de selecție)', 'Cut any segment (arms cut mode, no selection needed)'), cutToggleGlobal);
   }
 
   // ---------------------------------------------------------------------
@@ -20804,7 +21145,7 @@
     title.textContent = L('Mesaj lung pentru UR', 'Long UR message');
     const closeBtn = document.createElement('div');
     closeBtn.className = 'wme-nal-ur-bulk-close';
-    closeBtn.textContent = '✕';
+    closeBtn.appendChild(wIcon('x', 12));
     closeBtn.style.cssText = 'cursor:pointer; padding: 0 4px;';
     closeBtn.addEventListener('click', urBulkClosePanel);
     header.appendChild(title);
@@ -20994,7 +21335,7 @@
     document.querySelectorAll('.problem-edit').forEach((panel) => {
       panel.querySelectorAll('.description > .title, .conversation > .title').forEach((title) => {
         if (title.querySelector(`.${UR_READ_BTN_CLASS}`)) return;
-        const btn = icButton('⛶', L('Deschide textul într-o fereastră mare', 'Open the text in a large window'), () => urReadOpen(panel));
+        const btn = icButton(wIcon('fullscreen'), L('Deschide textul într-o fereastră mare', 'Open the text in a large window'), () => urReadOpen(panel));
         btn.className = UR_READ_BTN_CLASS;
         btn.style.padding = '0 6px';
         btn.style.marginLeft = '8px';
@@ -21217,6 +21558,14 @@
     return sp;
   }
 
+  // An editor icon on a list line, with the explanation on hover.
+  function urListIcon(name, title, extra) {
+    const sp = urListSpan('', 'flex:none; display:inline-flex; align-items:center; gap:1px;', title);
+    sp.appendChild(wIcon(name, 12));
+    if (extra) sp.appendChild(wIcon(extra, 11));
+    return sp;
+  }
+
   function urListPerson(name, css) {
     const sp = urListSpan('', css, name);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -21295,9 +21644,9 @@
   }
   function urListVehicle(t) {
     const v = String(t || '').toUpperCase();
-    if (!v || v === 'PRIVATE') return v ? { icon: '🚗', name: L('Autoturism privat', 'Private car') } : null;
-    if (v === 'TAXI') return { icon: '🚕', name: 'Taxi' };
-    if (v === 'MOTORCYCLE') return { icon: '🏍️', name: L('Motocicletă', 'Motorcycle') };
+    if (!v || v === 'PRIVATE') return v ? { icon: 'car', name: L('Autoturism privat', 'Private car') } : null;
+    if (v === 'TAXI') return { icon: 'taxi', name: 'Taxi' };
+    if (v === 'MOTORCYCLE') return { icon: 'motorcycle', name: L('Motocicletă', 'Motorcycle') };
     return { icon: v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, ' '), name: v };
   }
   function urListReporterParts(a) {
@@ -21307,10 +21656,10 @@
     const lang = urListLang(a.reporterLanguage);
     if (lang) out.push(urListSpan(lang, 'flex:none;', `${L('Limba raportorului', "Reporter's language")}: ${a.reporterLanguage}`));
     const veh = urListVehicle(a.vehicleType);
-    if (veh) out.push(urListSpan(veh.icon, 'flex:none;', `${L('Tip vehicul', 'Vehicle type')}: ${veh.name}`));
-    if (a.avoidTrails === 'Allow') out.push(urListSpan('🥾', 'flex:none;', L('Permite drumuri neasfaltate', 'Allows unpaved roads')));
-    else if (a.avoidTrails === 'Avoid long ones') out.push(urListSpan('🥾⏱', 'flex:none;', L('Evită drumurile neasfaltate lungi', 'Avoids long unpaved roads')));
-    if (a.avoidDangerousTurns === false) out.push(urListSpan('⚠️', 'flex:none;', L('Evitarea intersecțiilor periculoase este dezactivată', 'Avoiding dangerous intersections is turned off')));
+    if (veh) out.push(urListIcon(veh.icon, `${L('Tip vehicul', 'Vehicle type')}: ${veh.name}`));
+    if (a.avoidTrails === 'Allow') out.push(urListIcon('unpaved', L('Permite drumuri neasfaltate', 'Allows unpaved roads')));
+    else if (a.avoidTrails === 'Avoid long ones') out.push(urListIcon('unpaved', L('Evită drumurile neasfaltate lungi', 'Avoids long unpaved roads'), 'clock'));
+    if (a.avoidDangerousTurns === false) out.push(urListIcon('alert-warning', L('Evitarea intersecțiilor periculoase este dezactivată', 'Avoiding dangerous intersections is turned off')));
     return out;
   }
 
@@ -21327,20 +21676,20 @@
     box.appendChild(urListLine(
       'font-size:13px;',
       a.isRead === false ? urListSpan('●', 'color:#33ccff; flex:none;', L('Necitit', 'Unread')) : null,
-      locked ? urListSpan('🔒', 'flex:none;', L('Nu îl poți edita', 'You cannot edit it')) : null,
+      locked ? urListIcon('lock', L('Nu îl poți edita', 'You cannot edit it')) : null,
       urListSpan(props.title || '', 'font-weight:700; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; min-width:min(13ch, 100%);', props.title || ''),
       urListPerson(reporter, `margin-left:auto; padding-left:6px; font-size:12px; flex:0 100 auto; overflow:hidden; text-overflow:ellipsis; text-align:right; min-width:${reporter.length > 10 ? 'calc(10ch + 14px)' : 'max-content'};`),
     ));
     if (desc) box.appendChild(urListLine('', urListSpan(desc, `opacity:0.7; ${UR_LIST_CUT}`, desc)));
     if (a.cityName) {
       const place = `${a.cityName}${state ? ` (${state})` : ''}`;
-      box.appendChild(urListLine('', urListSpan(`📍 ${place}`, UR_LIST_CUT, place)));
+      box.appendChild(urListLine('', urListIcon('location', place), urListSpan(place, UR_LIST_CUT, place)));
     }
     box.appendChild(urListLine(
       '',
-      urListSpan(`⚑ ${urListTime(props.reportedDate)}`, 'flex:none;', `${L('Raportat', 'Reported')}: ${urListExact(props.reportedDate)}`),
+      urListIcon('flag', `${L('Raportat', 'Reported')}: ${urListExact(props.reportedDate)}`), urListSpan(urListTime(props.reportedDate), 'flex:none;', `${L('Raportat', 'Reported')}: ${urListExact(props.reportedDate)}`),
       urListSpan(`↻ ${urListTime(updated)}`, 'flex:none; margin-right:4px;', `${L('Actualizat', 'Updated')}: ${urListExact(updated)}`),
-      comments.length ? urListSpan(`💬 ${comments.length}`, 'flex:none;') : null,
+      comments.length ? urListSpan(`${L('mesaje', 'messages')}: ${comments.length}`, 'flex:none;') : null,
       ...urListReporterParts(a),
     ));
     box.lastChild.style.flexWrap = 'wrap';
@@ -22095,7 +22444,7 @@
       )
     );
     head.appendChild(
-      savedWarnIconButton('w-icon-x', L('Ascunde fereastra (lista rămâne - butonul ⚠ de lângă Salvează o redeschide)', 'Hide window (the list is kept - the ⚠ button next to Save reopens it)'), () => {
+      savedWarnIconButton('w-icon-x', L('Ascunde fereastra (lista rămâne - butonul cu triunghi de lângă Salvează o redeschide)', 'Hide window (the list is kept - the triangle button next to Save reopens it)'), () => {
         savedWarnState.open = false;
         savedWarnRender();
       })
@@ -22656,7 +23005,7 @@
   function kbClearButton(onClick) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = '✕';
+    b.appendChild(wIcon('x', 12));
     b.title = L('Șterge căutarea', 'Clear the search');
     b.style.cssText = 'position:absolute; right:3px; top:50%; transform:translateY(-50%); width:22px; height:22px; padding:0; border:0; border-radius:50%; background:transparent; color:inherit; opacity:0.75; cursor:pointer; font:13px/22px Arial, sans-serif;';
     b.addEventListener('click', (ev) => {
@@ -22715,7 +23064,7 @@
     const viewBtn = document.createElement('button');
     viewBtn.type = 'button';
     viewBtn.className = 'ro-kb-viewbtn';
-    viewBtn.textContent = L('🎹 Tastatură', '🎹 Keyboard');
+    viewBtn.replaceChildren(iconText('fa-keyboard-o', L('Tastatură', 'Keyboard')));
     viewBtn.title = L('Desenează tastatura cu tastele alocate și lista scurtăturilor ordonată după tastă.', 'Draws the keyboard with the assigned keys and the list of shortcuts sorted by key.');
     viewBtn.style.cssText = `${ctrlStyle} cursor:pointer; white-space:nowrap;`;
     viewBtn.addEventListener('click', () => {
@@ -24647,7 +24996,8 @@
   function tiBtn(text, title, onClick, extraCss) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = text;
+    if (text instanceof Node) b.appendChild(text);
+    else b.textContent = text;
     b.title = title;
     b.style.cssText = `font:600 12px/1 Rubik, Arial, sans-serif; padding:4px 7px; border-radius:4px; cursor:pointer; border:1px solid var(--separator_default, #888); background:var(--background_variant, #f2f4f7); color:var(--content_default, #202124); white-space:nowrap; ${extraCss || ''}`;
     // Keep the focus (and the cursor) in the field being edited.
@@ -24946,7 +25296,7 @@
       const bar = document.createElement('div');
       bar.className = TI_BAR_CLASS;
       bar.style.cssText = 'display:flex; flex-wrap:wrap; gap:4px; padding:4px 16px 0 16px;';
-      bar.appendChild(tiBtn(L('⚡ Implicit', '⚡ Default'), L('Completează: principal = insigna + numele local al drumului spre care se face virajul, Înspre = „»”, TTS refăcut. Cere confirmare dacă există deja date.', 'Fills in: main = shield + local name of the road the turn goes to, Towards = "»", TTS rebuilt. Asks for confirmation if there is already data.'), (b) => tiFillDefault(b)));
+      bar.appendChild(tiBtn(iconText('thunderbolt', L('Implicit', 'Default')), L('Completează: principal = insigna + numele local al drumului spre care se face virajul, Înspre = „»”, TTS refăcut. Cere confirmare dacă există deja date.', 'Fills in: main = shield + local name of the road the turn goes to, Towards = "»", TTS rebuilt. Asks for confirmation if there is already data.'), (b) => tiFillDefault(b)));
       bar.appendChild(tiBtn('»', L('Inserează „»” (TTS îl citește „înspre”) unde e cursorul', 'Inserts "»" (TTS reads it as "înspre" / towards) at the cursor'), (b) => {
         const ctx = tiCtx();
         if (ctx) tiInsertAtCursor(ctx, '»', b);
@@ -24955,10 +25305,10 @@
         const ctx = tiCtx();
         if (ctx) tiInsertAtCursor(ctx, '·', b);
       }));
-      const sh = tiBtn(L('🛡 Insigne', '🛡 Shields'), L('Adaugă o insignă tastată (A2, DN1A, E60, DEx12, CB…) sau una văzută pe hartă - fără segmente helper', 'Add a typed shield (A2, DN1A, E60, DEx12, CB…) or one seen on the map - no helper segments'), (b) => tiOpenPop(b, tiBuildShieldsPop));
+      const sh = tiBtn(iconText('sheild', L('Insigne', 'Shields')), L('Adaugă o insignă tastată (A2, DN1A, E60, DEx12, CB…) sau una văzută pe hartă - fără segmente helper', 'Add a typed shield (A2, DN1A, E60, DEx12, CB…) or one seen on the map - no helper segments'), (b) => tiOpenPop(b, tiBuildShieldsPop));
       sh.dataset.tiKey = 'shields';
       bar.appendChild(sh);
-      const wb = tiBtn(L('⚠️ Avertizare', '⚠️ Warning'), L('Gabarit înălțime, tonaj, Bus/Taxi - în Înspre și în TTS', 'Height limit, weight limit, Bus/Taxi - in Towards and in TTS'), (b) => tiOpenPop(b, tiBuildWarningsPop));
+      const wb = tiBtn(iconText('alert-warning', L('Avertizare', 'Warning')), L('Gabarit înălțime, tonaj, Bus/Taxi - în Înspre și în TTS', 'Height limit, weight limit, Bus/Taxi - in Towards and in TTS'), (b) => tiOpenPop(b, tiBuildWarningsPop));
       wb.dataset.tiKey = 'warn';
       bar.appendChild(wb);
       cp.insertAdjacentElement('afterend', bar);
@@ -24990,8 +25340,8 @@
       tools.appendChild(tiBtn(L('⟳ Tot', '⟳ All'), L('Refă TTS din principal » Înspre (prima insignă cu numele ei + max. 2 insigne; fără ce e deja în principal; avertizările la final)', 'Rebuilds TTS from main » Towards (first shield with its name + max. 2 shields; nothing already in main; warnings at the end)'), (b) => tiTtsAction('all', b), small));
       tools.appendChild(tiBtn('+P', L('Transcrie zona principală (unde e cursorul în TTS, altfel la final)', 'Transcribes the main area (at the cursor in TTS, otherwise at the end)'), (b) => tiTtsAction('main', b), small));
       tools.appendChild(tiBtn(L('+Î', '+T'), L('Transcrie „Înspre” (unde e cursorul în TTS, altfel la final)', 'Transcribes "Towards" (at the cursor in TTS, otherwise at the end)'), (b) => tiTtsAction('towards', b), small));
-      tools.appendChild(tiBtn('🗑', L('Șterge tot textul TTS', 'Clears all TTS text'), (b) => tiTtsAction('clear', b), small));
-      tools.appendChild(tiBtn(L('🔊 Simulare', '🔊 Simulate'), L(`Redă cu vocea WME instrucțiunea completă: „${CT('voice.distance')} virează la dreapta pe …” (după Prompt voce; implicit Waze = regulile JAI: continuă / ține / ieși / virează)`, `Plays the full instruction with the WME voice: "${CT('voice.distance')} virează la dreapta pe …" (by Voice prompt; Waze default = JAI rules: continue / keep / exit / turn)`), (b) => tiSimulate(b), small));
+      tools.appendChild(tiBtn(wIcon('trash', 13), L('Șterge tot textul TTS', 'Clears all TTS text'), (b) => tiTtsAction('clear', b), small));
+      tools.appendChild(tiBtn(iconText('sound-on', L('Simulare', 'Simulate')), L(`Redă cu vocea WME instrucțiunea completă: „${CT('voice.distance')} virează la dreapta pe …” (după Prompt voce; implicit Waze = regulile JAI: continuă / ține / ieși / virează)`, `Plays the full instruction with the WME voice: "${CT('voice.distance')} virează la dreapta pe …" (by Voice prompt; Waze default = JAI rules: continue / keep / exit / turn)`), (b) => tiSimulate(b), small));
       row.appendChild(tools);
     }
   }
@@ -25215,7 +25565,7 @@
     const warn = document.createElement('div');
     warn.style.cssText =
       'margin:0 0 10px; padding:8px 10px; border-radius:6px; border:1px solid #f18200; background:rgba(241,130,0,0.12); font-size:12px; line-height:1.4;';
-    warn.textContent = `⚠️ ${DEV_WARNING_TEXT}`;
+    warn.replaceChildren(iconText('alert-warning', DEV_WARNING_TEXT));
     const fbLink = document.createElement('a');
     fbLink.href = GREASYFORK_FEEDBACK_URL;
     fbLink.target = '_blank';
@@ -27800,7 +28150,7 @@
     title.style.cssText = 'font-weight:600; flex:1;';
     title.textContent = L('Analiză modificări propuse', 'Proposed changes - review');
     const x = document.createElement('span');
-    x.textContent = '✕';
+    x.appendChild(wIcon('x', 12));
     x.title = L('Închide (analiza rămâne salvată)', 'Close (the review stays saved)');
     x.style.cssText = 'cursor:pointer; opacity:0.7; padding:0 4px;';
     x.addEventListener('click', esCloseAnalysis);
@@ -27846,12 +28196,12 @@
       });
     };
     [
-      ['approve', L('✅ Aprobare', '✅ Approval')],
-      ['reject', L('❌ Respingere', '❌ Rejection')],
+      ['approve', L('Aprobare', 'Approval')],
+      ['reject', L('Respingere', 'Rejection')],
     ].forEach(([k, text]) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = text;
+      b.append(iconText(k === 'approve' ? 'checkmark' : 'x', text));
       b.style.cssText = `font-size:11px; padding:1px 8px; border:1px solid ${k === 'approve' ? '#2db84c' : '#e5484d'}; border-radius:10px; cursor:pointer;`;
       b.addEventListener('click', () => {
         d.mode = k;
@@ -27880,7 +28230,7 @@
     groups.forEach((g) => {
       const gh = document.createElement('div');
       gh.style.cssText = 'font-weight:600; font-size:12px; margin-top:10px; opacity:0.9;';
-      gh.textContent = `📍 ${g.place} - ${esCountText(g.items.length)}`;
+      gh.replaceChildren(iconText('location', `${g.place} - ${esCountText(g.items.length)}`));
       rowItems.push({ header: gh });
       g.items.forEach((it) => rowItems.push({ it }));
     });
@@ -28028,7 +28378,7 @@
           saveSettings();
         });
         const sp = document.createElement('span');
-        sp.textContent = L('💬 Trimite și în chat', '💬 Also send in chat');
+        sp.replaceChildren(iconText('chat', L('Trimite și în chat', 'Also send in chat')));
         lab.append(cb, sp);
         foot.insertBefore(lab, foot.firstChild);
       }
@@ -28106,7 +28456,7 @@
     b.setAttribute('color', 'secondary');
     const dr = esLoadDrafts()[ctx.esId];
     const started = dr && (Object.keys(dr.statuses || {}).length || Object.values(dr.notes || {}).some((v) => String(v).trim()));
-    b.textContent = `📝 ${L('Analiză modificări', 'Review changes')} (${ctx.items.length})${started ? ' •' : ''}`;
+    b.replaceChildren(iconText('doc-edit', `${L('Analiză modificări', 'Review changes')} (${ctx.items.length})${started ? ' •' : ''}`));
     b.title = L('Fiecare modificare propusă, cu stare și explicație; mesajul merge la respingere sau în chat.', 'Each proposed change, with status and explanation; the message goes to the rejection or to the chat.');
     b.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -28412,7 +28762,7 @@
       })
     );
     head.appendChild(
-      savedWarnIconButton('w-icon-x', L('Ascunde (lista rămâne - butonul 📝 de lângă Salvează o redeschide)', 'Hide (the list is kept - the 📝 button next to Save reopens it)'), () => {
+      savedWarnIconButton('w-icon-x', L('Ascunde (lista rămâne - butonul cu creion de lângă Salvează o redeschide)', 'Hide (the list is kept - the pencil button next to Save reopens it)'), () => {
         esState.listOpen = false;
         esRenderList();
       })
@@ -28457,7 +28807,7 @@
     if (it.place) {
       const pl = document.createElement('div');
       pl.style.cssText = 'font-size:11px; opacity:0.65;';
-      pl.textContent = `📍 ${it.place}`;
+      pl.replaceChildren(iconText('location', it.place));
       content.appendChild(pl);
     }
     const vals = esValuesEl(it);
@@ -28480,7 +28830,7 @@
         phShowToast(L('Aplicată - nesalvată. Verific-o și apasă Salvează.', 'Applied - unsaved. Check it and press Save.'));
       } catch (e) {
         console.warn(`${SCRIPT_NAME}: aplicarea modificării a eșuat.`, e);
-        msg.textContent = `⚠ ${(e && e.message) || L('eroare', 'error')}`;
+        msg.textContent = `${(e && e.message) || L('eroare', 'error')}`;
         if (e && e.needName) showNameRow();
       }
     };
@@ -28587,7 +28937,7 @@
       const wb = document.createElement('wz-button');
       wb.setAttribute('color', 'clear-icon');
       wb.setAttribute('size', 'sm');
-      wb.textContent = '📝';
+      wb.appendChild(wIcon('doc-edit', 18));
       wb.addEventListener('click', (ev) => {
         ev.stopPropagation();
         esState.listOpen = !esState.listOpen;
@@ -28916,6 +29266,7 @@
     setInterval(perfFn('plPoll', plPoll), PL_POLL_MS);
     rcInit();
     clsInit();
+    ctxInit();
     gTrafficInit();
     emPoll();
     setInterval(perfFn('emPoll', emPoll), EM_POLL_MS);

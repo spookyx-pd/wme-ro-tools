@@ -23,6 +23,17 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-26 - v0.109.0 - Iconițele editorului în loc de emoji
+
+- Butoanele, meniurile, cardurile și lista de UR-uri folosesc iconițele editorului în loc de emoji. Textele care ajung pe hartă sau la utilizatori nu s-au schimbat.
+
+## 2026-12-26 - v0.108.0 - Meniu la click dreapta pe hartă
+
+- Coordonatele GPS și un permalink pe punct, adresa (de la cel mai apropiat segment), măsurarea distanței.
+- Deschide punctul în Google Maps, Street View, Live Map, OpenStreetMap, Yandex, HERE și Mapillary.
+- Pe un segment: ID, permalink cu segmentul selectat și închidere pe sensul de circulație (și pentru toată selecția).
+- Shift + click dreapta deschide meniul browserului; se poate opri din setări.
+
 ## 2026-12-25 - v0.106.2 - Profil și chat din discuția UR
 
 - Lângă numele altor editori care au comentat la un UR / MP apar două butoane: profilul lor și chatul WME cu ei.

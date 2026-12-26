@@ -33,6 +33,16 @@ Paste (or take from the clipboard with **📋 Paste**) a WME permalink (www or b
 - Layer settings in the permalink (`s=…`) and any other parameter are ignored.
 - The place you left from is remembered for the session: **↩ Go back** takes you back there.
 
+### Right-click menu on the map
+A right-click on the map opens a menu for that point:
+- the GPS coordinates and a fixed permalink to the point, ready to copy;
+- the address (from the nearest segment);
+- distance measuring, with WME's own ruler started at that point;
+- opening the point in Google Maps, Street View, Live Map, OpenStreetMap, Yandex, HERE or Mapillary;
+- on a segment: its ID, a permalink with the segment selected and a closure by driving direction (also for the whole selection).
+
+**Shift + right-click** opens the browser menu. The menu can be turned off in the settings.
+
 ### Road closures
 Rest the mouse for a moment on the red symbol of a closure (just passing over it opens nothing) to see its details: status (active / scheduled / finished / finished early), description, period and duration, direction (A → B, B → A or both), the start node and whether it is closed, traffic detection, who created and last updated it. Buttons: **✏️ Edit** (selects the segment and opens the closure's form directly), **⧉ Duplicate** (starts now, with the same end time), **↻ Next day** and **🗑 Delete** (WME's own delete: it asks you to confirm and saves right away).
 

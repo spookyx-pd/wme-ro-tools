@@ -35,6 +35,16 @@ Lipești (sau iei din clipboard cu **📋 Lipește**) un permalink WME (www sau 
 - Setările straturilor din permalink (`s=…`) și orice alt parametru sunt ignorate.
 - Locul de unde ai plecat e memorat pe durata sesiunii: **↩ Înapoi** te duce înapoi acolo.
 
+### Meniu la click dreapta pe hartă
+Un click dreapta pe hartă deschide un meniu pentru punctul respectiv:
+- coordonatele GPS și un permalink fix pe punct, de copiat;
+- adresa (de la cel mai apropiat segment);
+- măsurarea distanței, cu rigla nativă WME pornită din acel punct;
+- deschiderea punctului în Google Maps, Street View, Live Map, OpenStreetMap, Yandex, HERE sau Mapillary;
+- pe un segment: ID-ul, permalinkul cu segmentul selectat și închiderea pe sensul de circulație (și pentru toată selecția).
+
+**Shift + click dreapta** deschide meniul browserului. Meniul se poate opri din setări.
+
 ### Drumuri închise
 Ții mouse-ul o clipă pe simbolul roșu al unei închideri (trecerea rapidă peste el nu deschide nimic) și vezi detaliile ei: starea (activă / programată / încheiată / încheiată mai devreme), descrierea, intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început și dacă e închis, detectarea traficului, cine a creat-o și ultima actualizare. Butoane: **✏️ Editează** (selectează segmentul și deschide direct formularul închiderii), **⧉ Duplicat** (începe de acum, cu aceeași oră de sfârșit), **↻ Ziua următoare** și **🗑 Șterge** (ștergerea nativă WME: cere confirmare și se salvează imediat).
 
