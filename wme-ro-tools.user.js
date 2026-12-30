@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WME RO Tools
 // @namespace    https://greasyfork.org/users/5715-spookyx
-// @version      0.109.2
+// @version      0.112.1
 // @name:ro      WME RO Tools
 // @description:ro  Unelte pentru Waze Map Editor, pentru comunitatea din România (în dezvoltare/testare): lungimi și unghiuri la segmente/noduri, bară de butoane rapide, stare publicare Livemap, tăiere segmente, numere de imobil rapide, ajutor pentru instrucțiuni viraje, unelte pentru răspunsuri UR, coordonate GPS clicabile și altele. Interfață în română și engleză.
 // @description  Waze Map Editor toolkit for the Romanian community (in development/testing): segment & node lengths/angles, quick-action toolbar, Livemap publish status, cut tool, quick house numbers, turn-instruction helper, UR reply tools, clickable GPS coordinates and more. UI in Romanian and English.
@@ -47,7 +47,7 @@
   // tools are added on top over time.
   const SCRIPT_ID = 'wme-ro-tools';
   const SCRIPT_NAME = 'WME RO Tools';
-  const SCRIPT_VERSION = '0.109.2';
+  const SCRIPT_VERSION = '0.112.1';
 
   // ---------------------------------------------------------------------
   // Language (v0.41, Paul: bilingual RO / EN UI).
@@ -140,6 +140,15 @@
   // (0.34.1, 0.34.2...) bump the version but are not listed here - the full
   // history is in the project's CHANGELOG.md.
   const VERSION_HISTORY = i18n(() => [
+    { v: '0.112', items: [
+      L('Istoric de locații: Înapoi / Înainte prin locurile în care ai sărit (UR, căutare, linkuri) și locații favorite cu nume ales de tine.', 'Place history: Back / Forward through the places you jumped to (update requests, search, links) and favourite places with your own names.'),
+    ] },
+    { v: '0.111', items: [
+      L('Viraj cu închidere activă: simbol roșu lângă săgeată; cu mouse-ul pe el vezi detaliile închiderii și ai Editează, Copiază, Șterge.', 'A turn with a running closure gets a red symbol beside its arrow; hover it for the closure details and Edit, Copy, Delete.'),
+    ] },
+    { v: '0.110', items: [
+      L('Închiderile abia adăugate care au început deja trec singure din „Neînceput” în „Activ”: fără reîncărcarea hărții. Se poate opri din setări.', 'Just added closures that have already started switch from "Not started" to "Active" by themselves, without reloading the map. Can be turned off in settings.'),
+    ] },
     { v: '0.108', items: [
       L('Click dreapta pe hartă: meniu cu coordonatele și permalinkul punctului, adresa, măsurarea distanței, deschiderea punctului în alte hărți și, pe un segment, ID, permalink și închidere pe sens. Shift + click dreapta deschide meniul browserului.', 'Right-click on the map: a menu with the coordinates and permalink of the point, the address, distance measuring, opening the point in other maps and, on a segment, its ID, permalink and closure by direction. Shift + right-click opens the browser menu.'),
     ] },
@@ -1357,6 +1366,9 @@
     closureByDirection: true,
     // v0.99.0: copy / paste of a turn closure between turns.
     turnClosureCopy: true,
+    // v0.110.0: reload the map data when a just saved closure that already
+    // started is still shown as "not started".
+    closureAutoRefresh: true,
     // v0.74.0: the permanent hazard (⚠️PH) menu as its own floating toolbar,
     // always on screen, draggable, position remembered.
     phToolbar: true,
@@ -1397,6 +1409,8 @@
     permalinkTool: true,
     // v0.107: right-click menu on the map (GPS coordinates, permalink).
     mapContextMenu: true,
+    // v0.112: back / forward through the places jumped to, and favourites.
+    navHistory: true,
     // v0.53: better location search (no jump on blur, box emptied after a
     // pick, Waze / Google + distance, results from the map, segment / place
     // ID, links, history).
@@ -1633,10 +1647,10 @@
   const SETTINGS_GROUPS = i18n(() => [
     { id: 'segments', title: L('Segmente și noduri', 'Segments and nodes'), keys: ['segmentLength', 'nodeAngleLength', 'segmentQuickBar', 'segmentAutomation', 'moveNodesTool', 'cutSegmentTool', 'cutLengths', 'drawLengthBadge', 'drawSplitLengths', 'nodeSplitLengths', 'convertRoundabout', 'streetListByDistance', 'roadShieldButton', 'compoundNameButton'] },
     { id: 'hn', title: L('Numere de imobil', 'House numbers'), keys: ['hnRapidTool', 'hnKeyOpensRapid', 'hnShiftDetect', 'hnLines', 'hnHideOnMove'] },
-    { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'turnClosureCopy', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
+    { id: 'turns', title: L('Sensuri, viraje și închideri', 'Directions, turns and closures'), keys: ['reverseNodesBadges', 'reverseNodesAuto', 'closureByDirection', 'turnClosureCopy', 'closureAutoRefresh', 'closuresGrouped', 'closureQuickActions','turnInstructionsHelper', 'laneVoiceBadge', 'jbCheckButton', 'jbWarnings'] },
     { id: 'ur', title: L('Cereri UR și sugestii', 'Update requests and suggestions'), keys: ['urBulkSender', 'urListCards', 'urReadable', 'urUserButtons', 'urReplaceNewlines', 'urDraftSaver', 'urImagePreview', 'urCoordLinks', 'dateWithTime', 'editSuggestionHelper', 'suggestionBadgeWrap'] },
     { id: 'publish', title: L('Publicare, blocare și salvare', 'Publishing, locks and saving'), keys: ['publishStatusIndicator', 'unpublishedSegmentsWarning', 'publishPillsFreshRecent', 'lock1Badges', 'savedWarningsList'] },
-    { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool', 'mapContextMenu'] },
+    { id: 'map', title: L('Hartă și navigare', 'Map and navigation'), keys: ['layerQuickButtons', 'phToolbar', 'compactMapIcons', 'trafficLightsBehind', 'mapNoteTitles', 'mapNoteHover', 'externalMapsBar', 'googleTrafficLink', 'searchHelper', 'permalinkTool', 'mapContextMenu', 'navHistory'] },
     { id: 'bugfix', title: L('Reparații pentru bug-uri WME', 'WME bug fixes'), keys: ['locationLabelFix', 'forceSidebarOpen', 'saveErrorTurns', 'hazardMoveFix', 'streetCapsFix', 'dupVertexGuard'] },
     { id: 'general', title: L('General', 'General'), keys: ['updateCheck', 'shortcutsHelper'] },
   ]);
@@ -1958,6 +1972,11 @@
         }
         if (key === 'mapContextMenu') {
           if (!checkbox.checked) ctxClose();
+          return;
+        }
+        if (key === 'navHistory') {
+          if (checkbox.checked) startNav();
+          else stopNav();
           return;
         }
         if (key === 'compactMapIcons' || key === 'trafficLightsBehind') {
@@ -2316,7 +2335,7 @@
     addToggle(
       'closureQuickActions',
       L('Butoane rapide la drumurile închise', 'Quick buttons on road closures'),
-      L('Cu mouse-ul pe simbolul unui drum închis vezi detaliile și ai Editează, Duplicat, Ziua următoare, Șterge.', 'Hovering a road closure symbol shows its details with Edit, Duplicate, Next day, Delete.'),
+      L('Cu mouse-ul pe simbolul unui drum închis vezi detaliile și ai Editează, Duplicat, Ziua următoare, Șterge. La un viraj cu închidere activă apare lângă săgeată un simbol roșu, cu detaliile și Editează, Copiază, Șterge.', 'Hovering a road closure symbol shows its details with Edit, Duplicate, Next day, Delete.'),
       L('Când ții mouse-ul deasupra simbolului roșu al unui drum închis (pe hartă), apare deasupra lui o fereastră mică cu starea (activă / programată / încheiată), descrierea (sau „fără descriere”), intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început cu numele lui și dacă e închis, detectarea traficului (activă / dezactivată), cine a creat-o și când, ultima actualizare. Butoane: „Editează” selectează segmentul, deschide tabul „Drumuri închise” și formularul de editare al închiderii; „⧉ Duplicat” și „↻ Ziua următoare” rulează acțiunile WME din meniul închiderii; „Șterge” rulează „Șterge” din meniul închiderii (acțiunea WME): ambele sensuri dacă sunt pe aceeași fișă, cu confirmarea WME, și se salvează imediat, ca în WME (nu rămâne de salvat și nu se anulează cu Ctrl+Z); WME o păstrează apoi ca „Încheiată mai devreme”. La închiderile deja încheiate apare doar „Editează”. Dacă aceeași închidere (aceeași descriere, același interval, același eveniment) e pusă și pe alte segmente încărcate pe hartă, butoanele întreabă întâi unde se aplică: doar segmentul acesta, toată strada (segmentele cu același nume), toate segmentele cu aceeași închidere sau tot evenimentul; pentru mai multe segmente scriptul le selectează și folosește fișa comună a WME (sau marchează fișele, dacă WME le împarte după sens / interval).', 'When you hover the red symbol of a road closure (on the map), a small window shows above it with the status (active / scheduled / finished), description (or "no description"), period and duration, direction (A → B, B → A or both), the start node with its name and whether it is closed, traffic detection (enabled / disabled), who created it and when, last update. Buttons: "Edit" selects the segment, opens the "Closures" tab and the closure\'s edit form; "⧉ Duplicate" and "↻ Next day" run the WME actions from the closure menu; "Delete" runs "Delete" from the closure menu (the WME action): both directions if they are on the same card, with WME\'s confirmation, and it is saved right away, as in WME (nothing is left to save and Ctrl+Z does not undo it); WME then keeps it as "Finished early". Closures that already ended only get "Edit". If the same closure (same description, period and event) is also on other loaded segments, the buttons first ask where it applies: this segment only, the whole street (segments with the same name), every segment with the same closure or the whole event; for several segments the script selects them and uses WME\x27s shared card (or outlines the cards when WME splits them by direction / period).')
     );
     addToggle(
@@ -2396,6 +2415,12 @@
       L('Buton „Deschide un link” lângă căutare', '"Open a link" button next to search'),
       L('lângă bara de căutare: lipești un permalink (și beta), un link Google Maps / Waze sau coordonate și mergi acolo fără reîncărcarea paginii.', 'next to the search bar: paste a permalink (beta too), a Google Maps / Waze link or coordinates and go there without reloading the page.'),
       L('Fereastra arată ce conține linkul și cât de departe e de vizualizarea ta. Pentru un permalink WME (www sau beta) ai butoane separate: „Deschide tot” (ca și cum l-ai deschide în browser: locația, obiectele selectate, UR-ul / problema deschisă), „Doar locația”, „Selectează segmentele / nodurile / locul / JB-ul…” (cu zoom cât să se vadă toate) și „Deschide UR-ul / problema”. Obiectele selectate sunt și evidențiate cu mov, ca să le vezi și după ce UR-ul deschis le deselectează. Setările straturilor din permalink (s=…) și orice alt parametru sunt ignorate. Pentru Google Maps (inclusiv linkuri scurte maps.app.goo.gl), Waze sau coordonate GPS (și cu virgulă zecimală: 46,4098013, 22,4830233), harta se mută la coordonate. Punctul exact al coordonatelor din link e marcat pe hartă cu un cerc roșu (rămâne și când faci zoom, până apeși „Șterge marcajele”, „↩ Înapoi” sau deschizi alt link). Locația de unde ai plecat e memorată pe durata sesiunii, cu buton „↩ Înapoi”; se păstrează cât treci de la un link la altul și se înlocuiește doar dacă te-ai întors singur departe (peste 2 km) de ultimul link deschis.', 'The window shows what the link contains and how far it is from your view. For a WME permalink (www or beta) there are separate buttons: "Open everything" (as if you opened it in the browser: location, selected objects, open UR / issue), "Location only", "Select the segments / nodes / place / JB…" (zoomed to show them all) and "Open the UR / issue". Selected objects are also highlighted in purple, so you still see them after the opened UR deselects them. Layer settings in the permalink (s=…) and any other parameter are ignored. For Google Maps (incl. maps.app.goo.gl short links), Waze or GPS coordinates (a decimal comma works too: 46,4098013, 22,4830233) the map moves to the coordinates. The exact point of the coordinates in the link is marked on the map with a red circle (it stays when you zoom, until "Clear markers", "↩ Go back" or another link). The place you left from is remembered for the session, with a "↩ Go back" button; it is kept while you move from link to link and replaced only if you went back by yourself far (over 2 km) from the last opened link.')
+    );
+    addToggle(
+      'navHistory',
+      L('Istoric de locații și favorite', 'Place history and favourites'),
+      L('Bară cu Înapoi / Înainte prin locurile în care ai sărit (UR, căutare, linkuri) și o listă de locații favorite.', 'A bar with Back / Forward through the places you jumped to (update requests, search, links) and a list of favourite places.'),
+      L('Se rețin doar mutările făcute de editor (un UR sau o problemă deschisă din listă, un rezultat de căutare, un link), nu și tragerea hărții, rotița sau săgețile. Dacă ai lucrat în altă parte înainte de o săritură, și acel loc intră în istoric. Ultimele 20 de locații se păstrează și după reîncărcare. La favorite, numele propus e localitatea și județul, cum apar sus în editor; îl poți schimba la salvare sau mai târziu. Bara stă sus, lângă butonul de link; o poți muta trăgând de săgețile din stânga, iar dublu-click pe ele o pune la loc. În Scurtături Tastatură apar comenzile „Înapoi”, „Înainte” și „Salvează locația”, fără taste implicite. Se salvează doar în acest browser.', 'Only moves made by the editor are remembered (an update request or a map problem opened from a list, a search result, a link), not dragging the map, the wheel or the arrow keys. If you were working somewhere else before a jump, that place is listed too. The last 20 places are kept after a reload. A favourite is offered the locality and county name as shown at the top of the editor; you can change it when saving or later. The bar sits at the top, next to the link button; drag the arrows at its left to move it, double-click them to put it back. Keyboard Shortcuts lists "Back", "Forward" and "Save the place", with no default keys. Everything is stored in this browser only.')
     );
     addToggle(
       'mapContextMenu',
@@ -2478,6 +2503,12 @@
       L('Copiază / lipește închideri de viraj', 'Copy / paste turn closures'),
       L('Iconiță de copiere pe închiderile de viraj, iconiță de lipire în meniul virajului (lipește și salvează) și în fereastra închiderilor (doar completează).', 'Copy icon on turn closures, paste icon in the turn menu (pastes and saves) and in the closures window (only fills in).'),
       L('Copiază descrierea, data și ora de start și de sfârșit, evenimentul și bifa „ignoră traficul” a unei închideri de viraj, ca să o lipești la alt viraj (WME nu permite selectarea a două viraje deodată). Din meniul virajului, iconița de lipire completează formularul WME și apasă singură „Salvează” (ca la o închidere normală, fără „Salvează” global); din fereastra închiderilor doar completează formularul.', 'Copies the description, start and end date and time, the event and the "ignore traffic" flag of a turn closure so you can paste it to another turn (WME cannot select two turns at once). From the turn menu, the paste icon fills in the WME form and presses its "Save" itself (like a normal closure, no global Save); from the closures window it only fills in the form.')
+    );
+    addToggle(
+      'closureAutoRefresh',
+      L('Actualizează singur starea închiderilor noi', 'Refresh the status of new closures'),
+      L('Dacă o închidere abia salvată a început deja, dar apare „Neînceput”, ia starea de la server, fără să reîncarce harta.', 'If a just saved closure has already started but shows "Not started", gets its status from the server without reloading the map.'),
+      L('După salvare, WME arată închiderea ca „Neînceput” până la reîncărcarea datelor. Scriptul verifică închiderile de segment și de viraj create sau modificate în ultimele 10 minute și cere de la server doar zona segmentului respectiv; harta nu se reîncarcă și selecția rămâne. Nu lucrează cu modificări nesalvate sau cu un formular de închidere deschis.', 'After saving, WME shows the closure as "Not started" until the data is reloaded. The script checks segment and turn closures created or changed in the last 10 minutes and asks the server only for the area of that segment; the map is not reloaded and the selection stays. It does nothing while you have unsaved edits or an open closure form.')
     );
     addToggle(
       'phToolbar',
@@ -8917,7 +8948,10 @@
   }
 
   function tccCopy(card) {
-    const m = tccCardModel(card);
+    tccCopyModel(tccCardModel(card));
+  }
+
+  function tccCopyModel(m) {
     const startMs = m ? tccParseDate(m.startDate) : NaN;
     const endMs = m ? tccParseDate(m.endDate) : NaN;
     if (!m || Number.isNaN(startMs) || Number.isNaN(endMs)) {
@@ -8978,17 +9012,32 @@
   }
 
   // Opens the form if the window shows the list, then types the clipboard
-  // into it. Returns true when the form is filled (nothing is saved).
+  // into it. Returns true when the form is filled (nothing is saved),
+  // 'unsaved' when WME refuses new closures because of unsaved edits.
+  // WME replaces the whole window element when it switches from the list to
+  // the form (confirmed live, WME 2.385), so always look it up again.
   async function tccFill(win, c) {
+    const turnId = tccTurnId(win);
+    const current = () => {
+      const w = document.getElementById(TCC_WINDOW_ID);
+      return w && tccTurnId(w) === turnId ? w : null;
+    };
     let form = tccForm(win);
-    if (!form) {
-      const add = win.querySelector('.add-closure-button');
-      if (add) add.click();
-      // The form can take 3-10 s to appear on a busy session (confirmed live).
-      for (let i = 0; i < 130 && !form; i++) {
-        await tccSleep(150);
-        form = tccForm(win);
+    let clicked = false;
+    // The form can take 3-10 s to appear on a busy session (confirmed live).
+    for (let i = 0; i < 130 && !form; i++) {
+      const w = current();
+      const add = !clicked && w && w.querySelector('.add-closure-button');
+      if (add) {
+        add.click();
+        clicked = true;
+      } else if (!clicked && i >= 20 && window.W?.model?.actionManager?.unsavedActionsNum?.() > 0) {
+        return 'unsaved';
       }
+      await tccSleep(150);
+      const w2 = current();
+      form = w2 ? tccForm(w2) : null;
+      if (form) win = w2;
     }
     if (!form || !c.startText || !c.endText) return false;
     const { $ } = form;
@@ -9021,10 +9070,16 @@
       const cb = win.querySelector('#turn_closure_permanent');
       let good = false;
       for (let i = 0; i < 8 && !good; i++) {
+        // Date first, then time after a pause: the time picker's handler
+        // writes the whole value back from the last rendered state, so
+        // setting both at once restored the old date (confirmed live:
+        // the end date stayed "today").
         setDate(form.sd, c.startText);
+        await tccSleep(300);
         setTime(timeFor(form.sd), c.startText);
         await tccSleep(300);
         setDate(form.ed, c.endText);
+        await tccSleep(300);
         setTime(timeFor(form.ed), c.endText);
         await tccSleep(300);
         const d = tccDraft(win);
@@ -9054,17 +9109,22 @@
     return true;
   }
 
+  function tccFillFailed(result) {
+    phShowToast(
+      result === 'unsaved'
+        ? L('Ai modificări nesalvate: WME nu lasă închideri noi. Salvează-le (sau anulează-le) și lipește din nou.', 'You have unsaved edits: WME does not allow new closures. Save (or undo) them and paste again.')
+        : L('Nu am putut completa formularul de închidere.', 'Could not fill in the closure form.'),
+      true
+    );
+  }
+
   // From the closure window's bar: fill the form, WME's own Save stays Paul's.
   async function tccPasteHere(win) {
     const c = tccState.clip;
     if (!c) return;
-    const ok = await tccFill(win, c);
-    phShowToast(
-      ok
-        ? L('Închidere completată în formular. Verifică și apasă „Salvează”.', 'Closure typed into the form. Check it and press "Save".')
-        : L('Nu am putut completa formularul de închidere.', 'Could not fill in the closure form.'),
-      !ok
-    );
+    const res = await tccFill(win, c);
+    if (res !== true) tccFillFailed(res);
+    else phShowToast(L('Închidere completată în formular. Verifică și apasă „Salvează”.', 'Closure typed into the form. Check it and press "Save".'));
   }
 
   // From the turn menu: open the window, fill the form, press WME's Save.
@@ -9087,12 +9147,14 @@
       phShowToast(L('Nu s-a deschis fereastra închiderilor virajului.', 'The turn closures window did not open.'), true);
       return;
     }
-    if (!(await tccFill(win, c))) {
-      phShowToast(L('Nu am putut completa formularul de închidere.', 'Could not fill in the closure form.'), true);
+    const res = await tccFill(win, c);
+    if (res !== true) {
+      tccFillFailed(res);
       return;
     }
     await tccSleep(300);
-    const save = [...win.querySelectorAll('wz-button')].find((b) => /^(Salvează|Save)$/i.test(b.textContent.trim()));
+    win = document.getElementById(TCC_WINDOW_ID);
+    const save = win && [...win.querySelectorAll('wz-button')].find((b) => /^(Salvează|Save)$/i.test(b.textContent.trim()));
     if (!save) {
       phShowToast(L('Formular completat, dar nu găsesc butonul „Salvează” - apasă-l tu.', 'Form filled, but the "Save" button was not found - press it yourself.'), true);
       return;
@@ -9195,6 +9257,325 @@
     tccState.intervalId = null;
     tccState.sig = '';
     document.querySelectorAll(`.${TCC_BTN_CLASS}, .${TCC_MENU_BTN}, #${TCC_BAR_ID}`).forEach((e) => e.remove());
+  }
+
+  // ---------------------------------------------------------------------
+  // v0.110.0 (Paul): after a closure is saved WME keeps showing it as "Not
+  // started" although it already started, until the map data is reloaded.
+  // A reload drops the selection, so (v0.110.1) only the closure is asked
+  // for again: WME's own Features request for the area of its segment, and
+  // the server's copy merged into the model with WME's parser. Confirmed
+  // live (WME 2.385): the status changes, the selection stays.
+  // ---------------------------------------------------------------------
+  const CAR_POLL_MS = 1000;
+  const CAR_RECENT_MS = 10 * 60 * 1000;
+  const CAR_DELAYS_MS = [500, 5000, 20000, 45000]; // before each try
+  const CAR_ROAD_TYPES = '1,2,3,4,5,6,7,8,9,10,15,16,17,18,19,20,22';
+  const carState = { intervalId: null, seen: new Map(), busy: false };
+
+  // "YYYY-MM-DD HH:mm" (the editor's local time) -> ms.
+  function carLocalMs(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(str || ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : NaN;
+  }
+
+  // Recently saved closures that run now but still say NOT_STARTED.
+  function carStale(now) {
+    const list = [];
+    const model = window.W && window.W.model;
+    ['roadClosures', 'turnClosures'].forEach((kind) => {
+      const repo = model && model[kind];
+      if (!repo || typeof repo.getObjectArray !== 'function') return;
+      repo.getObjectArray().forEach((o) => {
+        const a = o && o.attributes;
+        if (!a || a.closureStatus !== 'NOT_STARTED') return;
+        const changed = Math.max(Number(a.createdOn) || 0, Number(a.updatedOn) || 0);
+        if (!(now - changed < CAR_RECENT_MS)) return;
+        if (carLocalMs(a.startDate) <= now && now < carLocalMs(a.endDate)) list.push({ kind, id: a.id, segId: a.segID || a.fromSegID });
+      });
+    });
+    return list;
+  }
+
+  // Server copy of the closures around one segment -> model.
+  async function carRefresh(segId, items) {
+    const W = window.W;
+    const seg = W.model.segments.getObjectById(segId);
+    const geo = seg && seg.attributes && seg.attributes.geoJSONGeometry;
+    const path = W.Config && W.Config.paths && W.Config.paths.features;
+    if (!geo || !path || !W.controller || typeof W.controller.parseData !== 'function' || typeof W.model.mergeResponse !== 'function') return;
+    const xs = geo.coordinates.map((c) => c[0]);
+    const ys = geo.coordinates.map((c) => c[1]);
+    const pad = 0.0005;
+    const bbox = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad].map((n) => n.toFixed(6)).join(',');
+    const query = new URLSearchParams({ bbox, language: (window.I18n && window.I18n.locale) || 'ro', v: '2', apiV2: 'true', roadClosures: 'true', roadTypes: CAR_ROAD_TYPES, zoomLevel: '17' });
+    const res = await window.fetch(`${path}${path.includes('?') ? '&' : '?'}${query}`, { credentials: 'include' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const update = {};
+    items.forEach(({ kind, id }) => {
+      const found = data[kind] && (data[kind].objects || []).find((o) => o.id === id);
+      if (!found || found.closureStatus === 'NOT_STARTED') return;
+      if (!update[kind]) update[kind] = { objects: [] };
+      update[kind].objects.push(found);
+    });
+    if (!Object.keys(update).length) return;
+    update.users = data.users;
+    W.model.mergeResponse(W.controller.parseData(update));
+    // v0.110.2: the side panel does not redraw on a merge; this redraws it
+    // and keeps the selection and the open tab (confirmed live).
+    const sm = W.selectionManager;
+    if (sm && typeof sm.triggerSelectionChanged === 'function' && sm.getSelectedDataModelObjects().length) sm.triggerSelectionChanged();
+  }
+
+  async function carPoll() {
+    if (!settings.closureAutoRefresh || carState.busy) return; // toggled from the settings tab
+    const now = Date.now();
+    const bySeg = new Map();
+    carStale(now).forEach((item) => {
+      const key = String(item.id);
+      let e = carState.seen.get(key);
+      if (!e) {
+        e = { tries: 0, at: now };
+        carState.seen.set(key, e);
+      }
+      if (e.tries >= CAR_DELAYS_MS.length || now - e.at < CAR_DELAYS_MS[e.tries]) return;
+      if (!bySeg.has(item.segId)) bySeg.set(item.segId, []);
+      bySeg.get(item.segId).push({ ...item, entry: e });
+    });
+    if (!bySeg.size) return;
+    const am = window.W.model.actionManager;
+    if (!am || am.unsavedActionsNum() > 0) return;
+    const form = document.querySelector('#closure_reason');
+    if (form && form.getClientRects().length) return;
+    carState.busy = true;
+    try {
+      for (const [segId, items] of bySeg) {
+        items.forEach(({ entry }) => {
+          entry.tries += 1;
+          entry.at = Date.now();
+        });
+        await carRefresh(segId, items);
+      }
+    } catch (err) {
+      console.warn(`${SCRIPT_NAME}: starea închiderilor nu a putut fi actualizată.`, err);
+    } finally {
+      carState.busy = false;
+    }
+  }
+
+  function startCar() {
+    if (carState.intervalId) return;
+    carState.intervalId = setInterval(perfFn('carPoll', carPoll), CAR_POLL_MS);
+  }
+
+  // ---------------------------------------------------------------------
+  // Active turn closures (v0.111.0). Paul: WME's badge next to a closed turn
+  // arrow is too small to tell anything; while a closure runs show a bigger
+  // red symbol beside the arrow, with the same info window as on closed
+  // roads. Confirmed live (WME 2.385): turn arrows are `div.arrow` with
+  // `data-id` = the turn id ("<fromSeg><f|r><toSeg><f|r>"), rotated by an
+  // inline transform; WME's badge is its child `.turn-closure-badge`. Clicks
+  // on an arrow toggle the turn, so the symbol swallows its own events.
+  // ---------------------------------------------------------------------
+  const TCX_CLASS = 'wme-ro-tools-tcx';
+  const TCX_ATTR = 'data-wme-ro-tcx';
+  const TCX_POLL_MS = 400;
+  const TCX_HOVER_DELAY_MS = 250;
+  const tcxState = { intervalId: null, styled: false, dwellT: null };
+
+  // Turn id -> running closure (attributes).
+  function tcxActive() {
+    const map = new Map();
+    const repo = window.W && window.W.model && window.W.model.turnClosures;
+    if (!repo || typeof repo.getObjectArray !== 'function') return map;
+    repo.getObjectArray().forEach((o) => {
+      const a = o && o.attributes;
+      if (!a || a.closureStatus !== 'ACTIVE') return;
+      map.set(`${a.fromSegID}${a.fromSegForward ? 'f' : 'r'}${a.toSegID}${a.toSegForward ? 'f' : 'r'}`, a);
+    });
+    return map;
+  }
+
+  // WME's own turn menu -> the turn's closures window.
+  async function tcxOpenWindow(arrow) {
+    const turnId = arrow.dataset.id;
+    ['mouseover', 'mouseenter', 'mousemove'].forEach((n) => arrow.dispatchEvent(new MouseEvent(n, { bubbles: true })));
+    let menu = null;
+    for (let i = 0; i < 20 && !menu; i++) {
+      await tccSleep(100);
+      menu = document.getElementById(`TURN_MENU_${turnId}`);
+    }
+    const btns = menu ? [...menu.querySelectorAll('wz-button')].filter((b) => b.querySelector('i.w-icon-pencil, i.w-icon-plus')) : [];
+    if (!btns.length) {
+      phShowToast(L('Nu am putut deschide închiderile virajului - folosește meniul săgeții.', 'Could not open the turn closures - use the arrow menu.'), true);
+      return;
+    }
+    btns[btns.length - 1].click();
+    for (let i = 0; i < 60; i++) {
+      await tccSleep(150);
+      const win = document.getElementById(TCC_WINDOW_ID);
+      if (win && tccTurnId(win) === turnId) return win;
+    }
+    return null;
+  }
+
+  // Delete = "Șterge" from the ⋮ menu of the closure's card in WME's turn
+  // closures window (confirmed live: the items are Localizează / Șterge /
+  // Duplicat / Repetă ziua următoare). WME asks for confirmation and saves.
+  async function tcxDelete(arrow, a) {
+    const win = await tcxOpenWindow(arrow);
+    if (!win) return;
+    const same = (m) => m && String(m.startDate) === String(a.startDate) && String(m.endDate) === String(a.endDate) && String(m.reason || '') === String(a.reason || '');
+    let item = null;
+    for (let i = 0; i < 30 && !item; i++) {
+      const w = document.getElementById(TCC_WINDOW_ID);
+      const card = w && [...w.querySelectorAll('wz-card')].find((c) => same(tccCardModel(c)));
+      item = card && [...card.querySelectorAll('wz-menu-item')].find((el) => /^(șterge|sterge|delete)$/i.test(el.textContent.trim()));
+      if (!item) await tccSleep(150);
+    }
+    if (!item) {
+      phShowToast(L('Nu am putut porni ștergerea - șterge din meniul închiderii (cu modificări nesalvate WME nu permite).', 'Could not start the deletion - delete from the closure menu (WME does not allow it with unsaved edits).'), true);
+      return;
+    }
+    item.click();
+  }
+
+  function tcxShow(icon) {
+    if (rcState.el === icon && rcState.popup) return;
+    const arrow = icon.parentElement;
+    const a = arrow && tcxActive().get(arrow.dataset.id);
+    if (!a) return;
+    rcHide();
+    const pc = '#e5484d';
+    const card = icCard({
+      width: 340,
+      interactive: true,
+      className: RC_POPUP_CLASS,
+      accent: pc,
+      tint: pc,
+      title: iconText('closure', L('Viraj închis', 'Turn closure')),
+      chips: [{ text: L('Activă', 'Active'), color: pc }],
+    });
+    const box = card.box;
+    box.addEventListener('mouseenter', () => {
+      clearTimeout(rcState.hideT);
+      rcState.hideT = null;
+    });
+    box.addEventListener('mouseleave', rcScheduleHide);
+    ['mousedown', 'mouseup', 'click', 'dblclick'].forEach((n) => box.addEventListener(n, (ev) => ev.stopPropagation()));
+
+    card.row('w:doc', L('Descriere', 'Description'), a.reason || L('fără descriere', 'no description'), !a.reason);
+    const dur = rcDuration(a);
+    card.row('w:clock', L('Interval', 'Period'), `${rcFmtDate(a.startDate)} → ${a.endDate ? rcFmtDate(a.endDate) : L('fără sfârșit', 'no end')}${dur ? ` (${dur})` : ''}`);
+    const from = rcStreetName(a.fromSegID) || L('fără nume', 'no name');
+    const to = rcStreetName(a.toSegID) || L('fără nume', 'no name');
+    card.row('↔️', L('Viraj', 'Turn'), `${L('Viraj', 'Turn')}: ${from} → ${to}`);
+    const ev = a.eventId ? rcEventName(a.eventId) : '';
+    if (ev) card.row('w:flag', L('Eveniment', 'Event'), `${L('Eveniment', 'Event')}: ${ev}`);
+    card.row('w:wifi', L('Detectare trafic', 'Traffic detection'), `${L('Detectare trafic', 'Traffic detection')}: ${a.permanent ? L('dezactivată (închidere fixă)', 'disabled (fixed closure)') : L('activă', 'enabled')}`);
+    const cr = rcFmtTs(a.createdOn);
+    card.row('w:user', L('Creat', 'Created'), `${L('Creat', 'Created')}: ${cr ? `${cr}${a.createdBy != null ? ` ${L('de', 'by')} ${rcUser(a.createdBy)}` : ''}` : '—'}`, !cr);
+    const up = rcFmtTs(a.updatedOn);
+    card.row('w:pencil', L('Actualizat', 'Updated'), `${L('Actualizat', 'Updated')}: ${up ? `${up}${a.updatedBy != null ? ` ${L('de', 'by')} ${rcUser(a.updatedBy)}` : ''}` : L('niciodată', 'never')}`, !up);
+    const row = card.footer();
+    row.appendChild(icButton(iconText('pencil', L('Editează', 'Edit')), L('Deschide fereastra închiderilor virajului.', 'Opens the turn closures window.'), () => {
+      rcHide();
+      tcxOpenWindow(arrow);
+    }, 'primary'));
+    if (settings.turnClosureCopy) {
+      row.appendChild(icButton(iconText('copy', L('Copiază', 'Copy')), L('Copiază închiderea ca s-o lipești la alt viraj (iconița de lipire din meniul virajului).', 'Copies the closure so you can paste it to another turn (paste icon in the turn menu).'), () => {
+        rcHide();
+        tccCopyModel(a);
+      }));
+    }
+    row.appendChild(icButton(iconText('trash', L('Șterge', 'Delete')), L('„Șterge” din meniul închiderii (acțiunea WME): WME cere confirmarea și salvează imediat.', '"Delete" from the closure menu (the WME action): WME asks for confirmation and saves at once.'), () => {
+      rcHide();
+      tcxDelete(arrow, a);
+    }, 'danger'));
+
+    getMapOverlayContainer().appendChild(box);
+    const r = icon.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    const { vw, vx0, vy0 } = getCardViewportBounds();
+    const left = Math.max(vx0 + 4, Math.min(vx0 + vw - br.width - 4, r.left + r.width / 2 - br.width / 2));
+    let top = r.top - br.height - 6;
+    if (top < vy0 + 4) top = r.bottom + 6;
+    box.style.left = `${Math.round(left)}px`;
+    box.style.top = `${Math.round(top)}px`;
+    rcState.popupBottom = NaN;
+    rcState.popup = box;
+    rcState.el = icon;
+  }
+
+  function tcxIcon() {
+    const icon = document.createElement('div');
+    icon.className = TCX_CLASS;
+    icon.appendChild(document.createElement('div'));
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'mouseover', 'mouseout', 'mousemove'].forEach((n) =>
+      icon.addEventListener(n, (ev) => ev.stopPropagation())
+    );
+    icon.addEventListener('mouseenter', () => {
+      clearTimeout(tcxState.dwellT);
+      clearTimeout(rcState.hideT);
+      rcState.hideT = null;
+      tcxState.dwellT = setTimeout(() => {
+        try {
+          if (icon.isConnected) tcxShow(icon);
+        } catch (e) {
+          console.warn(`${SCRIPT_NAME}: fereastra virajului închis.`, e);
+        }
+      }, TCX_HOVER_DELAY_MS);
+    });
+    icon.addEventListener('mouseleave', () => {
+      clearTimeout(tcxState.dwellT);
+      if (rcState.popup && rcState.el === icon) rcScheduleHide();
+    });
+    return icon;
+  }
+
+  function tcxAddStyle() {
+    if (tcxState.styled) return;
+    tcxState.styled = true;
+    const style = document.createElement('style');
+    style.textContent = `
+      .${TCX_CLASS} { position: absolute; left: calc(100% - 2px); top: -6px; width: 19px; height: 19px; box-sizing: border-box; border-radius: 50%; background: #e5484d; border: 2px solid #fff; box-shadow: 0 0 0 1px #e5484d, 0 1px 4px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; cursor: help; pointer-events: auto; z-index: 3; }
+      .${TCX_CLASS} > div { width: 9px; height: 3px; border-radius: 1px; background: #fff; }
+      div.arrow[${TCX_ATTR}] > .turn-closure-badge { visibility: hidden; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function tcxPoll() {
+    const arrows = document.querySelectorAll('div.arrow[data-id]');
+    if (!arrows.length) return;
+    const active = settings.closureQuickActions ? tcxActive() : new Map();
+    arrows.forEach((arrow) => {
+      let icon = arrow.querySelector(`:scope > .${TCX_CLASS}`);
+      if (!active.has(arrow.dataset.id)) {
+        if (icon) {
+          if (rcState.el === icon) rcHide();
+          icon.remove();
+          arrow.removeAttribute(TCX_ATTR);
+        }
+        return;
+      }
+      tcxAddStyle();
+      if (!icon) {
+        icon = tcxIcon();
+        arrow.appendChild(icon);
+      }
+      if (!arrow.hasAttribute(TCX_ATTR)) arrow.setAttribute(TCX_ATTR, '');
+      // Keep the symbol upright on the rotated arrow.
+      const m = /rotate\((-?[\d.]+)deg\)/.exec(arrow.style.transform);
+      const turn = `rotate(${m ? -m[1] : 0}deg)`;
+      if (icon.style.transform !== turn) icon.style.transform = turn;
+    });
+  }
+
+  function startTcx() {
+    if (tcxState.intervalId) return;
+    tcxState.intervalId = setInterval(perfFn('tcxPoll', tcxPoll), TCX_POLL_MS);
   }
 
   function registerClosureByDirectionShortcut() {
@@ -11082,6 +11463,549 @@
   }
 
   // ---------------------------------------------------------------------
+  // Jump history and favourite places (v0.112). A "jump" is a move of the
+  // map that the user did not make by hand (no drag, wheel or arrow keys):
+  // an UR / MP opened from a list, a search result, a link. Only those are
+  // remembered; "back" also returns to the place worked on before a jump.
+  // ---------------------------------------------------------------------
+  const NAV_HIST_KEY = `${SCRIPT_ID}-nav-history`;
+  const NAV_FAV_KEY = `${SCRIPT_ID}-nav-favorites`;
+  const NAV_POS_KEY = `${SCRIPT_ID}-nav-float`; // set only after a drag
+  const NAV_DOCK_MS = 2000; // the top bar is rebuilt by WME now and then
+  const NAV_BAR_ID = 'wme-ro-tools-nav-bar';
+  const NAV_PANEL_ID = 'wme-ro-tools-nav-panel';
+  const NAV_DIALOG_ID = 'wme-ro-tools-nav-dialog';
+  const NAV_MAX = 20;
+  const NAV_JUMP_PX = 80; // smaller programmatic moves are not jumps
+  const NAV_FAR_PX = 600; // "left the place": about half a screen
+  const NAV_SETTLE_MS = 700;
+  const NAV_NAME_MS = 2000; // WME updates its location bar after the data
+  const NAV_SKIP_MS = 2500; // own back / forward moves are not recorded
+
+  const navState = {
+    active: false,
+    bound: false,
+    hist: [],
+    idx: -1,
+    favs: [],
+    last: null, // last settled view { lon, lat, zoom, name, w, h }
+    manual: false,
+    down: null,
+    skipUntil: 0,
+    timer: null,
+    nameTimer: null,
+    dockTimer: null,
+    els: null, // { bar, back, fwd }
+    panel: null, // 'hist' | 'fav'
+  };
+
+  function navRead(key, fallback) {
+    try {
+      const v = JSON.parse(window.localStorage.getItem(key) || 'null');
+      return v || fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function navWrite(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      console.warn(`${SCRIPT_NAME}: nu am putut salva locațiile.`, e);
+    }
+  }
+
+  const navValid = (p) => !!p && Number.isFinite(p.lon) && Number.isFinite(p.lat) && Number.isFinite(p.zoom);
+  const navSaveHist = () => navWrite(NAV_HIST_KEY, { items: navState.hist, idx: navState.idx });
+  const navSaveFavs = () => navWrite(NAV_FAV_KEY, navState.favs);
+
+  function navView() {
+    try {
+      const c = sdk.Map.getMapCenter();
+      const el = sdk.Map.getMapViewportElement();
+      return { lon: c.lon, lat: c.lat, zoom: sdk.Map.getZoomLevel(), w: el ? el.clientWidth : 0, h: el ? el.clientHeight : 0 };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Screen distance between two places, at the wider of their two zooms.
+  function navPx(a, b) {
+    const rad = Math.PI / 180;
+    const dx = (b.lon - a.lon) * Math.cos(((a.lat + b.lat) / 2) * rad) * 111320;
+    const dy = (b.lat - a.lat) * 110540;
+    const mpp = (156543 * Math.cos(a.lat * rad)) / 2 ** Math.min(a.zoom, b.zoom);
+    return Math.hypot(dx, dy) / mpp;
+  }
+
+  // "City, County" exactly as WME writes it in its location bar.
+  function navPlaceName() {
+    const el = document.querySelector('.location-info');
+    return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
+
+  const navLabel = (p) => p.name || plFmtLL(p);
+  const navEntry = (p) => ({ lon: p.lon, lat: p.lat, zoom: p.zoom, name: p.name || '', at: Date.now() });
+
+  // Appends a place after the current one (the "forward" part is dropped).
+  function navPush(p) {
+    navState.hist.length = navState.idx + 1;
+    navState.hist.push(navEntry(p));
+    while (navState.hist.length > NAV_MAX) navState.hist.shift();
+    navState.idx = navState.hist.length - 1;
+  }
+
+  function navRecord(from, to) {
+    const cur = navState.hist[navState.idx];
+    // The place worked on before the jump, if it is not already listed.
+    if (!cur || navPx(cur, from) > NAV_FAR_PX) navPush(from);
+    if (navPx(navState.hist[navState.idx], to) > NAV_JUMP_PX) navPush(to);
+    navSaveHist();
+  }
+
+  function navEvaluate() {
+    clearTimeout(navState.timer);
+    navState.timer = null;
+    if (!navState.active) return;
+    const now = navView();
+    if (!now) return;
+    const last = navState.last;
+    // A resized map (sidebar, window) moves the centre without a jump.
+    const resized = last && (last.w !== now.w || last.h !== now.h);
+    const moved = !last || navPx(last, now) > 1 || last.zoom !== now.zoom;
+    if (last && !resized && !navState.manual && Date.now() >= navState.skipUntil && navPx(last, now) > NAV_JUMP_PX) navRecord(last, now);
+    // Still held: the rest of the drag is manual too.
+    if (!navState.down) navState.manual = false;
+    if (moved) {
+      now.name = '';
+      navState.last = now;
+      clearTimeout(navState.nameTimer);
+      navState.nameTimer = setTimeout(navNameNow, NAV_NAME_MS);
+    } else if (resized) {
+      last.w = now.w;
+      last.h = now.h;
+    }
+    navRefresh();
+  }
+
+  function navNameNow() {
+    const last = navState.last;
+    const now = navView();
+    if (!navState.active || !last || !now || navPx(last, now) > NAV_JUMP_PX) return;
+    last.name = navPlaceName();
+    const entry = navState.hist[navState.idx];
+    if (entry && !entry.name && last.name && navPx(entry, last) <= NAV_JUMP_PX) {
+      entry.name = last.name;
+      navSaveHist();
+    }
+    navRefresh();
+  }
+
+  function navSchedule() {
+    if (!navState.active) return;
+    clearTimeout(navState.timer);
+    navState.timer = setTimeout(navEvaluate, NAV_SETTLE_MS);
+  }
+
+  function navOnMap(ev) {
+    const vp = sdk.Map.getMapViewportElement();
+    return !!(vp && vp.contains(ev.target));
+  }
+
+  function navPointerDown(ev) {
+    // A pending move belongs to the previous gesture.
+    if (navState.timer) navEvaluate();
+    navState.manual = false;
+    navState.skipUntil = 0;
+    navState.down = navOnMap(ev) ? { x: ev.clientX, y: ev.clientY } : null;
+    const inOwn = ev.target.closest && ev.target.closest(`#${NAV_BAR_ID}, #${NAV_PANEL_ID}`);
+    if (navState.panel && !inOwn) navClosePanel();
+  }
+
+  function navPointerMove(ev) {
+    const d = navState.down;
+    if (d && ev.buttons && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 5) navState.manual = true;
+  }
+
+  function navPointerUp() {
+    navState.down = null;
+  }
+
+  function navWheel(ev) {
+    if (navOnMap(ev)) navState.manual = true;
+  }
+
+  // Double click zooms towards the pointer: also a move by hand.
+  function navDblClick(ev) {
+    if (navOnMap(ev)) navState.manual = true;
+  }
+
+  function navKey(ev) {
+    if (!/^(Arrow|Page)|^[+\-=]$/.test(ev.key)) return;
+    if (ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    navState.manual = true;
+  }
+
+  // Moves to a remembered place without adding it to the history again.
+  function navGo(p) {
+    navState.skipUntil = Date.now() + NAV_SKIP_MS;
+    navMove(p);
+  }
+
+  function navMove(p) {
+    try {
+      sdk.Map.setMapCenter({ lonLat: { lon: p.lon, lat: p.lat }, zoomLevel: Math.round(p.zoom) });
+    } catch (e) {
+      phShowToast(L('Harta nu a putut fi mutată.', 'The map could not be moved.'), true);
+    }
+  }
+
+  function navAway() {
+    const cur = navState.hist[navState.idx];
+    const now = navView();
+    return !!(cur && now && navPx(cur, now) > NAV_FAR_PX);
+  }
+
+  function navBack() {
+    if (!navState.active) return;
+    if (navState.timer) navEvaluate();
+    if (navAway()) {
+      // Wandered off: at the end of the list, keep this place for "forward".
+      if (navState.idx === navState.hist.length - 1) {
+        const now = navView();
+        now.name = navPlaceName();
+        navPush(now);
+        navState.idx -= 1;
+      }
+    } else if (navState.idx > 0) {
+      navState.idx -= 1;
+    } else {
+      return;
+    }
+    navSaveHist();
+    navGo(navState.hist[navState.idx]);
+    navRefresh();
+  }
+
+  function navForward() {
+    if (!navState.active) return;
+    if (navState.timer) navEvaluate();
+    if (navState.idx >= navState.hist.length - 1) return;
+    navState.idx += 1;
+    navSaveHist();
+    navGo(navState.hist[navState.idx]);
+    navRefresh();
+  }
+
+  function navCloseDialog() {
+    const el = document.getElementById(NAV_DIALOG_ID);
+    if (el) el.remove();
+  }
+
+  // Small window to confirm or change the name of a favourite.
+  function navDialog(title, name, onSave) {
+    navCloseDialog();
+    const card = icCard({ id: NAV_DIALOG_ID, title, interactive: true, onClose: navCloseDialog });
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = name;
+    input.maxLength = 120;
+    input.style.cssText = 'width:100%; box-sizing:border-box; padding:6px 8px; border-radius:8px; border:1px solid var(--hairline, rgba(128,128,128,0.5)); background:var(--background_default, #fff); color:inherit; font:inherit;';
+    card.section().appendChild(input);
+    const save = () => {
+      const value = input.value.trim() || name;
+      navCloseDialog();
+      onSave(value);
+    };
+    card.footer().append(icButton(L('Salvează', 'Save'), '', save, 'primary'), icButton(L('Renunță', 'Cancel'), '', navCloseDialog));
+    ['keydown', 'keyup', 'keypress'].forEach((type) => card.box.addEventListener(type, (ev) => {
+      ev.stopPropagation();
+      if (type !== 'keydown') return;
+      if (ev.key === 'Enter' && ev.target === input) save();
+      else if (ev.key === 'Escape') navCloseDialog();
+    }));
+    document.body.appendChild(card.box);
+    card.box.style.left = `${Math.max(4, Math.round((window.innerWidth - card.box.offsetWidth) / 2))}px`;
+    card.box.style.top = `${ownTopY() + 8}px`;
+    input.focus();
+    input.select();
+  }
+
+  // Saves a place (default: the current view) under a name to be confirmed.
+  function navSaveFavorite(place, name) {
+    const p = place || navView();
+    if (!p) return;
+    navDialog(L('Salvează locația', 'Save the place'), name || p.name || navPlaceName() || plFmtLL(p), (value) => {
+      navState.favs.unshift({ lon: p.lon, lat: p.lat, zoom: p.zoom, name: value, at: Date.now() });
+      navSaveFavs();
+      navRefresh();
+      phShowToast(L(`Salvat la favorite: ${value}`, `Saved to favourites: ${value}`));
+    });
+  }
+
+  function navClosePanel() {
+    navState.panel = null;
+    const el = document.getElementById(NAV_PANEL_ID);
+    if (el) el.remove();
+  }
+
+  function navTogglePanel(kind) {
+    const open = navState.panel === kind;
+    navClosePanel();
+    if (open) return;
+    navState.panel = kind;
+    navRenderPanel();
+  }
+
+  function navIconButton(icon, title, onClick) {
+    const b = icEl('button', 'display:flex; flex:none; align-items:center; justify-content:center; width:26px; height:26px; padding:0; border:none; border-radius:6px; background:transparent; color:inherit; cursor:pointer;');
+    b.type = 'button';
+    b.title = title;
+    b.appendChild(wIcon(icon, 15));
+    b.addEventListener('mouseenter', () => { if (!b.disabled) b.style.background = 'rgba(128,128,128,0.22)'; });
+    b.addEventListener('mouseleave', () => { b.style.background = 'transparent'; });
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      onClick();
+    });
+    return b;
+  }
+
+  function navRow(p, current, onGo, actions) {
+    const row = icEl('div', `display:flex; align-items:center; gap:4px; padding:2px 6px 2px 10px; border-top:${IC_DIVIDER};${current ? ` box-shadow:inset 3px 0 0 ${IC_ACCENT}; font-weight:700;` : ''}`);
+    const text = icEl('div', 'flex:1; min-width:0; padding:4px 0; cursor:pointer;');
+    text.appendChild(icEl('div', 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap;', navLabel(p)));
+    text.appendChild(icEl('div', 'font-size:11px; font-weight:400; opacity:0.65;', `${plFmtLL(p)} · zoom ${Math.round(p.zoom)}`));
+    text.title = L('Mergi aici', 'Go here');
+    text.addEventListener('click', onGo);
+    row.appendChild(text);
+    actions.forEach((a) => row.appendChild(a));
+    return row;
+  }
+
+  function navRenderPanel() {
+    const old = document.getElementById(NAV_PANEL_ID);
+    const scroll = old && old.firstChild && old.firstChild.nextSibling ? old.firstChild.nextSibling.scrollTop : 0;
+    if (old) old.remove();
+    if (!navState.panel || !navState.els) return;
+    const fav = navState.panel === 'fav';
+    const card = icCard({
+      id: NAV_PANEL_ID,
+      title: fav ? L('Locații favorite', 'Favourite places') : L('Istoric sărituri', 'Jump history'),
+      compact: true,
+      interactive: true,
+      width: 290,
+      onClose: navClosePanel,
+    });
+    const list = icEl('div', 'max-height:min(340px, 50vh); overflow-y:auto;');
+    if (fav) {
+      navState.favs.forEach((p, i) => {
+        list.appendChild(navRow(p, false, () => navMove(p), [
+          navIconButton('pencil', L('Redenumește', 'Rename'), () => navDialog(L('Redenumește', 'Rename'), navLabel(p), (value) => {
+            p.name = value;
+            navSaveFavs();
+            navRefresh();
+          })),
+          navIconButton('trash', L('Șterge din favorite', 'Remove from favourites'), () => {
+            navState.favs.splice(i, 1);
+            navSaveFavs();
+            navRefresh();
+          }),
+        ]));
+      });
+    } else {
+      for (let i = navState.hist.length - 1; i >= 0; i--) {
+        const p = navState.hist[i];
+        list.appendChild(navRow(p, i === navState.idx, () => {
+          navState.idx = i;
+          navSaveHist();
+          navGo(p);
+          navRefresh();
+        }, [navIconButton('fa-bookmark-o', L('Salvează la favorite', 'Save to favourites'), () => navSaveFavorite(p, navLabel(p)))]));
+      }
+    }
+    if (!list.firstChild) {
+      list.appendChild(icEl('div', `padding:8px 10px; border-top:${IC_DIVIDER}; opacity:0.7;`, fav
+        ? L('Nicio locație salvată încă.', 'No saved places yet.')
+        : L('Nicio săritură încă: deschide un UR din listă sau un link.', 'No jumps yet: open an update request from a list or a link.')));
+    }
+    card.box.appendChild(list);
+    const footer = card.footer();
+    if (fav) footer.appendChild(icButton(L('Salvează locația curentă', 'Save the current place'), '', () => navSaveFavorite(), 'primary'));
+    else footer.appendChild(icButton(L('Golește istoricul', 'Clear history'), '', () => {
+      navState.hist = [];
+      navState.idx = -1;
+      navSaveHist();
+      navRefresh();
+    }));
+    document.body.appendChild(card.box);
+    const bar = navState.els.bar.getBoundingClientRect();
+    const box = card.box.getBoundingClientRect();
+    card.box.style.left = `${Math.max(4, Math.min(bar.left, window.innerWidth - box.width - 4))}px`;
+    card.box.style.top = `${bar.bottom + 4 + box.height > window.innerHeight ? Math.max(4, bar.top - box.height - 4) : bar.bottom + 4}px`;
+    list.scrollTop = scroll;
+  }
+
+  function navRefresh() {
+    const els = navState.els;
+    if (!els) return;
+    const canBack = navState.idx > 0 || navAway();
+    const canFwd = navState.idx < navState.hist.length - 1;
+    [[els.back, canBack], [els.fwd, canFwd]].forEach(([b, on]) => {
+      b.disabled = !on;
+      b.style.opacity = on ? '1' : '0.35';
+      b.style.cursor = on ? 'pointer' : 'default';
+    });
+    if (navState.panel) navRenderPanel();
+  }
+
+  function navPlaceBar(bar, left, top) {
+    bar.style.left = `${Math.max(0, Math.min(left, window.innerWidth - bar.offsetWidth))}px`;
+    bar.style.top = `${Math.max(0, Math.min(top, window.innerHeight - bar.offsetHeight))}px`;
+  }
+
+  // Default place: in the top bar, right after the "open a link" button (or
+  // the search box). After a drag the bar floats where it was left.
+  function navDock() {
+    const bar = navState.els ? navState.els.bar : document.getElementById(NAV_BAR_ID);
+    if (!bar) return;
+    const saved = navRead(NAV_POS_KEY, null);
+    const search = document.getElementById('search-autocomplete');
+    const host = search && search.parentElement;
+    if (!saved && host) {
+      if (bar.parentElement !== host) {
+        host.appendChild(bar);
+        Object.assign(bar.style, { position: 'absolute', top: '50%', transform: 'translateY(-50%)', boxShadow: 'none' });
+      }
+      const link = document.getElementById(PL_BTN_ID);
+      const anchor = link && link.parentElement === host ? link : search;
+      const left = `${Math.round(anchor.getBoundingClientRect().right - host.getBoundingClientRect().left + 6)}px`;
+      if (bar.style.left !== left) bar.style.left = left;
+      return;
+    }
+    if (bar.parentElement !== document.body) {
+      document.body.appendChild(bar);
+      Object.assign(bar.style, { position: 'fixed', transform: 'none', boxShadow: '0 2px 8px rgba(0,0,0,0.45)' });
+    }
+    // Without the top bar yet, wait at the top of the map.
+    const at = saved || { left: 320, top: ownTopY() + 8 };
+    navPlaceBar(bar, at.left, at.top);
+  }
+
+  function navBuildBar() {
+    const bar = icEl('div', `z-index:${OWN_UI_Z_INDEX}; display:flex; align-items:center; gap:2px; padding:3px 4px; border-radius:8px; background:var(--background_default, #fff); color:var(--content_default, #202124); user-select:none; white-space:nowrap;`);
+    bar.id = NAV_BAR_ID;
+    const grip = icEl('span', 'display:flex; align-items:center; padding:0 3px; cursor:move; opacity:0.5;');
+    grip.appendChild(wIcon('fa-arrows', 11));
+    grip.title = L('Trage ca să muți bara; dublu-click o pune înapoi în bara de sus', 'Drag to move the bar; double-click puts it back in the top bar');
+    const back = navIconButton('fa-arrow-left', L('Înapoi (locația dinainte)', 'Back (previous place)'), navBack);
+    const fwd = navIconButton('fa-arrow-right', L('Înainte', 'Forward'), navForward);
+    bar.append(
+      grip,
+      back,
+      fwd,
+      navIconButton('fa-history', L('Istoric sărituri', 'Jump history'), () => navTogglePanel('hist')),
+      navIconButton('fa-bookmark-o', L('Salvează locația curentă la favorite', 'Save the current place to favourites'), () => navSaveFavorite()),
+      navIconButton('fa-star', L('Locații favorite', 'Favourite places'), () => navTogglePanel('fav'))
+    );
+    grip.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      const r = bar.getBoundingClientRect();
+      const dx = ev.clientX - r.left;
+      const dy = ev.clientY - r.top;
+      let dragged = false;
+      const move = (e) => {
+        // A click (or double click) on the grip leaves the bar docked.
+        if (!dragged && Math.hypot(e.clientX - ev.clientX, e.clientY - ev.clientY) < 4) return;
+        dragged = true;
+        navWrite(NAV_POS_KEY, { left: e.clientX - dx, top: e.clientY - dy });
+        navDock();
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move, true);
+        window.removeEventListener('pointerup', up, true);
+      };
+      window.addEventListener('pointermove', move, true);
+      window.addEventListener('pointerup', up, true);
+    });
+    grip.addEventListener('dblclick', () => {
+      try {
+        window.localStorage.removeItem(NAV_POS_KEY);
+      } catch (e) {
+        // ignore
+      }
+      navDock();
+    });
+    navState.els = { bar, back, fwd };
+    navDock();
+  }
+
+  function startNav() {
+    if (navState.active) return;
+    navState.active = true;
+    const saved = navRead(NAV_HIST_KEY, {});
+    navState.hist = (Array.isArray(saved.items) ? saved.items : []).filter(navValid);
+    navState.idx = Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < navState.hist.length ? saved.idx : navState.hist.length - 1;
+    const favs = navRead(NAV_FAV_KEY, []);
+    navState.favs = (Array.isArray(favs) ? favs : []).filter(navValid);
+    window.addEventListener('pointerdown', navPointerDown, true);
+    window.addEventListener('pointermove', navPointerMove, true);
+    window.addEventListener('pointerup', navPointerUp, true);
+    window.addEventListener('wheel', navWheel, true);
+    window.addEventListener('dblclick', navDblClick, true);
+    window.addEventListener('keydown', navKey, true);
+    if (!navState.bound) {
+      navState.bound = true;
+      ['wme-map-move-end', 'wme-map-zoom-changed'].forEach((eventName) => sdk.Events.on({ eventName, eventHandler: navSchedule }));
+    }
+    navState.last = navView();
+    if (navState.last) {
+      navState.last.name = '';
+      // Opened somewhere else than where the last session ended (a link).
+      const cur = navState.hist[navState.idx];
+      if (cur && navPx(cur, navState.last) > NAV_FAR_PX) {
+        navState.idx = navState.hist.length - 1;
+        navPush(navState.last);
+        navSaveHist();
+      }
+      navState.nameTimer = setTimeout(navNameNow, NAV_NAME_MS);
+    }
+    navBuildBar();
+    navState.dockTimer = setInterval(perfFn('navDock', navDock), NAV_DOCK_MS);
+    navRefresh();
+  }
+
+  function stopNav() {
+    navState.active = false;
+    clearTimeout(navState.timer);
+    clearTimeout(navState.nameTimer);
+    clearInterval(navState.dockTimer);
+    navState.timer = null;
+    window.removeEventListener('pointerdown', navPointerDown, true);
+    window.removeEventListener('pointermove', navPointerMove, true);
+    window.removeEventListener('pointerup', navPointerUp, true);
+    window.removeEventListener('wheel', navWheel, true);
+    window.removeEventListener('dblclick', navDblClick, true);
+    window.removeEventListener('keydown', navKey, true);
+    navClosePanel();
+    navCloseDialog();
+    if (navState.els) navState.els.bar.remove();
+    navState.els = null;
+  }
+
+  function registerNavShortcuts() {
+    [
+      ['nav-back', L('Înapoi la locația dinainte', 'Back to the previous place'), navBack],
+      ['nav-forward', L('Înainte în istoricul de locații', 'Forward in the place history'), navForward],
+      ['nav-save', L('Salvează locația curentă la favorite', 'Save the current place to favourites'), () => { if (navState.active) navSaveFavorite(); }],
+    ].forEach(([suffix, description, callback]) => {
+      const id = `${SCRIPT_ID}-${suffix}`;
+      if (!scState.ids.has(id)) scCreate(id, scSavedKeys(id, ''), description, callback);
+    });
+  }
+
+  // ---------------------------------------------------------------------
   // Right-click menu on the map (v0.107). WME itself leaves right-click to
   // the browser, so the menu only replaces the native one; Shift +
   // right-click still opens the native menu. It stays out of the way when
@@ -11186,6 +12110,13 @@
         icon: 'location',
         title: L('Copiază adresa (de la cel mai apropiat segment)', 'Copy the address (of the nearest segment)'),
         run: () => ctxCopy(address, L(`Adresă copiată: ${address}`, `Address copied: ${address}`), anchor),
+      });
+    }
+    if (navState.active) {
+      main.push({
+        label: L('Salvează locația la favorite', 'Save this place to favourites'),
+        icon: 'fa-bookmark-o',
+        run: () => navSaveFavorite({ lon: point.lon, lat: point.lat, zoom: sdk.Map.getZoomLevel() }, navPlaceName()),
       });
     }
     main.push({ label: L('Măsoară distanța de aici', 'Measure distance from here'), icon: 'ruler', run: () => msrStart(clientX, clientY) });
@@ -14780,7 +15711,8 @@
           rcState.raf = null;
           const e = pending;
           if (!e) return;
-          if (rcState.popup && rcState.popup.contains(e.target)) {
+          // the second case: the symbol of a closed turn (v0.111.0)
+          if (rcState.popup && (rcState.popup.contains(e.target) || rcState.el.contains(e.target))) {
             clearTimeout(rcState.hideT);
             rcState.hideT = null;
             return;
@@ -29183,6 +30115,7 @@
       () => restart(settings.hnShiftDetect, stopHnf, startHnf),
       () => restart(settings.closureByDirection, stopRcd, startRcd),
       () => restart(settings.turnClosureCopy, stopTcc, startTcc),
+      () => restart(settings.navHistory, stopNav, startNav),
       () => restart(settings.convertRoundabout, stopRtc, startRtc),
       () => restart(settings.mapNoteTitles || settings.mapNoteHover, stopMapNotes, startMapNotes),
       () => {
@@ -29223,6 +30156,8 @@
     if (settings.reverseNodesAuto) startRva();
     if (settings.closureByDirection) startRcd();
     if (settings.turnClosureCopy) startTcc();
+    startCar();
+    startTcx();
     if (settings.convertRoundabout) startRtc();
     ['wme-map-move-end', 'wme-map-zoom-changed'].forEach((eventName) => sdk.Events.on({ eventName, eventHandler: perfFn('selBarPlace', selBarPlace) }));
     startSls();
@@ -29267,6 +30202,8 @@
     rcInit();
     clsInit();
     ctxInit();
+    if (settings.navHistory) startNav();
+    registerNavShortcuts();
     gTrafficInit();
     emPoll();
     setInterval(perfFn('emPoll', emPoll), EM_POLL_MS);

@@ -45,12 +45,22 @@ Un click dreapta pe hartă deschide un meniu pentru punctul respectiv:
 
 **Shift + click dreapta** deschide meniul browserului. Meniul se poate opri din setări.
 
+### Istoric de locații și favorite
+O bară mică sus, lângă butonul de link, ține minte locurile în care **sari**: un UR sau o problemă de hartă deschisă din listă, un rezultat de căutare, un link. Tragerea hărții, rotița și săgețile nu se rețin.
+- **Înapoi** / **Înainte** trec prin ultimele 20 de locații; butonul de istoric le listează. Dacă lucrai în altă parte înainte de o săritură, și locul acela intră în listă.
+- **Favorite**: salvezi locația curentă (și din meniul de click dreapta). Numele propus este localitatea și județul, cum apar în editor; îl poți schimba la salvare sau mai târziu.
+- Bara se mută trăgând de săgețile din stânga; dublu-click pe ele o pune la loc. În Scurtături Tastatură apar Înapoi, Înainte și Salvează locația. Totul se păstrează în browserul tău; bara se poate opri din setări.
+
 ### Drumuri închise
 Ții mouse-ul o clipă pe simbolul roșu al unei închideri (trecerea rapidă peste el nu deschide nimic) și vezi detaliile ei: starea (activă / programată / încheiată / încheiată mai devreme), descrierea, intervalul și durata, sensul (A → B, B → A sau ambele), nodul de început și dacă e închis, detectarea traficului, cine a creat-o și ultima actualizare. Butoane: **✏️ Editează** (selectează segmentul și deschide direct formularul închiderii), **⧉ Duplicat** (începe de acum, cu aceeași oră de sfârșit), **↻ Ziua următoare** și **🗑 Șterge** (ștergerea nativă WME: cere confirmare și se salvează imediat).
 
 Dacă aceeași închidere e pusă și pe alte segmente, fereastra o spune („🔗 Aceeași închidere e și pe alte segmente”), iar **Editează**, **Duplicat**, **Ziua următoare** și **Șterge** întreabă întâi unde se aplică: **doar segmentul acesta**, **pe toată strada**, **toate cu aceeași închidere** (aceeași descriere, același interval, același eveniment) sau **tot evenimentul**. Pentru mai multe segmente se folosește fișa comună a WME din tabul „Drumuri închise”; **Șterge** le șterge pe toate deodată, după confirmare (nesalvat, Ctrl+Z anulează). Se iau în calcul doar închiderile din zona încărcată pe hartă.
 
 În tabul „Drumuri închise” închiderile sunt grupate: sus cea **activă** (încadrată cu roșu), apoi **Viitoare** (în ordinea în care încep) și **Trecute** (cele mai noi primele). Fiecare fișă e compactă, pe 2 rânduri (3 cu descriere): intervalul, sensul și cine a pus închiderea, cu nivelul. Se poate opri din setări („Închideri grupate și compacte”).
+
+**Închideri de viraj.** La un viraj cu închidere activă apare lângă săgeată un simbol roșu; cu mouse-ul pe el vezi detaliile și ai **Editează**, **Copiază** și **Șterge**. O închidere de viraj copiată se poate lipi pe alt viraj, și pe unul care are deja închideri (WME nu permite închideri noi cât ai modificări nesalvate).
+
+O închidere abia adăugată, care a început deja dar apare „Neînceput”, își ia starea de la server, fără să reîncarce harta și păstrând selecția. Se poate opri din setări.
 
 ### Închidere pe sensul de circulație
 Când sunt selectate 2 sau mai multe segmente, butonul **🚧 Închidere pe sens** adaugă (nesalvat) câte o închidere pe sensul în care circulă fiecare segment: A → B înainte, B → A înapoi, ambele sensuri la dublu sens. Formularul WME aplică o singură direcție tuturor segmentelor selectate, deci un sens unic ar primi o închidere pe sensul fără trafic. Alegi motivul, începutul, sfârșitul și „Dezactivează detecția traficului”. Comandă și în Scurtături Tastatură. Butonul stă pe hartă lângă segmentele selectate (deasupra lor, altfel dedesubt) și în tabul „Drumuri închise”, sub „Adaugă o nouă închidere”. Datele se scriu ca în WME (zz.ll.aaaa, ceas de 24 de ore), iar butoanele 1 săpt, 2 săpt, 1, 3, 6 luni și 1 an pun sfârșitul după data de început.

@@ -43,12 +43,22 @@ A right-click on the map opens a menu for that point:
 
 **Shift + right-click** opens the browser menu. The menu can be turned off in the settings.
 
+### Place history and favourites
+A small bar in the top bar, next to the link button, remembers the places you **jump** to: an update request or a map problem opened from a list, a search result, a link. Dragging the map, the wheel and the arrow keys are not remembered.
+- **Back** / **Forward** move through the last 20 places; the history button lists them. If you were working somewhere else before a jump, that place is listed too.
+- **Favourites**: save the current place (also from the right-click menu). The name offered is the locality and county as shown in the editor; you can change it when saving or later.
+- Drag the arrows at the left of the bar to move it; double-click them to put it back. Keyboard Shortcuts lists Back, Forward and Save the place. Everything is stored in your browser; the bar can be turned off in the settings.
+
 ### Road closures
 Rest the mouse for a moment on the red symbol of a closure (just passing over it opens nothing) to see its details: status (active / scheduled / finished / finished early), description, period and duration, direction (A → B, B → A or both), the start node and whether it is closed, traffic detection, who created and last updated it. Buttons: **✏️ Edit** (selects the segment and opens the closure's form directly), **⧉ Duplicate** (starts now, with the same end time), **↻ Next day** and **🗑 Delete** (WME's own delete: it asks you to confirm and saves right away).
 
 If the same closure is also set on other segments, the window says so ("🔗 The same closure is also on other segments"), and **Edit**, **Duplicate**, **Next day** and **Delete** first ask where to apply: **only this segment**, **the whole street**, **all with the same closure** (same description, period and event) or **the whole event**. For several segments WME's shared form from the "Road closures" tab is used; **Delete** removes them all at once after a confirmation (unsaved, Ctrl+Z undoes it). Only the closures in the area loaded on the map are taken into account.
 
 In the "Road closures" tab the closures are grouped: the **active** one on top (outlined in red), then **Upcoming** (in the order they start) and **Past** (newest first). Each card is compact, 2 lines (3 with a description): period, direction and who set the closure, with their level. Can be turned off in the settings.
+
+**Turn closures.** A turn with a running closure gets a red symbol beside its arrow; hover it for the details, **Edit**, **Copy** and **Delete**. A copied turn closure can be pasted on another turn, also one that already has closures (WME does not allow new closures while you have unsaved changes).
+
+A closure you have just added that has already started but still shows "Not started" gets its state from the server, without reloading the map and keeping your selection. Can be turned off in the settings.
 
 ### Closure on the driving direction
 With two or more segments selected, a **🚧 Closure by direction** button adds (unsaved) one closure per segment on the direction it is driven: A → B forward, B → A backward, both directions for two-way segments. WME's own form applies one direction to all the selected segments, so a one-way segment would get a closure on the side with no traffic. You choose the reason, start, end and "Turn off traffic detection". Also a command in Keyboard Shortcuts. The button sits on the map next to the selected segments (above them, else below) and in the "Road closures" tab, under "Add a new closure". Dates are written as in WME (dd.mm.yyyy, or month first in US English, 24-hour clock), and the 1 week, 2 weeks, 1, 3, 6 months and 1 year buttons set the end from the start date.

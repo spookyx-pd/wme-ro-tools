@@ -23,6 +23,24 @@
 > română, pentru fiecare schimbare reală, indiferent dacă a primit sau
 > nu propriu-zis o versiune nouă).
 
+## 2026-12-30 - v0.112.1 - Istoric de locații și favorite
+
+- Bară nouă pe hartă: Înapoi / Înainte prin locurile în care ai sărit (UR, căutare, linkuri), lista istoricului și locații favorite cu nume ales de tine. Tragerea hărții și rotița nu se rețin.
+
+## 2026-12-29 - v0.111.1 - Simbol la virajele închise
+
+- La un viraj cu închidere activă apare lângă săgeată un simbol roșu; cu mouse-ul pe el vezi detaliile și ai Editează, Copiază, Șterge.
+
+## 2026-12-29 - v0.110.2 - Starea închiderilor noi se actualizează singură
+
+- Dacă o închidere abia salvată a început deja, dar apare „Neînceput”, scriptul ia starea de la server, fără să reîncarce harta, iar selecția rămâne. Se poate opri din setări.
+
+## 2026-12-29 - v0.109.3 - Lipirea închiderilor de viraj
+
+- Lipirea merge și pe un viraj care are deja închideri.
+- Data de sfârșit copiată se păstrează (înainte putea rămâne „azi”).
+- Cu modificări nesalvate apare un mesaj clar: WME nu permite închideri noi până nu salvezi.
+
 ## 2026-12-26 - v0.109.0 - Iconițele editorului în loc de emoji
 
 - Butoanele, meniurile, cardurile și lista de UR-uri folosesc iconițele editorului în loc de emoji. Textele care ajung pe hartă sau la utilizatori nu s-au schimbat.
